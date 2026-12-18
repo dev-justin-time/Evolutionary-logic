@@ -1,2 +1,6 @@
-# distillation_rules
-# TODO: define
+# Knowledge distillation rules
+rules:
+  - pattern: frequent_task
+    apply_to: all_bots
+  - pattern: slow_path
+    action: optimize

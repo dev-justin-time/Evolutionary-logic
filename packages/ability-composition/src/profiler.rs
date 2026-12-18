@@ -1,7 +1,7 @@
 //! Ability profiling.
 
 use std::collections::BTreeMap;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 #[derive(Debug, Clone)]
 pub struct AbilityProfile {

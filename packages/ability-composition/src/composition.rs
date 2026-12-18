@@ -57,9 +57,7 @@ impl Composer {
             }
         }
         let names: Vec<String> = abilities.iter().map(|a| a.meta().name.clone()).collect();
-        let res = Self::allocate(&abilities.iter().map(|a| a.as_ref() as Box<dyn Ability>).collect::<Vec<_>>());
-        // can't move; recompute via refs
-        let _ = res;
+        // resource totals computed below
         let total = ResourceReq {
             cpu: abilities.iter().map(|a| a.resource_requirements().cpu).sum(),
             gpu: abilities.iter().map(|a| a.resource_requirements().gpu).sum(),

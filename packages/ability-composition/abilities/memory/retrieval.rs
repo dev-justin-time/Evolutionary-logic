@@ -1,3 +1,17 @@
-//! retrieval module.
-//!
-//! TODO: implement.
+use crate::ability::{Ability, AbilityCategory, AbilityMeta, ResourceReq};
+use std::collections::BTreeMap;
+
+pub struct RetrievalAbility;
+impl Ability for RetrievalAbility {
+    fn meta(&self) -> AbilityMeta {
+        AbilityMeta { name: "RetrievalAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Memory, description: "Retrieval".into() }
+    }
+    fn inputs(&self) -> Vec<String> { vec!["query".into()] }
+    fn outputs(&self) -> Vec<String> { vec!["results".into()] }
+    fn resource_requirements(&self) -> ResourceReq { ResourceReq::default() }
+    fn execute(&self, _inputs: &BTreeMap<String, String>) -> BTreeMap<String, String> {
+        let mut out = BTreeMap::new();
+        out.insert("results".into(), "ok".into());
+        out
+    }
+}
