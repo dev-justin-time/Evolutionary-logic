@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 pub struct OcrAbility;
 impl Ability for OcrAbility {
     fn meta(&self) -> AbilityMeta {
-        AbilityMeta { name: "OcrAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Perception, description: "OCR".into() }
+        AbilityMeta { name: "OcrAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Perception, description: "OCR".into() , related_formulas: Vec::new(), related_blocks: Vec::new(), related_artifacts: Vec::new() }
     }
     fn inputs(&self) -> Vec<String> { vec!["image".into()] }
     fn outputs(&self) -> Vec<String> { vec!["text".into()] }

@@ -28,6 +28,16 @@ pub struct AbilityMeta {
     pub version: String,
     pub category: AbilityCategory,
     pub description: String,
+    // cross-references to other system components
+    pub related_formulas: Vec<String>,
+    pub related_blocks: Vec<String>,
+    pub related_artifacts: Vec<String>,
+}
+
+impl Default for AbilityMeta {
+    fn default() -> Self {
+        Self { name: String::new(), version: String::new(), category: AbilityCategory::Action, description: String::new(), related_formulas: Vec::new(), related_blocks: Vec::new(), related_artifacts: Vec::new() }
+    }
 }
 
 pub trait Ability: Send + Sync {

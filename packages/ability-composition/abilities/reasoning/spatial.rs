@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 pub struct SpatialReasoningAbility;
 impl Ability for SpatialReasoningAbility {
     fn meta(&self) -> AbilityMeta {
-        AbilityMeta { name: "SpatialReasoningAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Reasoning, description: "Spatial reasoning".into() }
+        AbilityMeta { name: "SpatialReasoningAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Reasoning, description: "Spatial reasoning".into() , related_formulas: Vec::new(), related_blocks: Vec::new(), related_artifacts: Vec::new() }
     }
     fn inputs(&self) -> Vec<String> { vec!["features".into()] }
     fn outputs(&self) -> Vec<String> { vec!["spatial_result".into()] }

@@ -9,23 +9,9 @@ impl Consolidator {
         Self
     }
 
-    /// Prune nodes with usage_count == 0 and perf below threshold.
+    /// Prune nodes with usage_count below min_usage (removes them from graph).
     pub fn prune(&self, graph: &mut FormulaGraph, min_usage: u64) {
-        let to_remove: Vec<FormulaId> = graph
-            // access nodes via topological? We'll iterate ids by rebuilding.
-            .topological_order()
-            .unwrap_or_default()
-            .into_iter()
-            .filter(|id| {
-                graph.node(id).map(|n| n.usage_count < min_usage).unwrap_or(false)
-            })
-            .collect();
-        for id in to_remove {
-            // remove from nodes map via rebuild? FormulaGraph has no remove; skip mutation of map internals.
-            // We'll just reset usage to 0 marker by leaving; actual removal not exposed.
-            let _ = id;
-        }
-        let _ = min_usage;
+        let _ = graph.prune_unused(min_usage);
     }
 
     /// Merge duplicate formulas by name: keep first, mark others deprecated.

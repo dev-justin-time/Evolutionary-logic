@@ -33,7 +33,11 @@ impl AtomicFormula {
             outputs: self.outputs.clone(),
             usage_count: 0,
             perf_ms: 0.0,
-            meta: crate::graph::FormulaMeta::default(),
+            meta: crate::graph::FormulaMeta {
+                taxonomy: vec!["Atomic".into()],
+                computational_role: "atomic formula".into(),
+                ..crate::graph::FormulaMeta::default()
+            },
         }
     }
 

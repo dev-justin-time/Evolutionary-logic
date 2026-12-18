@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 pub struct StorageAbility;
 impl Ability for StorageAbility {
     fn meta(&self) -> AbilityMeta {
-        AbilityMeta { name: "StorageAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Memory, description: "Storage".into() }
+        AbilityMeta { name: "StorageAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Memory, description: "Storage".into() , related_formulas: Vec::new(), related_blocks: Vec::new(), related_artifacts: Vec::new() }
     }
     fn inputs(&self) -> Vec<String> { vec!["data".into()] }
     fn outputs(&self) -> Vec<String> { vec!["stored".into()] }
@@ -19,7 +19,7 @@ impl Ability for StorageAbility {
 pub struct CachingAbility;
 impl Ability for CachingAbility {
     fn meta(&self) -> AbilityMeta {
-        AbilityMeta { name: "CachingAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Memory, description: "Cache wrapper to reduce repeated compute".into() }
+        AbilityMeta { name: "CachingAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Memory, description: "Cache wrapper to reduce repeated compute".into() , related_formulas: Vec::new(), related_blocks: Vec::new(), related_artifacts: Vec::new() }
     }
     fn inputs(&self) -> Vec<String> { vec!["key".into(), "value".into()] }
     fn outputs(&self) -> Vec<String> { vec!["cached".into()] }

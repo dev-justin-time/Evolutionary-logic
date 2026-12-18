@@ -19,13 +19,13 @@
 
 - No ingestion pipeline (paper_ingestor) in Rust; would require Python or external service; not wired.
 - Distributed store is a stub (no multi-node sync).
-- Consolidation prune does not remove nodes (graph lacks remove API).
+- Consolidation prune now removes nodes (graph `remove_node`/`prune_unused` added).
 - Optimizer refactor suggestions are static strings; no automatic substitution.
 - NLP interface is keyword-only; no semantic parsing.
 - No mutation engine runtime that writes new composition configs; only data-level ACG files.
 - No frontend (visual editor/dashboard) in this repo.
 - GPU/TPU execution lives in hardware-optimizer, not formula-memory.
-- No tests for new NAKC helpers or high-value atomics.
+- Tests added for remove/prune, search/route (NAKC helpers). Broader high-value atomic tests still limited.
 
 ## Pattern Recognition Ability
 
@@ -44,3 +44,6 @@
 - Persistence: `src/storage/sqlite.rs` (`metadata` column).
 - Composition: `src/composite.rs`.
 - Optimization/consolidation: `src/optimizer.rs`, `src/consolidation.rs`.
+- Available system abilities: `ability-composition` `system_abilities()` catalog (19 abilities).
+- Cross-references: ACG `related_abilities`/`related_blocks`/`related_artifacts`; Artifact `cross_references`; AbilityMeta `related_formulas`/`related_blocks`/`related_artifacts`.
+- Graph keyword search: `FormulaGraph::search`, `NlpInterface::route`.

@@ -21,3 +21,4 @@ class Artifact:
     visibility: str = "public"
     lineage: List[str] = field(default_factory=list)
     history: List[Dict[str, Any]] = field(default_factory=list)
+    cross_references: List[str] = field(default_factory=list)

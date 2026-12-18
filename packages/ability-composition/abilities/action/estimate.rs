@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 pub struct EstimateAbility;
 impl Ability for EstimateAbility {
     fn meta(&self) -> AbilityMeta {
-        AbilityMeta { name: "EstimateAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Action, description: "Estimate".into() }
+        AbilityMeta { name: "EstimateAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Action, description: "Estimate".into() , related_formulas: Vec::new(), related_blocks: Vec::new(), related_artifacts: Vec::new() }
     }
     fn inputs(&self) -> Vec<String> { vec!["quantities".into()] }
     fn outputs(&self) -> Vec<String> { vec!["estimate".into()] }

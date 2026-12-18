@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 pub struct ConsolidationAbility;
 impl Ability for ConsolidationAbility {
     fn meta(&self) -> AbilityMeta {
-        AbilityMeta { name: "ConsolidationAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Memory, description: "Consolidation".into() }
+        AbilityMeta { name: "ConsolidationAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Memory, description: "Consolidation".into() , related_formulas: Vec::new(), related_blocks: Vec::new(), related_artifacts: Vec::new() }
     }
     fn inputs(&self) -> Vec<String> { vec!["data".into()] }
     fn outputs(&self) -> Vec<String> { vec!["consolidated".into()] }

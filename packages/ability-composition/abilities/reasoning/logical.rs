@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 pub struct LogicalAbility;
 impl Ability for LogicalAbility {
     fn meta(&self) -> AbilityMeta {
-        AbilityMeta { name: "LogicalAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Reasoning, description: "Logical reasoning".into() }
+        AbilityMeta { name: "LogicalAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Reasoning, description: "Logical reasoning".into() , related_formulas: Vec::new(), related_blocks: Vec::new(), related_artifacts: Vec::new() }
     }
     fn inputs(&self) -> Vec<String> { vec!["facts".into()] }
     fn outputs(&self) -> Vec<String> { vec!["conclusion".into()] }
@@ -19,7 +19,7 @@ impl Ability for LogicalAbility {
 pub struct ConfidenceAbility;
 impl Ability for ConfidenceAbility {
     fn meta(&self) -> AbilityMeta {
-        AbilityMeta { name: "ConfidenceAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Reasoning, description: "Attach confidence score to results".into() }
+        AbilityMeta { name: "ConfidenceAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Reasoning, description: "Attach confidence score to results".into() , related_formulas: Vec::new(), related_blocks: Vec::new(), related_artifacts: Vec::new() }
     }
     fn inputs(&self) -> Vec<String> { vec!["result".into()] }
     fn outputs(&self) -> Vec<String> { vec!["confidence".into()] }

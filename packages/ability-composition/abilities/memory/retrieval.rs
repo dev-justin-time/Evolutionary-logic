@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 pub struct RetrievalAbility;
 impl Ability for RetrievalAbility {
     fn meta(&self) -> AbilityMeta {
-        AbilityMeta { name: "RetrievalAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Memory, description: "Retrieval".into() }
+        AbilityMeta { name: "RetrievalAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Memory, description: "Retrieval".into() , related_formulas: Vec::new(), related_blocks: Vec::new(), related_artifacts: Vec::new() }
     }
     fn inputs(&self) -> Vec<String> { vec!["query".into()] }
     fn outputs(&self) -> Vec<String> { vec!["results".into()] }

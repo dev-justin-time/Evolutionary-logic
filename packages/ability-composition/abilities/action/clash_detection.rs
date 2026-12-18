@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 pub struct ClashDetectionAbility;
 impl Ability for ClashDetectionAbility {
     fn meta(&self) -> AbilityMeta {
-        AbilityMeta { name: "ClashDetectionAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Action, description: "Clash detection".into() }
+        AbilityMeta { name: "ClashDetectionAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Action, description: "Clash detection".into() , related_formulas: Vec::new(), related_blocks: Vec::new(), related_artifacts: Vec::new() }
     }
     fn inputs(&self) -> Vec<String> { vec!["features".into(), "spatial_result".into()] }
     fn outputs(&self) -> Vec<String> { vec!["clashes".into()] }

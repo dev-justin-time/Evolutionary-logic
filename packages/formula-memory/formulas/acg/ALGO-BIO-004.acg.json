@@ -3,11 +3,28 @@
   "id": "ALGO-BIO-004",
   "context_compression_prompt": "When reasoning about this algorithm, treat material distribution as a reaction-diffusion process. Focus on growth rules constrained by stress tensors.",
   "mathematical_graph": {
-    "nodes": ["Stress_Tensor", "Turing_Pattern", "Growth_Grammar", "Structure"],
+    "nodes": [
+      "Stress_Tensor",
+      "Turing_Pattern",
+      "Growth_Grammar",
+      "Structure"
+    ],
     "edges": [
-      {"from": "Stress_Tensor", "to": "Turing_Pattern", "transform": "Reaction_Diffusion"},
-      {"from": "Turing_Pattern", "to": "Growth_Grammar", "transform": "L_System"},
-      {"from": "Growth_Grammar", "to": "Structure", "transform": "Material_Deposition"}
+      {
+        "from": "Stress_Tensor",
+        "to": "Turing_Pattern",
+        "transform": "Reaction_Diffusion"
+      },
+      {
+        "from": "Turing_Pattern",
+        "to": "Growth_Grammar",
+        "transform": "L_System"
+      },
+      {
+        "from": "Growth_Grammar",
+        "to": "Structure",
+        "transform": "Material_Deposition"
+      }
     ]
   },
   "mutation_instructions": [
@@ -18,16 +35,55 @@
     }
   ],
   "tensor_bindings": {
-    "inputs": {"stress_field": {"dtype": "float32", "shape": ["N", "N", "N"], "backend": "GPU"}},
-    "outputs": {"density_field": {"dtype": "float32", "shape": ["N", "N", "N"], "backend": "CPU"}}
+    "inputs": {
+      "stress_field": {
+        "dtype": "float32",
+        "shape": [
+          "N",
+          "N",
+          "N"
+        ],
+        "backend": "GPU"
+      }
+    },
+    "outputs": {
+      "density_field": {
+        "dtype": "float32",
+        "shape": [
+          "N",
+          "N",
+          "N"
+        ],
+        "backend": "CPU"
+      }
+    }
   },
-  "taxonomy": ["Biological", "Evolutionary", "Structural"],
+  "taxonomy": [
+    "Biological",
+    "Evolutionary",
+    "Structural"
+  ],
   "computational_role": "CoreSolver",
   "math_foundation": "L-Systems, Graph Grammars, Reaction-Diffusion (Turing Patterns), Calculus of Variations",
   "core_equation": "du/dt = D_u * laplacian(u) + f(u,v)",
-  "conflicts": ["Unstable for very high stress gradients"],
+  "conflicts": [
+    "Unstable for very high stress gradients"
+  ],
   "limitations": "Requires iterative convergence; not real-time for large volumes",
-  "overlooked_use_cases": ["HVAC duct routing via chemotaxis toward airflow nutrients"],
+  "overlooked_use_cases": [
+    "HVAC duct routing via chemotaxis toward airflow nutrients"
+  ],
   "learning_vector_space": "bio-structural",
-  "paper_lineage": []
+  "paper_lineage": [],
+  "related_abilities": [
+    "QuantificationAbility",
+    "SpatialReasoningAbility"
+  ],
+  "related_blocks": [
+    "shoelace_area",
+    "perimeter"
+  ],
+  "related_artifacts": [
+    "ALGO-BIO-004"
+  ]
 }

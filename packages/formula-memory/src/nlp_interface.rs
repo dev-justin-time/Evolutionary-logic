@@ -1,4 +1,6 @@
-//! Natural language formula interface (simple keyword matching).
+//! Natural language formula interface (keyword + taxonomy search).
+
+use crate::graph::FormulaGraph;
 
 pub struct NlpInterface;
 
@@ -47,6 +49,25 @@ impl NlpInterface {
             return Some("reaction_diffusion_step".to_string());
         }
         None
+    }
+
+    /// Route a description to candidate formula ids using keyword parse + graph search + taxonomy.
+    pub fn route(&self, graph: &FormulaGraph, description: &str) -> Vec<crate::graph::FormulaId> {
+        let mut out = Vec::new();
+        if let Some(name) = self.parse(description) {
+            out.extend(graph.search(&name));
+        }
+        out.extend(graph.search(description));
+        // taxonomy cross-reference: try common tags
+        for tag in ["Security", "Pattern Recognition", "Analytics", "Construction", "Spatial", "Math"] {
+            if description.to_lowercase().contains(&tag.to_lowercase()) {
+                out.extend(graph.by_taxonomy(tag));
+            }
+        }
+        // dedup preserving order
+        let mut seen = std::collections::HashSet::new();
+        out.retain(|id| seen.insert(id.clone()));
+        out
     }
 }
 

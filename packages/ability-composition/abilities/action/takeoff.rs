@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 pub struct TakeoffAbility;
 impl Ability for TakeoffAbility {
     fn meta(&self) -> AbilityMeta {
-        AbilityMeta { name: "TakeoffAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Action, description: "Takeoff".into() }
+        AbilityMeta { name: "TakeoffAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Action, description: "Takeoff".into() , related_formulas: Vec::new(), related_blocks: Vec::new(), related_artifacts: Vec::new() }
     }
     fn inputs(&self) -> Vec<String> { vec!["features".into(), "spatial_result".into()] }
     fn outputs(&self) -> Vec<String> { vec!["quantities".into()] }
@@ -19,7 +19,7 @@ impl Ability for TakeoffAbility {
 pub struct FallbackAbility;
 impl Ability for FallbackAbility {
     fn meta(&self) -> AbilityMeta {
-        AbilityMeta { name: "FallbackAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Action, description: "CPU fallback when GPU fails".into() }
+        AbilityMeta { name: "FallbackAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Action, description: "CPU fallback when GPU fails".into() , related_formulas: Vec::new(), related_blocks: Vec::new(), related_artifacts: Vec::new() }
     }
     fn inputs(&self) -> Vec<String> { vec!["task".into()] }
     fn outputs(&self) -> Vec<String> { vec!["result".into()] }
@@ -34,7 +34,7 @@ impl Ability for FallbackAbility {
 pub struct QuantificationAbility;
 impl Ability for QuantificationAbility {
     fn meta(&self) -> AbilityMeta {
-        AbilityMeta { name: "QuantificationAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Action, description: "Quantification".into() }
+        AbilityMeta { name: "QuantificationAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Action, description: "Quantification".into() , related_formulas: Vec::new(), related_blocks: Vec::new(), related_artifacts: Vec::new() }
     }
     fn inputs(&self) -> Vec<String> { vec!["polygons".into()] }
     fn outputs(&self) -> Vec<String> { vec!["quantities".into()] }

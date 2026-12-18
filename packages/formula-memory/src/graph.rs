@@ -38,6 +38,13 @@ pub struct FormulaMeta {
     pub learning_vector_space: String,
     #[serde(default)]
     pub paper_lineage: Vec<String>,
+    // cross-references to other system components
+    #[serde(default)]
+    pub related_abilities: Vec<String>,
+    #[serde(default)]
+    pub related_blocks: Vec<String>,
+    #[serde(default)]
+    pub related_artifacts: Vec<String>,
 }
 
 #[derive(Debug, Clone)]
@@ -103,6 +110,12 @@ pub struct AcgDocument {
     pub learning_vector_space: String,
     #[serde(default)]
     pub paper_lineage: Vec<String>,
+    #[serde(default)]
+    pub related_abilities: Vec<String>,
+    #[serde(default)]
+    pub related_blocks: Vec<String>,
+    #[serde(default)]
+    pub related_artifacts: Vec<String>,
 }
 
 fn default_acg_version() -> String {
@@ -130,6 +143,9 @@ impl AcgDocument {
                 mutation_hooks: self.mutation_instructions.clone(),
                 learning_vector_space: self.learning_vector_space.clone(),
                 paper_lineage: self.paper_lineage.clone(),
+                related_abilities: self.related_abilities.clone(),
+                related_blocks: self.related_blocks.clone(),
+                related_artifacts: self.related_artifacts.clone(),
             },
         }
     }
@@ -206,6 +222,39 @@ impl FormulaGraph {
         self.edges.entry(from.clone()).or_default().push(to.clone());
         self.reverse.entry(to).or_default().push(from);
         Ok(())
+    }
+
+    /// Remove a node and all edges referencing it (overlooked logic: consolidation prune).
+    pub fn remove_node(&mut self, id: &FormulaId) -> bool {
+        if !self.nodes.contains_key(id) {
+            return false;
+        }
+        self.nodes.remove(id);
+        // remove outgoing edges
+        self.edges.remove(id);
+        // remove incoming references from other nodes' edges and reverse maps
+        for edges in self.edges.values_mut() {
+            edges.retain(|d| d != id);
+        }
+        self.reverse.remove(id);
+        for rev in self.reverse.values_mut() {
+            rev.retain(|d| d != id);
+        }
+        true
+    }
+
+    /// Prune nodes whose usage_count is below min_usage, returning removed ids.
+    pub fn prune_unused(&mut self, min_usage: u64) -> Vec<FormulaId> {
+        let to_remove: Vec<FormulaId> = self
+            .nodes
+            .iter()
+            .filter(|(_, n)| n.usage_count < min_usage)
+            .map(|(id, _)| id.clone())
+            .collect();
+        for id in &to_remove {
+            self.remove_node(id);
+        }
+        to_remove
     }
 
     fn would_create_cycle(&self, from: &FormulaId, to: &FormulaId) -> bool {
@@ -322,6 +371,39 @@ impl FormulaGraph {
         self.nodes
             .iter()
             .filter(|(_, n)| n.meta.learning_vector_space == space)
+            .map(|(id, _)| id.clone())
+            .collect()
+    }
+
+    /// Keyword search across name, description, taxonomy, role, math foundation (cross-reference).
+    /// Matches if any query word (len >= 3) appears in a field.
+    pub fn search(&self, query: &str) -> Vec<FormulaId> {
+        let words: Vec<String> = query
+            .to_lowercase()
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|w| w.len() >= 3)
+            .map(|w| w.to_string())
+            .collect();
+        if words.is_empty() {
+            return Vec::new();
+        }
+        self.nodes
+            .iter()
+            .filter(|(_, n)| {
+                let fields = format!(
+                    "{} {} {} {} {} {} {} {}",
+                    n.name,
+                    n.description,
+                    n.meta.taxonomy.join(" "),
+                    n.meta.computational_role,
+                    n.meta.math_foundation,
+                    n.meta.core_equation,
+                    n.meta.related_abilities.join(" "),
+                    n.meta.related_blocks.join(" ")
+                )
+                .to_lowercase();
+                words.iter().any(|w| fields.contains(w))
+            })
             .map(|(id, _)| id.clone())
             .collect()
     }

@@ -917,3 +917,228 @@ This Expert Team is the perfect management layer for the Kaggle training prompts
 By treating your codebase as a living organism rather than a static application, you achieve the ultimate goal of software engineering: **the system maintains and improves itself.** 
 
 The `master-archive` acts as the **DNA repository**, `formula-memory` is the **epigenetic memory**, `bot-evolution` is **natural selection**, and `feedback-loop` is the **immune system**. By strictly reusing the 8 packages and enforcing the "genetic recombination" growth rule, OpenTakeoff Pro will continuously push benchmarks higher while keeping compute costs and code bloat near zero.
+
+
+
+
+
+
+
+
+
+To build a world-class, multi-page system for LiDAR, point clouds, 3D spatial operations, and WebGPU rendering, we must separate the **computational core** (the algorithms) from the **cognitive interface** (the GUI). 
+
+Below is the complete blueprint: the high-value algorithmic files (in the dual `.md` + `.acg` format) and the comprehensive, cross-referenced GUI architecture.
+
+---
+
+### 🧠 Part 1: The Algorithmic Core (LiDAR, Point Cloud, 3D, Web Render)
+
+These algorithms are designed for extreme scale (billions of points) and are fully exposed to the AI Mutation System.
+
+#### 1. LiDAR: Cloth Simulation Filter (CSF) for Ground Segmentation
+**File:** `ALGO-LIDAR-001_CSF.acg`
+*   **Purpose:** Separates ground from non-ground points by simulating an inverted cloth dropping onto the point cloud. Highly robust against steep terrain and noise.
+*   **Math Foundation:** Physics-based particle simulation, Spring-mass systems.
+*   **Core Equation:** $m \frac{\partial^2 \mathbf{p}_i}{\partial t^2} = \mathbf{F}_{gravity} + \sum_{j \in neighbors} k(\|\mathbf{p}_i - \mathbf{p}_j\| - L_0)\mathbf{u}_{ij} + \mathbf{F}_{collision}$
+
+```json
+{
+  "acg_version": "1.0",
+  "id": "ALGO-LIDAR-001",
+  "context_compression_prompt": "Treat the point cloud as a rigid terrain. The algorithm is a massless cloth subject to gravity. Ignore point color/intensity; focus strictly on Z-axis elevation and local surface normals.",
+  "mathematical_graph": {
+    "nodes": ["Voxelization", "Cloth_Particle_Init", "Gravity_Apply", "Internal_Forces", "Collision_Detect", "Ground_Label"],
+    "edges": [
+      {"from": "Voxelization", "to": "Cloth_Particle_Init", "transform": "Grid_Sampling"},
+      {"from": "Cloth_Particle_Init", "to": "Gravity_Apply", "transform": "Euler_Integration"},
+      {"from": "Collision_Detect", "to": "Ground_Label", "transform": "Threshold_Z_Delta"}
+    ]
+  },
+  "mutation_instructions": [
+    {
+      "trigger": "Fails on heavily vegetated areas (trees look like ground)",
+      "action": "Mutate the collision detection to include a local density penalty. If point density is too high, increase the cloth's rigidity (spring constant $k$).",
+      "math_shift": "k \\rightarrow k \\times (1 + \\alpha \\cdot \\text{local\\_density})"
+    }
+  ],
+  "tensor_bindings": {
+    "inputs": {"raw_lidar": {"dtype": "float32", "shape": ["N", 3], "backend": "WebGPU"}},
+    "outputs": {"ground_mask": {"dtype": "bool", "shape": ["N"], "backend": "WebGPU"}}
+  }
+}
+```
+
+#### 2. Point Cloud: TEASER++ Certifiable Registration
+**File:** `ALGO-PC-002_TEASER.acg`
+*   **Purpose:** Aligns two point clouds (e.g., Scan-to-BIM) with mathematical guarantees of optimality, even with 99% outliers.
+*   **Math Foundation:** Graph Theory, Semidefinite Programming (SDP), Maximum Clique.
+*   **Core Equation:** $\min_{\mathbf{R}, \mathbf{t}} \sum_{i} \|\mathbf{R}\mathbf{x}_i + \mathbf{t} - \mathbf{y}_i\|^2 \quad \text{s.t.} \quad \mathbf{R}^T\mathbf{R} = \mathbf{I}, \det(\mathbf{R})=1$
+
+```json
+{
+  "acg_version": "1.0",
+  "id": "ALGO-PC-002",
+  "context_compression_prompt": "This is a robust alignment problem. Do not use standard ICP. Focus on building a compatibility graph of point pairs, finding the maximum clique to filter outliers, and solving for rotation via GNC (Graduated Non-Convexity).",
+  "mathematical_graph": {
+    "nodes": ["FPFH_Extract", "TM_robust_matching", "Compatibility_Graph", "Max_Clique", "GNC_Rotation", "LS_Translation"],
+    "edges": [
+      {"from": "FPFH_Extract", "to": "TM_robust_matching", "transform": "Feature_Distance"},
+      {"from": "Compatibility_Graph", "to": "Max_Clique", "transform": "Greedy_Coloring"},
+      {"from": "GNC_Rotation", "to": "LS_Translation", "transform": "Fixed_Rotation_Least_Squares"}
+    ]
+  },
+  "mutation_instructions": [
+    {
+      "trigger": "Computation time exceeds 5 seconds on >1M points",
+      "action": "Mutate the FPFH extraction to use a voxel-downsampled subset for the initial matching, then refine the transformation on the full cloud.",
+      "math_shift": "\\text{FPFH}(\\text{Cloud}) \\rightarrow \\text{FPFH}(\\text{VoxelGrid}(\\text{Cloud}, \\text{size}=0.1))"
+    }
+  ],
+  "tensor_bindings": {
+    "inputs": {"source_cloud": {"dtype": "float32", "shape": ["N", 3]}, "target_cloud": {"dtype": "float32", "shape": ["M", 3]}},
+    "outputs": {"transform_matrix": {"dtype": "float32", "shape": ["4", 4], "backend": "CPU"}}
+  }
+}
+```
+
+#### 3. 3D Spatial: WebGPU Radial Basis Function (RBF) Splatting
+**File:** `ALGO-RENDER-003_RBF.acg`
+*   **Purpose:** Renders massive point clouds in the browser without the "swiss cheese" artifacts of standard point sprites. Uses 3D Gaussian splats for continuous, beautiful surfaces.
+*   **Math Foundation:** Multivariate Gaussian Distributions, Ray-Splat Intersection.
+*   **Core Equation:** $C(\mathbf{x}) = \sum_{i} c_i \exp\left(-\frac{1}{2} (\mathbf{x} - \mu_i)^T \Sigma_i^{-1} (\mathbf{x} - \mu_i)\right)$
+
+```json
+{
+  "acg_version": "1.0",
+  "id": "ALGO-RENDER-003",
+  "context_compression_prompt": "Do not render points as 2D quads. Render them as 3D ellipsoids (splats) defined by a covariance matrix. The fragment shader must calculate the exact ray-ellipsoid intersection and apply front-to-back alpha compositing.",
+  "mathematical_graph": {
+    "nodes": ["Splat_Projection", "Covariance_Transform", "Ray_Intersection", "Alpha_Compositing"],
+    "edges": [
+      {"from": "Splat_Projection", "to": "Covariance_Transform", "transform": "Jacobian_Matrix"},
+      {"from": "Ray_Intersection", "to": "Alpha_Compositing", "transform": "Front_to_Back_Blend"}
+    ]
+  },
+  "mutation_instructions": [
+    {
+      "trigger": "Frame rate drops below 30fps when camera is inside a dense point cloud",
+      "action": "Mutate the alpha compositing to use early-ray-termination. If accumulated alpha > 0.99, discard remaining splats for that pixel.",
+      "math_shift": "\\text{if } (\\alpha_{acc} > 0.99) \\text{ break;}"
+    }
+  ],
+  "tensor_bindings": {
+    "inputs": {"positions": {"dtype": "float32", "shape": ["N", 3]}, "covariances": {"dtype": "float32", "shape": ["N", 6]}, "colors": {"dtype": "float32", "shape": ["N", 3]}},
+    "outputs": {"framebuffer": {"dtype": "float32", "shape": ["W", "H", 4], "backend": "WebGPU"}}
+  }
+}
+```
+
+#### 4. Web Render: Hierarchical Z-Buffer (Hi-Z) Occlusion Culling
+**File:** `ALGO-RENDER-004_HiZ.acg`
+*   **Purpose:** Enables rendering of 100M+ BIM/IFC triangles in the browser by instantly culling geometry hidden behind other geometry using a min/max depth pyramid.
+*   **Math Foundation:** Mipmapping, Min/Max reduction, Conservative Rasterization.
+
+```json
+{
+  "acg_version": "1.0",
+  "id": "ALGO-RENDER-004",
+  "context_compression_prompt": "This is a compute-shader heavy pipeline. Build a pyramid of depth buffers. Level 0 is full res. Level N is half the resolution of N-1, storing the MIN and MAX depth of the 2x2 pixel block. Use this to cull bounding boxes before the main render pass.",
+  "mutation_instructions": [
+    {
+      "trigger": "Culling overhead is higher than rendering the geometry itself for small models",
+      "action": "Add a dynamic bypass. If the total triangle count is < 500k, skip the Hi-Z generation and render directly.",
+      "math_shift": "\\text{if } (\\text{tri\\_count} < 500000) \\text{ return RenderDirect();}"
+    }
+  ],
+  "tensor_bindings": {
+    "inputs": {"depth_buffer": {"dtype": "float32", "shape": ["W", "H"], "backend": "WebGPU"}},
+    "outputs": {"hiz_pyramid": {"dtype": "float32", "shape": ["W/2", "H/2", 2], "backend": "WebGPU"}}
+  }
+}
+```
+
+---
+
+### 🖥️ Part 2: The GUI Architecture (Cross-Referenced Multi-Page System)
+
+To achieve "high value, ease of use, and cross-referenced," we abandon standard tabbed interfaces. We use a **Spatial Information Architecture** powered by the **Golden Thread**.
+
+#### The "Golden Thread" Cross-Reference System
+Every entity in the system (a wall, a point, an RFI, an algorithm) has a unique `UUID`. 
+*   **The Contextual Rail:** A persistent right-hand panel. When you click *anything* in any view, the Contextual Rail instantly populates with that entity's "Golden Thread": its 2D location, its 3D geometry, its IFC data, the AI's confidence score, and any linked RFIs.
+*   **Split-Screen Sync:** The 2D Canvas and 3D Viewer share a single transformation matrix. Panning in 2D instantly orbits the 3D view to match.
+
+#### The Navigation Structure (Left Rail)
+1.  **Command Center** (Dashboard)
+2.  **Spatial Canvas** (2D Takeoff & Markups)
+3.  **Point Cloud Forge** (LiDAR & 3D Scans)
+4.  **BIM Reconciliation** (IFC vs. 2D)
+5.  **Knowledge Core** (Algorithm Browser)
+6.  **Template Factory** (Document Output)
+7.  **Swarm & Compute** (AI & Hardware Monitor)
+
+---
+
+### 📄 Part 3: The GUI Pages (Detailed Specs)
+
+#### Page 1: The Command Center (Dashboard)
+*   **Purpose:** High-level project health, AI swarm status, and financial overview.
+*   **Key Components:**
+    *   **Swarm Vitality:** A biological-style node graph showing active bots (Takeoff, Clash, Estimate) and their current "metabolic rate" (compute usage).
+    *   **Discrepancy Heatmap:** A 2D sheet thumbnail with glowing red dots indicating where the AI found 2D-vs-3D clashes.
+    *   **Financial Pulse:** Real-time estimate total vs. budget, updated as bots finish tasks.
+
+#### Page 2: The Spatial Canvas (2D Takeoff)
+*   **Purpose:** The core 2D measurement and markup tool.
+*   **Key Components:**
+    *   **Infinite Canvas:** WebGPU-accelerated rendering of PDFs.
+    *   **Smart Snap:** AI-assisted snapping to walls, doors, and text.
+    *   **Contextual Rail Integration:** Clicking a measured wall opens the rail, showing its 3D extrusion, its IFC `IfcWall` properties, and its cost assembly.
+    *   **AI Pencil Layer:** The AI's suggested takeoffs appear in a distinct "pencil" style. Users click to "ink" (approve) them.
+
+#### Page 3: The Point Cloud Forge (LiDAR/Scan Viewer)
+*   **Purpose:** Heavy-duty processing and viewing of raw scan data.
+*   **Key Components:**
+    *   **WebGPU Splat Renderer:** Uses `ALGO-RENDER-003` to render 100M+ points at 60fps with beautiful, artifact-free splats.
+    *   **Processing Pipeline Visualizer:** A drag-and-drop node editor (like Unreal Blueprints) to chain algorithms (e.g., `Load LAS` -> `CSF Ground Segmentation` -> `Voxelization` -> `Export`).
+    *   **Scan-to-BIM Overlay:** A slider to fade between the raw point cloud and the registered IFC model, visually highlighting deviations.
+
+#### Page 4: BIM Reconciliation (IFC vs 2D)
+*   **Purpose:** The core value proposition—finding errors before construction.
+*   **Key Components:**
+    *   **Tri-View Layout:** Left: 2D PDF. Center: 3D IFC Model. Right: The Contextual Rail.
+    *   **Clash Timeline:** A scrubber at the bottom. As you scrub, the 3D model shows the building being constructed, and clashes are highlighted chronologically.
+    *   **Variance Table:** A data table showing `Element | 2D Qty | 3D Qty | Variance % | AI Confidence`. Clicking a row zooms both the 2D and 3D views to that exact element.
+
+#### Page 5: The Knowledge Core (Algorithm Browser)
+*   **Purpose:** Transparency and control over the AI's "brain".
+*   **Key Components:**
+    *   **Algorithm Graph:** A visual map of all `.acg` files. Users can see how `ALGO-LIDAR-001` feeds into `ALGO-PC-002`.
+    *   **Mutation Sandbox:** Users can view the AI's proposed mutations (e.g., "The AI wants to change the CSF cloth rigidity for this specific project"). Users can Approve, Reject, or manually tweak the math parameters.
+    *   **Paper Ingestion:** A drag-and-drop zone to drop academic PDFs. The AI extracts the math and drafts a new `.acg` file for review.
+
+#### Page 6: The Template Factory (Document Output)
+*   **Purpose:** Turning AI data into legally binding, beautifully formatted construction documents.
+*   **Key Components:**
+    *   **Template Selector:** Choose from RFI, Submittal Log, Change Order, Daily Report.
+    *   **Data Binding UI:** A split screen. Left: The JSON Schema of the template. Right: The live document preview. Users can drag fields from the AI's data (e.g., `{{ai.clash_location}}`) into the document.
+    *   **One-Click Export:** Generates pixel-perfect PDFs, editable DOCX, or pushes directly to Procore/Autodesk Build via API.
+
+#### Page 7: Swarm & Compute Monitor
+*   **Purpose:** Hardware routing and AI evolution tracking.
+*   **Key Components:**
+    *   **Hardware Telemetry:** Real-time graphs of CPU, GPU VRAM, and TPU utilization. Shows how the `hardware-optimizer` is dynamically tiling workloads.
+    *   **Leaderboard:** The `master-archive` UI. Shows the top-performing bot genomes, the most-used formulas, and the highest-rated logic blocks.
+    *   **Experiment Log:** A feed of the AI's A/B tests. "Experiment #402: Replaced Earcut with GPU Triangulation. Result: 40% faster, 0% accuracy loss. Status: Promoted to Production."
+
+### 🚀 Summary of the User Experience
+
+By implementing this architecture, the user never feels lost in a sea of data. 
+1. They start at the **Command Center** to see project health.
+2. They dive into the **Point Cloud Forge** to process the raw scan data.
+3. They move to **BIM Reconciliation**, where the AI has already highlighted the discrepancies.
+4. They click a discrepancy, and the **Contextual Rail** instantly shows the 2D sheet, the 3D clash, and the cost impact.
+5. They click "Generate RFI", and the **Template Factory** instantly drafts a perfectly formatted document, citing the exact algorithm and confidence score the AI used to find the error.
+
+The system is not just a tool; it is a **cognitive partner** that handles the spatial math, the rendering, the documentation, and the continuous learning, allowing the human to focus purely on decision-making.
