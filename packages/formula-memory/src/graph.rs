@@ -1,9 +1,44 @@
-//! Formula graph data structure with cycle detection.
+//! Formula graph data structure with cycle detection and NAKC (Algorithmic Cognitive Graph) support.
 
 use std::collections::{HashMap, HashSet, VecDeque};
+use std::fs;
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct FormulaId(pub String);
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, Default)]
+pub struct MutationInstruction {
+    #[serde(default)]
+    pub trigger: String,
+    #[serde(default)]
+    pub action: String,
+    #[serde(default)]
+    pub math_shift: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, Default)]
+pub struct FormulaMeta {
+    #[serde(default)]
+    pub taxonomy: Vec<String>,
+    #[serde(default)]
+    pub computational_role: String,
+    #[serde(default)]
+    pub math_foundation: String,
+    #[serde(default)]
+    pub core_equation: String,
+    #[serde(default)]
+    pub conflicts: Vec<String>,
+    #[serde(default)]
+    pub limitations: String,
+    #[serde(default)]
+    pub overlooked_use_cases: Vec<String>,
+    #[serde(default)]
+    pub mutation_hooks: Vec<MutationInstruction>,
+    #[serde(default)]
+    pub learning_vector_space: String,
+    #[serde(default)]
+    pub paper_lineage: Vec<String>,
+}
 
 #[derive(Debug, Clone)]
 pub struct FormulaNode {
@@ -14,6 +49,120 @@ pub struct FormulaNode {
     pub outputs: Vec<String>,
     pub usage_count: u64,
     pub perf_ms: f64,
+    pub meta: FormulaMeta,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, Default)]
+pub struct AcgEdge {
+    #[serde(default)]
+    pub from: String,
+    #[serde(default)]
+    pub to: String,
+    #[serde(default)]
+    pub transform: String,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, Default)]
+pub struct AcgGraph {
+    #[serde(default)]
+    pub nodes: Vec<String>,
+    #[serde(default)]
+    pub edges: Vec<AcgEdge>,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, Default)]
+pub struct AcgDocument {
+    #[serde(default = "default_acg_version")]
+    pub acg_version: String,
+    #[serde(default)]
+    pub id: String,
+    #[serde(default)]
+    pub context_compression_prompt: String,
+    #[serde(default)]
+    pub mathematical_graph: AcgGraph,
+    #[serde(default)]
+    pub mutation_instructions: Vec<MutationInstruction>,
+    #[serde(default)]
+    pub tensor_bindings: serde_json::Value,
+    // NAKC schema fields
+    #[serde(default)]
+    pub taxonomy: Vec<String>,
+    #[serde(default)]
+    pub computational_role: String,
+    #[serde(default)]
+    pub math_foundation: String,
+    #[serde(default)]
+    pub core_equation: String,
+    #[serde(default)]
+    pub conflicts: Vec<String>,
+    #[serde(default)]
+    pub limitations: String,
+    #[serde(default)]
+    pub overlooked_use_cases: Vec<String>,
+    #[serde(default)]
+    pub learning_vector_space: String,
+    #[serde(default)]
+    pub paper_lineage: Vec<String>,
+}
+
+fn default_acg_version() -> String {
+    "1.0".to_string()
+}
+
+impl AcgDocument {
+    pub fn to_node(&self) -> FormulaNode {
+        FormulaNode {
+            id: FormulaId(self.id.clone()),
+            name: self.id.clone(),
+            description: self.context_compression_prompt.clone(),
+            inputs: vec![],
+            outputs: vec![],
+            usage_count: 0,
+            perf_ms: 0.0,
+            meta: FormulaMeta {
+                taxonomy: self.taxonomy.clone(),
+                computational_role: self.computational_role.clone(),
+                math_foundation: self.math_foundation.clone(),
+                core_equation: self.core_equation.clone(),
+                conflicts: self.conflicts.clone(),
+                limitations: self.limitations.clone(),
+                overlooked_use_cases: self.overlooked_use_cases.clone(),
+                mutation_hooks: self.mutation_instructions.clone(),
+                learning_vector_space: self.learning_vector_space.clone(),
+                paper_lineage: self.paper_lineage.clone(),
+            },
+        }
+    }
+
+    pub fn to_meta(&self) -> FormulaMeta {
+        self.to_node().meta
+    }
+}
+
+pub fn parse_acg(json: &str) -> Result<AcgDocument, String> {
+    serde_json::from_str::<AcgDocument>(json).map_err(|e| e.to_string())
+}
+
+pub fn load_acg_file(path: &str) -> Result<AcgDocument, String> {
+    let content = fs::read_to_string(path).map_err(|e| e.to_string())?;
+    parse_acg(&content)
+}
+
+/// Load all `.acg.json` files in a directory into a new graph (non-recursive).
+pub fn load_acg_dir(path: &str) -> Result<FormulaGraph, String> {
+    let mut graph = FormulaGraph::new();
+    let entries = fs::read_dir(path).map_err(|e| e.to_string())?;
+    for entry in entries {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let p = entry.path();
+        if let Some(name) = p.file_name().and_then(|s| s.to_str()) {
+            if name.ends_with(".acg.json") {
+                let doc = load_acg_file(p.to_str().ok_or("bad path")?)?;
+                graph.add_acg(&doc);
+            }
+        }
+    }
+    Ok(graph)
 }
 
 #[derive(Debug, Clone)]
@@ -40,6 +189,13 @@ impl FormulaGraph {
         self.reverse.entry(id).or_default();
     }
 
+    pub fn add_acg(&mut self, doc: &AcgDocument) -> FormulaId {
+        let node = doc.to_node();
+        let id = node.id.clone();
+        self.add_node(node);
+        id
+    }
+
     pub fn add_edge(&mut self, from: FormulaId, to: FormulaId) -> Result<(), String> {
         if !self.nodes.contains_key(&from) || !self.nodes.contains_key(&to) {
             return Err("unknown node".into());
@@ -53,7 +209,6 @@ impl FormulaGraph {
     }
 
     fn would_create_cycle(&self, from: &FormulaId, to: &FormulaId) -> bool {
-        // adding edge from->to creates cycle if to can reach from
         self.reachable(to, from)
     }
 
@@ -133,7 +288,6 @@ impl FormulaGraph {
         visited.insert(src.clone());
         while let Some(cur) = q.pop_front() {
             if cur == *dst {
-                // reconstruct
                 let mut path = vec![cur.clone()];
                 let mut c = cur;
                 while c != *src {
@@ -152,6 +306,24 @@ impl FormulaGraph {
             }
         }
         None
+    }
+
+    /// Search nodes by taxonomy tag.
+    pub fn by_taxonomy(&self, tag: &str) -> Vec<FormulaId> {
+        self.nodes
+            .iter()
+            .filter(|(_, n)| n.meta.taxonomy.iter().any(|t| t == tag))
+            .map(|(id, _)| id.clone())
+            .collect()
+    }
+
+    /// Search nodes by learning vector space cluster.
+    pub fn by_vector_space(&self, space: &str) -> Vec<FormulaId> {
+        self.nodes
+            .iter()
+            .filter(|(_, n)| n.meta.learning_vector_space == space)
+            .map(|(id, _)| id.clone())
+            .collect()
     }
 }
 

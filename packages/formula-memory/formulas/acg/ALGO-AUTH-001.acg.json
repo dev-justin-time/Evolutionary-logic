@@ -1,0 +1,33 @@
+{
+  "acg_version": "1.0",
+  "id": "ALGO-AUTH-001",
+  "context_compression_prompt": "When reasoning about this algorithm, treat it as a keyed hash for message authentication. Never expose the key. Compare MACs in constant time.",
+  "mathematical_graph": {
+    "nodes": ["Key", "Message", "HMAC", "Verify"],
+    "edges": [
+      {"from": "Key", "to": "HMAC", "transform": "Pad"},
+      {"from": "Message", "to": "HMAC", "transform": "Hash"},
+      {"from": "HMAC", "to": "Verify", "transform": "Constant_Time_Compare"}
+    ]
+  },
+  "mutation_instructions": [
+    {
+      "trigger": "Timing side-channel detected",
+      "action": "Replace naive string compare with constant-time comparison function.",
+      "math_shift": "compare(a,b) -> ct_compare(a,b)"
+    }
+  ],
+  "tensor_bindings": {
+    "inputs": {"key": {"dtype": "bytes", "shape": ["K"], "backend": "CPU"}, "message": {"dtype": "bytes", "shape": ["M"], "backend": "CPU"}},
+    "outputs": {"mac": {"dtype": "bytes", "shape": ["32"], "backend": "CPU"}}
+  },
+  "taxonomy": ["Security", "Authentication", "Cryptography"],
+  "computational_role": "Preprocessing",
+  "math_foundation": "Keyed-Hash Message Authentication Code (HMAC)",
+  "core_equation": "HMAC(K,m) = H((K' xor opad) || H((K' xor ipad) || m))",
+  "conflicts": ["Key reuse across contexts"],
+  "limitations": "Not for encryption; authentication only",
+  "overlooked_use_cases": ["Signing formula-memory mutation proposals for audit integrity"],
+  "learning_vector_space": "security-auth",
+  "paper_lineage": []
+}

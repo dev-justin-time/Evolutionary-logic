@@ -1,0 +1,31 @@
+{
+  "template_id": "TPL-RFI-001",
+  "name": "AI-Verified Discrepancy RFI",
+  "schema": {
+    "header": {
+      "project_id": "{{project.id}}",
+      "rfi_number": "RFI-{{auto_increment}}",
+      "date": "{{current_date}}",
+      "priority": "{{enum: Low, Medium, High, Critical}}"
+    },
+    "ai_context": {
+      "detected_by": "{{bot_name}}",
+      "confidence_score": "{{ai.confidence}}",
+      "source_sheets": "{{ai.source_sheets}}",
+      "ifc_elements": "{{ai.ifc_clash_ids}}"
+    },
+    "body": {
+      "subject": "string",
+      "description": "markdown",
+      "proposed_solution": {
+        "option_a": "string",
+        "option_b": "string",
+        "ai_recommendation": "{{enum: A, B, None}}"
+      }
+    },
+    "attachments": [
+      {"type": "sheet_markup", "url": "{{ai.markup_url}}"},
+      {"type": "3d_view", "url": "{{ai.isometric_view_url}}"}
+    ]
+  }
+}

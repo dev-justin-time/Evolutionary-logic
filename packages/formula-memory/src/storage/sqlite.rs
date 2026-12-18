@@ -38,7 +38,8 @@ impl SqliteStore {
                 inputs TEXT NOT NULL,
                 outputs TEXT NOT NULL,
                 usage_count INTEGER NOT NULL,
-                perf_ms REAL NOT NULL
+                perf_ms REAL NOT NULL,
+                metadata TEXT NOT NULL DEFAULT '{}'
             );
             CREATE TABLE IF NOT EXISTS edges (
                 from_id TEXT NOT NULL,
@@ -56,8 +57,9 @@ impl SqliteStore {
         tx.execute("DELETE FROM edges", []).map_err(|e| e.to_string())?;
         tx.execute("DELETE FROM formulas", []).map_err(|e| e.to_string())?;
         for node in graph.nodes.values() {
+            let meta_json = serde_json::to_string(&node.meta).map_err(|e| e.to_string())?;
             tx.execute(
-                "INSERT INTO formulas (id, name, description, inputs, outputs, usage_count, perf_ms) VALUES (?1,?2,?3,?4,?5,?6,?7)",
+                "INSERT INTO formulas (id, name, description, inputs, outputs, usage_count, perf_ms, metadata) VALUES (?1,?2,?3,?4,?5,?6,?7,?8)",
                 params![
                     node.id.0,
                     node.name,
@@ -66,6 +68,7 @@ impl SqliteStore {
                     join_vec(&node.outputs),
                     node.usage_count as i64,
                     node.perf_ms,
+                    meta_json,
                 ],
             )
             .map_err(|e| e.to_string())?;
@@ -88,10 +91,13 @@ impl SqliteStore {
         let mut graph = FormulaGraph::new();
         {
             let mut stmt = conn
-                .prepare("SELECT id, name, description, inputs, outputs, usage_count, perf_ms FROM formulas")
+                .prepare("SELECT id, name, description, inputs, outputs, usage_count, perf_ms, metadata FROM formulas")
                 .map_err(|e| e.to_string())?;
             let rows = stmt
                 .query_map([], |row| {
+                    let meta_str: String = row.get(7)?;
+                    let meta: crate::graph::FormulaMeta =
+                        serde_json::from_str(&meta_str).unwrap_or_default();
                     Ok(FormulaNode {
                         id: FormulaId(row.get(0)?),
                         name: row.get(1)?,
@@ -100,6 +106,7 @@ impl SqliteStore {
                         outputs: split_vec(&row.get::<_, String>(4)?),
                         usage_count: row.get::<_, i64>(5)? as u64,
                         perf_ms: row.get(6)?,
+                        meta,
                     })
                 })
                 .map_err(|e| e.to_string())?;

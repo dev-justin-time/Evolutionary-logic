@@ -61,6 +61,7 @@ impl FormulaComposer {
             outputs,
             usage_count: 0,
             perf_ms: 0.0,
+            meta: crate::graph::FormulaMeta::default(),
         };
         self.graph.add_node(node);
         for p in parts {

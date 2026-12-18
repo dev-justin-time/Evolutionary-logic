@@ -29,11 +29,20 @@ mod tests {
             outputs: vec!["y".into()],
             usage_count: 3,
             perf_ms: 1.5,
+            meta: crate::graph::FormulaMeta::default(),
         });
         let store = SqliteStore::new(path);
         store.save(&g).unwrap();
         let loaded = store.load().unwrap();
         assert_eq!(loaded.node_count(), 1);
         let _ = fs::remove_file(path);
+    }
+
+    #[test]
+    fn acg_dir_loads() {
+        let g = crate::graph::load_acg_dir("formulas/acg").unwrap();
+        assert!(g.node_count() >= 5);
+        let sec = g.by_taxonomy("Security");
+        assert!(!sec.is_empty());
     }
 }
