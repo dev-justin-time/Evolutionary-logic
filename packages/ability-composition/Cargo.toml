@@ -2,6 +2,11 @@
 name = "ability-composition"
 version = "0.1.0"
 edition = "2021"
+description = "OpenTakeoff Pro - sectional ability composition engine"
+license = "MIT"
+
+[package.metadata]
+configs = "configs/"
 
 [dependencies]
 

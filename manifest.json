@@ -80,6 +80,21 @@
     }
   ],
   "promotion_rule": "rating > 4.5 and usage_count > 100",
+  "spatial_algorithms": [
+    "ALGO-LIDAR-001",
+    "ALGO-PC-002",
+    "ALGO-RENDER-003",
+    "ALGO-RENDER-004"
+  ],
+  "gui_pages": [
+    "Command Center",
+    "Spatial Canvas",
+    "Point Cloud Forge",
+    "BIM Reconciliation",
+    "Knowledge Core",
+    "Template Factory",
+    "Swarm and Compute"
+  ],
   "roadmap": [
     "Wire expert bot profiles using existing bots + ability stacks.",
     "Enable shared formula memory across bots.",

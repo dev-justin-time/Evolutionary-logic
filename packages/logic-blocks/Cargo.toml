@@ -2,6 +2,8 @@
 name = "logic-blocks"
 version = "0.1.0"
 edition = "2021"
+description = "OpenTakeoff Pro - composable logic block library (DNA components)"
+license = "MIT"
 
 [dependencies]
 

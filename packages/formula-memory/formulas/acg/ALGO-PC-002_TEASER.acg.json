@@ -1,0 +1,24 @@
+{
+  "acg_version": "1.0",
+  "id": "ALGO-PC-002",
+  "context_compression_prompt": "This is a robust alignment problem. Do not use standard ICP. Focus on building a compatibility graph of point pairs, finding the maximum clique to filter outliers, and solving for rotation via GNC (Graduated Non-Convexity).",
+  "mathematical_graph": {
+    "nodes": ["FPFH_Extract", "TM_robust_matching", "Compatibility_Graph", "Max_Clique", "GNC_Rotation", "LS_Translation"],
+    "edges": [
+      {"from": "FPFH_Extract", "to": "TM_robust_matching", "transform": "Feature_Distance"},
+      {"from": "Compatibility_Graph", "to": "Max_Clique", "transform": "Greedy_Coloring"},
+      {"from": "GNC_Rotation", "to": "LS_Translation", "transform": "Fixed_Rotation_Least_Squares"}
+    ]
+  },
+  "mutation_instructions": [
+    {
+      "trigger": "Computation time exceeds 5 seconds on >1M points",
+      "action": "Mutate the FPFH extraction to use a voxel-downsampled subset for the initial matching, then refine the transformation on the full cloud.",
+      "math_shift": "\\text{FPFH}(\\text{Cloud}) \\rightarrow \\text{FPFH}(\\text{VoxelGrid}(\\text{Cloud}, \\text{size}=0.1))"
+    }
+  ],
+  "tensor_bindings": {
+    "inputs": {"source_cloud": {"dtype": "float32", "shape": ["N", 3]}, "target_cloud": {"dtype": "float32", "shape": ["M", 3]}},
+    "outputs": {"transform_matrix": {"dtype": "float32", "shape": ["4", "4"], "backend": "CPU"}}
+  }
+}

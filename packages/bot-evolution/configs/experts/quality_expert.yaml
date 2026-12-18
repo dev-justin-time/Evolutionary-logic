@@ -1,5 +1,5 @@
 name: "Quality Expert"
-base_class: "StandardBot"
+base_class: "BaseBot"
 ability_stack:
   - "rating_evaluation"
   - "baseline_comparison"

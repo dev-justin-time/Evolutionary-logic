@@ -258,19 +258,47 @@ li { margin: 2px 0; }
 
 <h2 id="formulas">6. Formulas and ACG Documents</h2>
 <p>Atomic formulas: shoelace_area, abs_value, perimeter, wall_area, zscore_anomaly, cosine_similarity, shannon_entropy, hmac_sha256, exponential_moving_avg, jaccard_similarity, topological_void_count, reaction_diffusion_step.</p>
-<p>ACG documents: ALGO-AUTH-001, ALGO-BIO-004, ALGO-PAT-001, ALGO-SEC-001, ALGO-TOPO-001.</p>
+<p>ACG documents: ALGO-AUTH-001, ALGO-BIO-004, ALGO-PAT-001, ALGO-SEC-001, ALGO-TOPO-001, ALGO-LIDAR-001, ALGO-PC-002, ALGO-RENDER-003, ALGO-RENDER-004.</p>
 <p>GUI templates: TPL-CO-001, TPL-RFI-001, TPL-SUB-001.</p>
 <p>Human docs: ALGO-BIO-004.md, ALGO-TOPO-001.md.</p>
 
-<h2 id="gaps">7. Cross-Cutting Gaps and Shortfalls</h2>
+<h2 id="spatial">8. Spatial, LiDAR, Point Cloud, and WebGPU Rendering Algorithms</h2>
+<p>Four algorithms added as ACG documents under packages/formula-memory/formulas/acg/. They target extreme scale (billions of points) and are exposed to the AI mutation system.</p>
+<table>
+<tr><th>ID</th><th>File</th><th>Purpose</th><th>Math foundation</th></tr>
+<tr><td>ALGO-LIDAR-001</td><td>ALGO-LIDAR-001_CSF.acg.json</td><td>Cloth Simulation Filter ground segmentation for LiDAR point clouds.</td><td>Physics-based particle simulation, spring-mass.</td></tr>
+<tr><td>ALGO-PC-002</td><td>ALGO-PC-002_TEASER.acg.json</td><td>TEASER++ certifiable registration for scan-to-BIM alignment with outliers.</td><td>Graph theory, semidefinite programming, maximum clique.</td></tr>
+<tr><td>ALGO-RENDER-003</td><td>ALGO-RENDER-003_RBF.acg.json</td><td>WebGPU RBF Gaussian splatting for artifact-free point cloud rendering.</td><td>Multivariate Gaussian, ray-splat intersection.</td></tr>
+<tr><td>ALGO-RENDER-004</td><td>ALGO-RENDER-004_HiZ.acg.json</td><td>Hierarchical Z-Buffer occlusion culling for 100M+ triangle models.</td><td>Mipmapping, min/max reduction, conservative rasterization.</td></tr>
+</table>
+<p>Tensor bindings use WebGPU for large point clouds and CPU for small matrix outputs. Mutation instructions are included in each ACG file.</p>
+
+<h2 id="gui">9. GUI Architecture (Golden Thread)</h2>
+<p>Cross-referenced multi-page system. Every entity has a UUID. A persistent Contextual Rail shows the Golden Thread (2D location, 3D geometry, IFC data, AI confidence, linked RFIs). The 2D canvas and 3D viewer share one transform matrix (split-screen sync).</p>
+<p>Navigation (left rail): Command Center, Spatial Canvas, Point Cloud Forge, BIM Reconciliation, Knowledge Core, Template Factory, Swarm and Compute.</p>
+<table>
+<tr><th>Page</th><th>Purpose</th><th>Key components</th></tr>
+<tr><td>Command Center</td><td>Project health, swarm status, financial overview.</td><td>Swarm Vitality graph, Discrepancy Heatmap, Financial Pulse.</td></tr>
+<tr><td>Spatial Canvas</td><td>2D takeoff and markups.</td><td>Infinite WebGPU canvas, Smart Snap, Contextual Rail, AI Pencil Layer.</td></tr>
+<tr><td>Point Cloud Forge</td><td>LiDAR and scan processing.</td><td>WebGPU splat renderer (ALGO-RENDER-003), node pipeline editor, scan-to-BIM overlay.</td></tr>
+<tr><td>BIM Reconciliation</td><td>IFC vs 2D clash finding.</td><td>Tri-view layout, Clash Timeline, Variance Table.</td></tr>
+<tr><td>Knowledge Core</td><td>Algorithm browser and mutation review.</td><td>Algorithm graph, Mutation Sandbox, Paper Ingestion.</td></tr>
+<tr><td>Template Factory</td><td>Document output.</td><td>Template selector, data binding UI, one-click export.</td></tr>
+<tr><td>Swarm and Compute</td><td>Hardware and AI monitoring.</td><td>Hardware telemetry, Leaderboard, Experiment Log.</td></tr>
+</table>
+<p>GUI is a planned layer; no frontend assets exist yet in the repository.</p>
+
+<h2 id="gaps">10. Cross-Cutting Gaps and Shortfalls</h2>
 <ul>
 <li>No integration tests across packages.</li>
 <li>No frontend assets or end-to-end Rust/Python bridge.</li>
-<li>No CI pipeline file present.</li>
+<li>CI pipeline present at .github/workflows/ci.yml (Rust build/test + Python compile/test).</li>
 <li>No real persistence for Python packages (all in-memory).</li>
 <li>Auth uses a hard-coded default secret.</li>
 <li>Many modules are stubs or placeholders.</li>
 <li>GPU/TPU/FPGA targets are minimal.</li>
+<li>Spatial/LiDAR/3D rendering algorithms exist only as ACG documents; no runtime implementation.</li>
+<li>GUI architecture (Golden Thread, 7 pages) is documented only; no frontend assets exist.</li>
 <li>NLP is keyword-only, not semantic.</li>
 <li>Consensus and networking are simplified.</li>
 <li>Dashboard impact metrics are hardcoded.</li>

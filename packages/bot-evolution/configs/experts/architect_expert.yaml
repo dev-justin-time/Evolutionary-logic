@@ -1,5 +1,5 @@
 name: "Architect Expert"
-base_class: "StandardBot"
+base_class: "BaseBot"
 ability_stack:
   - "spatial_reasoning"
   - "logic_chaining"

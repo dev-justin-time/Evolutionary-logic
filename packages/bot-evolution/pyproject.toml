@@ -1,9 +1,15 @@
 [project]
 name = "bot-evolution"
 version = "0.1.0"
-description = "OpenTakeoff Pro - bot-evolution"
+description = "OpenTakeoff Pro - bot-evolution (self-improving agents, genetic algorithms)"
 requires-python = ">=3.10"
 
 [build-system]
 requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
+
+[tool.setuptools.package-data]
+"" = ["configs/**/*.yaml", "configs/**/*.yml"]
+
+[project.optional-dependencies]
+config = ["pyyaml>=6.0"]
