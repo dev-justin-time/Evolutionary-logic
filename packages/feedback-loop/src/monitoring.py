@@ -33,3 +33,54 @@ class Monitor:
 
     def recent(self, n: int = 20) -> List[dict]:
         return list(self.executions)[-n:]
+
+
+class ExperimentRunner:
+    """Run experiments in a sandbox and compare to baseline."""
+
+    def __init__(self, monitor: "Monitor" = None):
+        self.monitor = monitor or Monitor()
+        self.sandbox: List[dict] = []
+        self.baseline: dict = {}
+
+    def set_baseline(self, metrics: dict) -> None:
+        self.baseline = dict(metrics)
+
+    def run(self, task_type: str, inputs, fn, *args, **kwargs) -> dict:
+        import time
+        start = time.time()
+        try:
+            out = fn(*args, **kwargs)
+            err = None
+        except Exception as e:  # noqa: BLE001
+            out = None
+            err = str(e)
+        elapsed = (time.time() - start) * 1000.0
+        record = {
+            "task_type": task_type,
+            "inputs": inputs,
+            "outputs": out,
+            "elapsed_ms": elapsed,
+            "error": err,
+            "sandbox": True,
+        }
+        self.sandbox.append(record)
+        self.monitor.record_execution(task_type, inputs, out, elapsed, 0.0, err)
+        return record
+
+    def compare(self) -> dict:
+        if not self.sandbox:
+            return {"status": "no_runs"}
+        avg = sum(r["elapsed_ms"] for r in self.sandbox) / len(self.sandbox)
+        base = self.baseline.get("elapsed_ms", avg)
+        return {
+            "runs": len(self.sandbox),
+            "avg_elapsed_ms": avg,
+            "baseline_elapsed_ms": base,
+            "improved": avg < base,
+            "errors": sum(1 for r in self.sandbox if r["error"]),
+        }
+
+    def promote_if_better(self, threshold_gain: float = 0.0) -> bool:
+        c = self.compare()
+        return bool(c.get("improved")) and c.get("errors", 1) == 0

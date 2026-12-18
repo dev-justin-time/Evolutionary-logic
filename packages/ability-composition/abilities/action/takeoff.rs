@@ -16,6 +16,21 @@ impl Ability for TakeoffAbility {
     }
 }
 
+pub struct FallbackAbility;
+impl Ability for FallbackAbility {
+    fn meta(&self) -> AbilityMeta {
+        AbilityMeta { name: "FallbackAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Action, description: "CPU fallback when GPU fails".into() }
+    }
+    fn inputs(&self) -> Vec<String> { vec!["task".into()] }
+    fn outputs(&self) -> Vec<String> { vec!["result".into()] }
+    fn resource_requirements(&self) -> ResourceReq { ResourceReq { cpu: 1.0, gpu: 0.0, memory_mb: 10.0 } }
+    fn execute(&self, inputs: &BTreeMap<String, String>) -> BTreeMap<String, String> {
+        let mut out = BTreeMap::new();
+        out.insert("result".into(), inputs.get("task").cloned().unwrap_or_else(|| "fallback_ok".into()));
+        out
+    }
+}
+
 pub struct QuantificationAbility;
 impl Ability for QuantificationAbility {
     fn meta(&self) -> AbilityMeta {

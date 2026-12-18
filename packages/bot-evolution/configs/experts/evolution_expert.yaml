@@ -1,0 +1,11 @@
+name: "Evolution Expert"
+base_class: "StandardBot"
+ability_stack:
+  - "mutation"
+  - "crossover"
+  - "selection"
+resource_allocation:
+  cpu_priority: "medium"
+  gpu_priority: "low"
+memory_access: "read_write"
+domain: "evolution"

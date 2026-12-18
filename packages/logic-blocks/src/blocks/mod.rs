@@ -1,6 +1,5 @@
 //! blocks module.
 //!
-//! TODO: implement.
 
 pub mod data;
 pub mod math;

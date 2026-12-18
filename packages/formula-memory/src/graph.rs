@@ -18,10 +18,10 @@ pub struct FormulaNode {
 
 #[derive(Debug, Clone)]
 pub struct FormulaGraph {
-    nodes: HashMap<FormulaId, FormulaNode>,
+    pub(crate) nodes: HashMap<FormulaId, FormulaNode>,
     /// adjacency: node -> dependencies (edges node -> dep)
-    edges: HashMap<FormulaId, Vec<FormulaId>>,
-    reverse: HashMap<FormulaId, Vec<FormulaId>>,
+    pub(crate) edges: HashMap<FormulaId, Vec<FormulaId>>,
+    pub(crate) reverse: HashMap<FormulaId, Vec<FormulaId>>,
 }
 
 impl FormulaGraph {

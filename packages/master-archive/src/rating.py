@@ -39,3 +39,12 @@ class RatingEngine:
             return 0.0
         total_w = sum(weights) or 1.0
         return sum(r * w for r, w in zip(ratings, weights)) / total_w
+
+    def check_promotion_threshold(self, artifact: Artifact, threshold: float = 4.5, min_usage: int = 100) -> bool:
+        """Return True if artifact should be promoted to shared memory."""
+        return artifact.rating >= threshold and artifact.usage_count >= min_usage
+
+
+def check_promotion_threshold(artifact: Artifact, threshold: float = 4.5, min_usage: int = 100) -> bool:
+    """Module-level helper for promotion gating."""
+    return artifact.rating >= threshold and artifact.usage_count >= min_usage

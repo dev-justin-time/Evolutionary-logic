@@ -71,3 +71,37 @@ class BaseBot:
 
     def score(self) -> float:
         return self.fitness
+
+
+def load_expert_profile(path: str) -> dict:
+    """Load an expert profile YAML file into a dict."""
+    try:
+        import yaml
+    except ImportError:
+        return {}
+    with open(path) as f:
+        return yaml.safe_load(f) or {}
+
+
+def expert_from_profile(path: str) -> "BaseBot":
+    """Build a BaseBot from an expert profile YAML."""
+    profile = load_expert_profile(path)
+    name = profile.get("name", "Expert")
+    spec = profile.get("domain", "general")
+    bot = BaseBot(name=name, specialization=spec)
+    bot.genome.params["ability_stack"] = profile.get("ability_stack", [])
+    bot.genome.params["resource_allocation"] = profile.get("resource_allocation", {})
+    bot.genome.params["memory_access"] = profile.get("memory_access", "read")
+    return bot
+
+
+def load_all_experts(directory: str = "configs/experts") -> list:
+    """Load all expert profiles from a directory into BaseBots."""
+    import os
+    bots = []
+    if not os.path.isdir(directory):
+        return bots
+    for fn in sorted(os.listdir(directory)):
+        if fn.endswith((".yaml", ".yml")):
+            bots.append(expert_from_profile(os.path.join(directory, fn)))
+    return bots

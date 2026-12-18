@@ -1,0 +1,11 @@
+name: "Coordination Expert"
+base_class: "StandardBot"
+ability_stack:
+  - "task_decomposition"
+  - "dynamic_allocation"
+  - "result_aggregation"
+resource_allocation:
+  cpu_priority: "high"
+  gpu_priority: "low"
+memory_access: "read_write"
+domain: "coordination"

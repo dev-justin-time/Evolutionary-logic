@@ -1,6 +1,5 @@
 //! targets module.
 //!
-//! TODO: implement.
 
 pub mod cpu;
 pub mod fpga;

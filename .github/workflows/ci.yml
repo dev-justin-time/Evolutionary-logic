@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  rust:
+    name: Rust crates
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        crate: [logic-blocks, formula-memory, hardware-optimizer, ability-composition]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build and test
+        working-directory: packages/${{ matrix.crate }}
+        run: |
+          cargo build
+          cargo test
+
+  python:
+    name: Python packages
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        package: [bot-evolution, swarm-coordination, master-archive, feedback-loop]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile
+        working-directory: packages/${{ matrix.package }}
+        run: python -m compileall -q src
+      - name: Tests
+        working-directory: packages/${{ matrix.package }}
+        run: |
+          if [ -d tests ]; then python -m pytest -q; fi

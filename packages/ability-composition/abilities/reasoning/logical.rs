@@ -15,3 +15,19 @@ impl Ability for LogicalAbility {
         out
     }
 }
+
+pub struct ConfidenceAbility;
+impl Ability for ConfidenceAbility {
+    fn meta(&self) -> AbilityMeta {
+        AbilityMeta { name: "ConfidenceAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Reasoning, description: "Attach confidence score to results".into() }
+    }
+    fn inputs(&self) -> Vec<String> { vec!["result".into()] }
+    fn outputs(&self) -> Vec<String> { vec!["confidence".into()] }
+    fn resource_requirements(&self) -> ResourceReq { ResourceReq::default() }
+    fn execute(&self, inputs: &BTreeMap<String, String>) -> BTreeMap<String, String> {
+        let mut out = BTreeMap::new();
+        let base = if inputs.contains_key("result") { 0.9 } else { 0.5 };
+        out.insert("confidence".into(), format!("{}", base));
+        out
+    }
+}

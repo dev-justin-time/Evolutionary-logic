@@ -9,8 +9,6 @@ class OpportunityIdentifier:
 
     def analyze(self, monitor) -> List[Dict[str, Any]]:
         props = []
-        for name in ["elapsed_ms"]:
-            pass
         # Look at execution metrics by task type
         by_task: Dict[str, List[float]] = {}
         for e in monitor.executions:

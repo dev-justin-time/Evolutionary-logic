@@ -1,6 +1,6 @@
 //! Block chain composition engine with input/output validation.
 
-use crate::traits::{BlockError, DataValue, LogicBlock, Schema};
+use crate::traits::{BlockError, DataValue, LogicBlock};
 use std::fmt;
 
 /// A chain of logic blocks executed in order.
