@@ -1,0 +1,3 @@
+//! hal module.
+//!
+//! TODO: implement.

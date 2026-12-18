@@ -1,0 +1,3 @@
+//! composite module.
+//!
+//! TODO: implement.

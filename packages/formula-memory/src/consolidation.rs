@@ -1,0 +1,3 @@
+//! consolidation module.
+//!
+//! TODO: implement.

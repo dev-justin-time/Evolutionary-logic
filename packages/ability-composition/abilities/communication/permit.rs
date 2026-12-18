@@ -1,0 +1,3 @@
+//! permit module.
+//!
+//! TODO: implement.

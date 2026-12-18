@@ -1,0 +1,3 @@
+//! rfi module.
+//!
+//! TODO: implement.

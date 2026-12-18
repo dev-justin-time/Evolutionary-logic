@@ -1,0 +1,3 @@
+//! vision module.
+//!
+//! TODO: implement.

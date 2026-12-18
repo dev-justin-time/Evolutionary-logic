@@ -1,0 +1,3 @@
+//! atomic module.
+//!
+//! TODO: implement.

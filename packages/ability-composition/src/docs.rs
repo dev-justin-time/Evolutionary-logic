@@ -1,0 +1,3 @@
+//! docs module.
+//!
+//! TODO: implement.

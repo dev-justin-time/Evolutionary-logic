@@ -1,0 +1,3 @@
+//! spatial module.
+//!
+//! TODO: implement.

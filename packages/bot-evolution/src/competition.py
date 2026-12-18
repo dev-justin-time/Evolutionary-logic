@@ -1,0 +1,4 @@
+"""competition module.
+
+TODO: implement.
+"""

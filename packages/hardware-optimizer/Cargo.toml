@@ -1,0 +1,10 @@
+[package]
+name = "hardware-optimizer"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+# TODO: add dependencies
+
+[lib]
+path = "src/lib.rs"

@@ -1,0 +1,3 @@
+//! ocr module.
+//!
+//! TODO: implement.

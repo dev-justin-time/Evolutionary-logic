@@ -1,0 +1,3 @@
+//! composition module.
+//!
+//! TODO: implement.

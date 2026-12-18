@@ -1,0 +1,3 @@
+//! accelerator module.
+//!
+//! TODO: implement.

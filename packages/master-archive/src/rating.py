@@ -1,0 +1,4 @@
+"""rating module.
+
+TODO: implement.
+"""

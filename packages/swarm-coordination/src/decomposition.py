@@ -1,0 +1,4 @@
+"""decomposition module.
+
+TODO: implement.
+"""

@@ -1,0 +1,3 @@
+//! metal module.
+//!
+//! TODO: implement.

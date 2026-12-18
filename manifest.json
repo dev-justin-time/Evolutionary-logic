@@ -1,0 +1,54 @@
+{
+  "name": "OpenTakeoff Pro - Self-Evolving Multi-Agent System",
+  "version": "0.1.0",
+  "packages": [
+    {
+      "name": "logic-blocks",
+      "path": "packages/logic-blocks",
+      "type": "rust",
+      "prompt": 1
+    },
+    {
+      "name": "bot-evolution",
+      "path": "packages/bot-evolution",
+      "type": "python",
+      "prompt": 2
+    },
+    {
+      "name": "formula-memory",
+      "path": "packages/formula-memory",
+      "type": "rust",
+      "prompt": 3
+    },
+    {
+      "name": "swarm-coordination",
+      "path": "packages/swarm-coordination",
+      "type": "python",
+      "prompt": 4
+    },
+    {
+      "name": "hardware-optimizer",
+      "path": "packages/hardware-optimizer",
+      "type": "rust",
+      "prompt": 5
+    },
+    {
+      "name": "master-archive",
+      "path": "packages/master-archive",
+      "type": "python",
+      "prompt": 6
+    },
+    {
+      "name": "ability-composition",
+      "path": "packages/ability-composition",
+      "type": "rust",
+      "prompt": 7
+    },
+    {
+      "name": "feedback-loop",
+      "path": "packages/feedback-loop",
+      "type": "python",
+      "prompt": 8
+    }
+  ]
+}

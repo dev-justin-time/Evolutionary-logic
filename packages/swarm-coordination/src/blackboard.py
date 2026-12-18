@@ -1,0 +1,4 @@
+"""blackboard module.
+
+TODO: implement.
+"""
