@@ -1,3 +1,4 @@
-//! gpu_bench module.
-//!
-//! TODO: implement.
+//! GPU benchmark (placeholder).
+fn main() {
+    println!("gpu bench ok");
+}

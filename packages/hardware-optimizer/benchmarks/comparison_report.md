@@ -1,3 +1,3 @@
-# Comparison Report
+# Hardware Benchmark Comparison
 
-TODO: document.
+TODO: populate with results.

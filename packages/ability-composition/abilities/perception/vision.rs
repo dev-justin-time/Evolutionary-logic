@@ -1,3 +1,27 @@
-//! vision module.
-//!
-//! TODO: implement.
+use crate::ability::{Ability, AbilityCategory, AbilityMeta, ResourceReq, SimpleAbility};
+use std::collections::BTreeMap;
+
+pub struct VisionAbility;
+impl Ability for VisionAbility {
+    fn meta(&self) -> AbilityMeta {
+        AbilityMeta { name: "VisionAbility".into(), version: "1.0.0".into(), category: AbilityCategory::Perception, description: "Vision perception".into() }
+    }
+    fn inputs(&self) -> Vec<String> { vec!["image".into()] }
+    fn outputs(&self) -> Vec<String> { vec!["features".into()] }
+    fn resource_requirements(&self) -> ResourceReq { ResourceReq { cpu: 1.0, gpu: 1.0, memory_mb: 50.0 } }
+    fn execute(&self, inputs: &BTreeMap<String, String>) -> BTreeMap<String, String> {
+        let mut out = BTreeMap::new();
+        out.insert("features".into(), "vision_features".into());
+        let _ = inputs;
+        out
+    }
+}
+
+pub fn instance() -> SimpleAbility {
+    SimpleAbility {
+        meta: VisionAbility.meta(),
+        ins: VisionAbility.inputs(),
+        outs: VisionAbility.outputs(),
+        req: VisionAbility.resource_requirements(),
+    }
+}

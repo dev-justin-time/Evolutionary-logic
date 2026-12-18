@@ -1,2 +1,5 @@
-// clash_detection shader stub
-// TODO: implement WGSL kernel
+// WGSL: polygon intersection (stub)
+@compute @workgroup_size(64)
+fn clash_detect(@builtin(global_invocation_id) gid: vec3<u32>) {
+    // TODO: implement
+}

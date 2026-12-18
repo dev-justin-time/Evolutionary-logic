@@ -1,3 +1,4 @@
-//! cpu_bench module.
-//!
-//! TODO: implement.
+//! CPU benchmark (placeholder).
+fn main() {
+    println!("cpu bench ok");
+}

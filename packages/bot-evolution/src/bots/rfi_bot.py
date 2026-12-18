@@ -1,4 +1,13 @@
-"""rfi_bot module.
+"""RFI bot for question generation."""
 
-TODO: implement.
-"""
+from ..agent import BaseBot, Experience
+
+
+class RFIBot(BaseBot):
+    def __init__(self, name: str = "RFIBot", genome=None):
+        super().__init__(name, "rfi", genome)
+
+    def act(self, task: str, payload):
+        question = f"RFI: Please clarify {task}"
+        self.memory.append(Experience(task, payload, question, True, 1.0))
+        return question
