@@ -21,7 +21,10 @@ class RestAPI:
         return {"id": a.id, "name": a.name, "type": a.artifact_type, "rating": a.rating, "usage_count": a.usage_count}
 
     def create_artifact(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        from ..models import Artifact
+        try:
+            from ..models import Artifact
+        except ImportError:
+            from models import Artifact
         art = Artifact(id=payload["id"], artifact_type=payload["type"], name=payload["name"], creator=payload.get("creator", "unknown"))
         self.tracker.create(art)
         return {"id": art.id, "status": "created"}

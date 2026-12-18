@@ -3,7 +3,10 @@
 import random
 from typing import List, Type
 
-from .agent import BaseBot
+try:
+    from .agent import BaseBot
+except ImportError:
+    from agent import BaseBot
 
 
 class GeneticEngine:

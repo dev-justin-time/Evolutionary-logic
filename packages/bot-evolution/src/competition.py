@@ -2,7 +2,10 @@
 
 from typing import Any, Callable, Dict, List
 
-from .agent import BaseBot
+try:
+    from .agent import BaseBot
+except ImportError:
+    from agent import BaseBot
 
 
 class Arena:

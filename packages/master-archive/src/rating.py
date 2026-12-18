@@ -3,7 +3,10 @@
 from datetime import datetime, timedelta
 from typing import List
 
-from .models import Artifact
+try:
+    from .models import Artifact
+except ImportError:
+    from models import Artifact
 
 
 class RatingEngine:

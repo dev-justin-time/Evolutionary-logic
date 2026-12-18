@@ -1,6 +1,9 @@
 """RFI bot for question generation."""
 
-from ..agent import BaseBot, Experience
+try:
+    from ..agent import BaseBot, Experience
+except ImportError:
+    from agent import BaseBot, Experience
 
 
 class RFIBot(BaseBot):

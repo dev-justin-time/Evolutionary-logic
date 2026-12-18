@@ -2,7 +2,10 @@
 
 from typing import Any, Dict, List
 
-from .agent import Message
+try:
+    from .agent import Message
+except ImportError:
+    from agent import Message
 
 
 class Network:

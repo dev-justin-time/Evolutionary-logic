@@ -1,6 +1,9 @@
 """Takeoff bot specializing in polygon detection and quantification."""
 
-from ..agent import BaseBot, Experience
+try:
+    from ..agent import BaseBot, Experience
+except ImportError:
+    from agent import BaseBot, Experience
 
 
 class TakeoffBot(BaseBot):

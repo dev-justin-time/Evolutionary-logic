@@ -1,6 +1,9 @@
 """Clash bot for conflict detection."""
 
-from ..agent import BaseBot, Experience
+try:
+    from ..agent import BaseBot, Experience
+except ImportError:
+    from agent import BaseBot, Experience
 
 
 class ClashBot(BaseBot):

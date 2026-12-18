@@ -1,6 +1,9 @@
 """Estimate bot for cost prediction."""
 
-from ..agent import BaseBot, Experience
+try:
+    from ..agent import BaseBot, Experience
+except ImportError:
+    from agent import BaseBot, Experience
 
 
 class EstimateBot(BaseBot):

@@ -1,7 +1,10 @@
 """Artifact creation and modification tracking."""
 
 from typing import Any, Dict, List
-from .models import Artifact
+try:
+    from .models import Artifact
+except ImportError:
+    from models import Artifact
 
 
 class Tracker:

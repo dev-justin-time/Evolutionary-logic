@@ -13,7 +13,10 @@ class GraphQLAPI:
         return {"data": {"artifacts": [{"id": a.id, "name": a.name} for a in arts]}}
 
     def mutate_create(self, payload: Dict[str, Any]) -> Dict[str, Any]:
-        from ..models import Artifact
+        try:
+            from ..models import Artifact
+        except ImportError:
+            from models import Artifact
         art = Artifact(id=payload["id"], artifact_type=payload.get("type", "generic"), name=payload["name"], creator=payload.get("creator", "unknown"))
         self.tracker.create(art)
         return {"artifact": {"id": art.id}}

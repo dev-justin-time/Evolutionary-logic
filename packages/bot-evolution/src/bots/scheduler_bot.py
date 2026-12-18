@@ -1,6 +1,9 @@
 """Scheduler bot for timeline optimization."""
 
-from ..agent import BaseBot, Experience
+try:
+    from ..agent import BaseBot, Experience
+except ImportError:
+    from agent import BaseBot, Experience
 
 
 class SchedulerBot(BaseBot):
