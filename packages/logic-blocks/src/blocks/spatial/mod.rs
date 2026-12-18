@@ -147,9 +147,40 @@ impl LogicBlock for IntersectionBlock {
         Schema::new(vec![FieldSpec { name: "intersects".into(), ty: DataType::Boolean }])
     }
     fn compute(&self, input: &DataValue) -> Result<DataValue, BlockError> {
-        // Simplified: accept a vector of two polygons? Use Polygon input only -> false placeholder.
-        // Real impl would take two polygons; here check non-empty.
-        let _ = input;
+        // Accepts a flat vector encoding two polygons: [x1,y1,...,xN,yN, u1,v1,...,uM,vM].
+        // Returns true if any segment of polygon A intersects any segment of polygon B.
+        if let DataValue::Vector(v) = input {
+            if v.len() >= 8 {
+                let half = v.len() / 2;
+                let (a, b) = v.split_at(half);
+                let mut a_pts: Vec<(f64, f64)> = Vec::new();
+                let mut i = 0;
+                while i + 1 < a.len() {
+                    a_pts.push((a[i], a[i + 1]));
+                    i += 2;
+                }
+                let mut b_pts: Vec<(f64, f64)> = Vec::new();
+                let mut j = 0;
+                while j + 1 < b.len() {
+                    b_pts.push((b[j], b[j + 1]));
+                    j += 2;
+                }
+                let na = a_pts.len();
+                let nb = b_pts.len();
+                for i in 0..na {
+                    let p1 = a_pts[i];
+                    let p2 = a_pts[(i + 1) % na];
+                    for k in 0..nb {
+                        let q1 = b_pts[k];
+                        let q2 = b_pts[(k + 1) % nb];
+                        if segments_intersect(p1, p2, q1, q2) {
+                            return Ok(DataValue::Boolean(true));
+                        }
+                    }
+                }
+                return Ok(DataValue::Boolean(false));
+            }
+        }
         Ok(DataValue::Boolean(false))
     }
     fn metadata(&self) -> Metadata {
@@ -195,4 +226,35 @@ impl LogicBlock for DistanceBlock {
             tags: vec!["spatial".into()],
         }
     }
+}
+
+fn orient(a: (f64, f64), b: (f64, f64), c: (f64, f64)) -> f64 {
+    (b.0 - a.0) * (c.1 - a.1) - (b.1 - a.1) * (c.0 - a.0)
+}
+
+fn on_segment(a: (f64, f64), b: (f64, f64), c: (f64, f64)) -> bool {
+    b.0 <= a.0.max(c.0) && b.0 >= a.0.min(c.0) && b.1 <= a.1.max(c.1) && b.1 >= a.1.min(c.1)
+}
+
+fn segments_intersect(p1: (f64, f64), p2: (f64, f64), q1: (f64, f64), q2: (f64, f64)) -> bool {
+    let d1 = orient(q1, q2, p1);
+    let d2 = orient(q1, q2, p2);
+    let d3 = orient(p1, p2, q1);
+    let d4 = orient(p1, p2, q2);
+    if ((d1 > 0.0) != (d2 > 0.0)) && ((d3 > 0.0) != (d4 > 0.0)) {
+        return true;
+    }
+    if d1 == 0.0 && on_segment(q1, p1, q2) {
+        return true;
+    }
+    if d2 == 0.0 && on_segment(q1, p2, q2) {
+        return true;
+    }
+    if d3 == 0.0 && on_segment(p1, q1, p2) {
+        return true;
+    }
+    if d4 == 0.0 && on_segment(p1, q2, p2) {
+        return true;
+    }
+    false
 }

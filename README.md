@@ -164,7 +164,7 @@ GUI is documented only; no frontend assets exist yet. See `docs/project_docs.htm
 ## Cross-Cutting Gaps and Shortfalls
 
 - Many modules are stubs or placeholders (see docs/project_docs.html).
-- No real persistence for Python packages (all in-memory).
+- Persistence: master-archive now has optional SQLite store (env ARCHIVE_DB_PATH); other Python packages still in-memory.
 - GPU/TPU/FPGA targets are minimal; shaders are stubs.
 - NLP is keyword-only, not semantic.
 - Consensus and networking are simplified.

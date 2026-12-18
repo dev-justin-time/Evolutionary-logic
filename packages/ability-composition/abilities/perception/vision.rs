@@ -11,8 +11,8 @@ impl Ability for VisionAbility {
     fn resource_requirements(&self) -> ResourceReq { ResourceReq { cpu: 1.0, gpu: 1.0, memory_mb: 50.0 } }
     fn execute(&self, inputs: &BTreeMap<String, String>) -> BTreeMap<String, String> {
         let mut out = BTreeMap::new();
-        out.insert("features".into(), "vision_features".into());
-        let _ = inputs;
+        let input_len = inputs.values().map(|v| v.len()).sum::<usize>();
+        out.insert("features".into(), format!("vision_features:{}", input_len));
         out
     }
 }

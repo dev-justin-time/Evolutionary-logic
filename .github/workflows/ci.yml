@@ -39,3 +39,15 @@ jobs:
         working-directory: packages/${{ matrix.package }}
         run: |
           if [ -d tests ]; then python -m pytest -q; fi
+
+  security:
+    name: Security scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for hard-coded secrets
+        run: |
+          if grep -rn "opentakeoff-secret\|SECRET_KEY.*=.*['\"].*['\"]" --include="*.py" .; then
+            echo "Hard-coded secrets found!"
+            exit 1
+          fi

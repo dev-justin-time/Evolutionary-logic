@@ -4,14 +4,19 @@ import base64
 import hashlib
 import hmac
 import json
+import os
+import secrets
 from typing import Any, Dict, List, Optional
 
 
 class AuthMiddleware:
     """Lightweight HMAC-based token verification (no external deps)."""
 
-    def __init__(self, secret: str = "opentakeoff-secret", roles: Optional[Dict[str, str]] = None):
-        self.secret = secret.encode("utf-8")
+    def __init__(self, secret: Optional[str] = None, roles: Optional[Dict[str, str]] = None):
+        resolved = secret or os.getenv("ARCHIVE_SECRET_KEY")
+        if not resolved:
+            resolved = secrets.token_hex(32)
+        self.secret = resolved.encode("utf-8")
         self.roles = roles or {}
 
     def _b64url(self, data: bytes) -> str:

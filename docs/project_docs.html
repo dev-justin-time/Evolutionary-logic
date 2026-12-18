@@ -179,7 +179,7 @@ li { margin: 2px 0; }
 <li>Governance.auto_archive returns empty.</li>
 <li>GraphQL API is trivial.</li>
 <li>Integrations are placeholders.</li>
-<li>Auth uses a hard-coded default secret.</li>
+<li>Auth: master-archive secret now comes from env ARCHIVE_SECRET_KEY or a runtime random token (no hard-coded default).</li>
 <li>Only one test file.</li>
 </ul>
 
@@ -293,8 +293,8 @@ li { margin: 2px 0; }
 <li>No integration tests across packages.</li>
 <li>No frontend assets or end-to-end Rust/Python bridge.</li>
 <li>CI pipeline present at .github/workflows/ci.yml (Rust build/test + Python compile/test).</li>
-<li>No real persistence for Python packages (all in-memory).</li>
-<li>Auth uses a hard-coded default secret.</li>
+<li>Persistence: master-archive now has optional SQLite store (env ARCHIVE_DB_PATH); other Python packages still in-memory.</li>
+<li>Auth: master-archive secret now comes from env ARCHIVE_SECRET_KEY or a runtime random token (no hard-coded default).</li>
 <li>Many modules are stubs or placeholders.</li>
 <li>GPU/TPU/FPGA targets are minimal.</li>
 <li>Spatial/LiDAR/3D rendering algorithms exist only as ACG documents; no runtime implementation.</li>
