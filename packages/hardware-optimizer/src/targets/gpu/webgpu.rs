@@ -7,7 +7,24 @@ pub struct WebGpuTarget {
 impl WebGpuTarget {
     pub fn new() -> Self {
         Self {
-            shader: String::from("// webgpu placeholder"),
+            shader: String::from(
+                "@group(0) @binding(0) var<storage, read> a: array<f32>;\n\
+                 @group(0) @binding(1) var<storage, read> b: array<f32>;\n\
+                 @group(0) @binding(2) var<storage, read_write> c: array<f32>;\n\
+                 struct Dims { m: u32, n: u32, k: u32, };\n\
+                 @group(0) @binding(3) var<uniform> dims: Dims;\n\
+                 @compute @workgroup_size(8, 8)\n\
+                 fn main(@builtin(global_invocation_id) gid: vec3<u32>) {\n\
+                   let row = gid.y;\n\
+                   let col = gid.x;\n\
+                   if (row >= dims.m || col >= dims.n) { return; }\n\
+                   var sum: f32 = 0.0;\n\
+                   for (var i: u32 = 0u; i < dims.k; i = i + 1u) {\n\
+                     sum = sum + a[row * dims.k + i] * b[i * dims.n + col];\n\
+                   }\n\
+                   c[row * dims.n + col] = sum;\n\
+                 }\n",
+            ),
         }
     }
 

@@ -3,11 +3,30 @@
   "id": "ALGO-LIDAR-001",
   "context_compression_prompt": "Treat the point cloud as a rigid terrain. The algorithm is a massless cloth subject to gravity. Ignore point color/intensity; focus strictly on Z-axis elevation and local surface normals.",
   "mathematical_graph": {
-    "nodes": ["Voxelization", "Cloth_Particle_Init", "Gravity_Apply", "Internal_Forces", "Collision_Detect", "Ground_Label"],
+    "nodes": [
+      "Voxelization",
+      "Cloth_Particle_Init",
+      "Gravity_Apply",
+      "Internal_Forces",
+      "Collision_Detect",
+      "Ground_Label"
+    ],
     "edges": [
-      {"from": "Voxelization", "to": "Cloth_Particle_Init", "transform": "Grid_Sampling"},
-      {"from": "Cloth_Particle_Init", "to": "Gravity_Apply", "transform": "Euler_Integration"},
-      {"from": "Collision_Detect", "to": "Ground_Label", "transform": "Threshold_Z_Delta"}
+      {
+        "from": "Voxelization",
+        "to": "Cloth_Particle_Init",
+        "transform": "Grid_Sampling"
+      },
+      {
+        "from": "Cloth_Particle_Init",
+        "to": "Gravity_Apply",
+        "transform": "Euler_Integration"
+      },
+      {
+        "from": "Collision_Detect",
+        "to": "Ground_Label",
+        "transform": "Threshold_Z_Delta"
+      }
     ]
   },
   "mutation_instructions": [
@@ -18,7 +37,27 @@
     }
   ],
   "tensor_bindings": {
-    "inputs": {"raw_lidar": {"dtype": "float32", "shape": ["N", 3], "backend": "WebGPU"}},
-    "outputs": {"ground_mask": {"dtype": "bool", "shape": ["N"], "backend": "WebGPU"}}
-  }
+    "inputs": {
+      "raw_lidar": {
+        "dtype": "float32",
+        "shape": [
+          "N",
+          3
+        ],
+        "backend": "WebGPU"
+      }
+    },
+    "outputs": {
+      "ground_mask": {
+        "dtype": "bool",
+        "shape": [
+          "N"
+        ],
+        "backend": "WebGPU"
+      }
+    }
+  },
+  "paper_lineage": [
+    "Zhang, W. et al. (2016). An Easy-to-Use Airborne LiDAR Data Filtering Method Based on Cloth Simulation. Remote Sensing, 8(6), 501."
+  ]
 }

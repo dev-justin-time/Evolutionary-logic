@@ -67,6 +67,22 @@ jobs:
       - name: Run integration tests
         run: |
           python -m pytest -q tests/integration
+  smoke:
+    name: Smoke tests
+    runs-on: ubuntu-latest
+    needs: [rust, python]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build Rust cdylibs
+        run: |
+          cd packages/logic-blocks && cargo build
+          cd ../ability-composition && cargo build
+      - name: Run smoke tests
+        run: |
+          python -m pytest -q tests/smoke
   deps:
     name: Dependency audit
     runs-on: ubuntu-latest

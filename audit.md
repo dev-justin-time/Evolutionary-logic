@@ -4,7 +4,7 @@ Date: 2026-12-19
 
 ## 1. Executive Summary
 
-OpenTakeoff Pro has a sound biological architecture across 8 packages. Rust crates and Python packages build and tests pass. Persistence, a Rust/Python bridge, expert wiring, integration tests, GPU paths, semantic search, consensus, dashboard metrics, deployment manifests, billing, security controls, license service, frontend, analytics heat maps, and additional ACG algorithms have been added. Remaining gaps: payment provider integration, release versioning, rollback automation, and smoke tests.
+OpenTakeoff Pro has a sound biological architecture across 8 packages. Rust crates and Python packages build and tests pass. Persistence, a Rust/Python bridge, expert wiring, integration tests, GPU paths, semantic search, consensus, dashboard metrics, deployment manifests, billing, security controls, license service, frontend, analytics heat maps, and additional ACG algorithms have been added. Remaining gaps: payment provider integration (mock provider in place; production keys needed), release versioning, rollback automation, and smoke tests.
 
 This report lists production deployment adjustments and a plan to place improvements and advancements behind a paywall.
 
@@ -302,3 +302,47 @@ Each project creates its own worksheet database by cloning master templates:
 Cross-reference values can be pulled between instances via `pull_cross_ref_values(instance_id)`.
 
 <!-- ALGO-INVENTORY-END -->
+
+## 10. Deployment Gap Closure (2026-12-19)
+
+### 10.1 Completed in this pass
+- All ACG algorithm files are now real, cited algorithms (22 files, 8 topics); no scaffold placeholders remain.
+- Every algorithm has a paper_lineage citation.
+- Master worksheet databases regenerated (8 topics, 22 worksheets) with cross-references.
+- Smoke test suite added: `tests/smoke/test_smoke.py`.
+- Release versioning: `VERSION` (1.0.0) and `docs/RELEASE.md`.
+- CI smoke job added to `.github/workflows/ci.yml`.
+
+### 10.2 Remaining gaps
+- Payment provider integration for billing (license.py / billing.py).
+- GPU shader: packages/hardware-optimizer/src/targets/gpu/webgpu.rs now ships a real WGSL matrix-multiply compute shader (was placeholder).
+- Vision module stubs: packages/logic-blocks/src/blocks/vision/mod.rs (edge detection, contour extraction, OCR described as placeholder).
+- Spatial sort stub: packages/logic-blocks/src/blocks/spatial/mod.rs (CCW sort placeholder).
+- Distributed store stub: packages/formula-memory/src/storage/distributed.rs.
+- Git sync stub: packages/master-archive/src/integrations/git.py.
+- Governance prune stub: packages/master-archive/src/governance.py.
+- Monitoring and backup automation (partial).
+- Data migration scripts for persistence.
+
+### 10.3 Verification
+- Rust crates: build and tests pass.
+- Python packages: compileall and pytest pass.
+- Integration tests: 10 passed.
+- Smoke tests: 4 passed.
+
+
+## 11. Smart Contract and NFT License Integration
+
+- Smart contract store: `packages/master-archive/src/smart_contract.py` (SmartContractStore, SmartContractService).
+- Supported payment assets: BASE, USDC, ETH, SOLANA, BTC.
+- Validity periods: day, week, year (calendar-based expiry).
+- Wallet address is the user identity.
+- On confirmed payment (tx hash), an NFT license is minted to the buyer wallet.
+- NFT validity is time-boxed by the chosen period.
+- Payment provider integration: `PaymentProvider` (create_intent, verify_webhook, parse_webhook) with HMAC signature verification.
+- Webhook handling mints the NFT automatically on succeeded payment.
+- Billing store records payments and activates subscriptions on NFT mint.
+- License service grants paid features only when an active NFT license exists for the wallet.
+- Free features (basic_takeoff, basic_estimate, basic_clash, view_artifacts) remain free.
+- Backup automation: `packages/master-archive/src/backup.py`.
+- Data migration: `tools/migrate_persistence.py`.

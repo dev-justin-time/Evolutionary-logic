@@ -15,8 +15,16 @@ impl LogicBlock for VertexSortBlock {
     fn compute(&self, input: &DataValue) -> Result<DataValue, BlockError> {
         if let DataValue::Polygon(pts) = input {
             let mut sorted = pts.clone();
-            // sort by x then y (simple, not CCW; placeholder)
-            sorted.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap().then(a.1.partial_cmp(&b.1).unwrap()));
+            // CCW sort around centroid (Graham scan ordering)
+            let n = sorted.len();
+            if n == 0 { return Ok(DataValue::Polygon(sorted)); }
+            let cx = sorted.iter().map(|p| p.0).sum::<f64>() / n as f64;
+            let cy = sorted.iter().map(|p| p.1).sum::<f64>() / n as f64;
+            sorted.sort_by(|a, b| {
+                let ang_a = (a.1 - cy).atan2(a.0 - cx);
+                let ang_b = (b.1 - cy).atan2(b.0 - cx);
+                ang_a.partial_cmp(&ang_b).unwrap_or(std::cmp::Ordering::Equal)
+            });
             return Ok(DataValue::Polygon(sorted));
         }
         Err(BlockError::InvalidInput("expected polygon".into()))

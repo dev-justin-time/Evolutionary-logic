@@ -10,7 +10,29 @@
     }
   ],
   "tensor_bindings": {
-    "inputs": {"depth_buffer": {"dtype": "float32", "shape": ["W", "H"], "backend": "WebGPU"}},
-    "outputs": {"hiz_pyramid": {"dtype": "float32", "shape": ["W/2", "H/2", 2], "backend": "WebGPU"}}
-  }
+    "inputs": {
+      "depth_buffer": {
+        "dtype": "float32",
+        "shape": [
+          "W",
+          "H"
+        ],
+        "backend": "WebGPU"
+      }
+    },
+    "outputs": {
+      "hiz_pyramid": {
+        "dtype": "float32",
+        "shape": [
+          "W/2",
+          "H/2",
+          2
+        ],
+        "backend": "WebGPU"
+      }
+    }
+  },
+  "paper_lineage": [
+    "Greene, N., Kass, M., Miller, G. (1993). Hierarchical Z-Buffer Visibility. SIGGRAPH 1993."
+  ]
 }

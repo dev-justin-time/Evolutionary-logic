@@ -72,7 +72,9 @@
     "Detecting soft clashes in stress-field scalar fields"
   ],
   "learning_vector_space": "topology-construction",
-  "paper_lineage": [],
+  "paper_lineage": [
+    "Edelsbrunner, H. and Harer, J. (2010). Computational Topology: An Introduction. AMS."
+  ],
   "related_abilities": [
     "SpatialReasoningAbility",
     "MathematicalAbility"

@@ -77,7 +77,10 @@
     "Signing formula-memory mutation proposals for audit integrity"
   ],
   "learning_vector_space": "security-auth",
-  "paper_lineage": [],
+  "paper_lineage": [
+    "Bellare, M., Canetti, R., Krawczyk, H. (1996). Keying Hash Functions for Message Authentication. CRYPTO 1996.",
+    "RFC 2104 (1997). HMAC: Keyed-Hashing for Message Authentication."
+  ],
   "related_abilities": [
     "LogicalAbility",
     "ConfidenceAbility"

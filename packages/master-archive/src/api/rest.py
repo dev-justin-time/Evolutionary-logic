@@ -55,10 +55,6 @@ class AuthMiddleware:
 
 
 class RestAPI:
-    def __init__(self, tracker, auth: Optional[AuthMiddleware] = None):
-        self.tracker = tracker
-        self.auth = auth or AuthMiddleware()
-
     def __init__(self, tracker, auth: Optional[AuthMiddleware] = None, rate_limit: int = 60):
         self.tracker = tracker
         self.auth = auth or AuthMiddleware()

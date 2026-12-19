@@ -14,8 +14,24 @@ class Governance:
         self.retention_days = days
 
     def auto_archive(self) -> List[str]:
-        # placeholder: archive unused artifacts
-        return []
+        # Archive artifacts older than retention_days.
+        from datetime import datetime, timedelta
+        cutoff = datetime.utcnow() - timedelta(days=self.retention_days)
+        archived = []
+        for a in list(self.tracker.list_all()):
+            try:
+                created = datetime.fromisoformat(a.created_at) if isinstance(a.created_at, str) else a.created_at
+            except Exception:
+                created = datetime.utcnow()
+            if created < cutoff:
+                self.tracker.delete(a.id)
+                archived.append(a.id)
+        return archived
+
+    def prune_old(self, days: int = None) -> List[str]:
+        if days is not None:
+            self.retention_days = days
+        return self.auto_archive()
 
     def request_deletion(self, artifact_id: str, requester: str) -> None:
         self.deletion_requests.append({"id": artifact_id, "requester": requester, "status": "pending"})
