@@ -157,7 +157,7 @@ Each ACG file includes math graph, mutation instructions, and tensor bindings. T
 
 Cross-referenced multi-page system. Every entity has a UUID. A persistent Contextual Rail shows the Golden Thread (2D location, 3D geometry, IFC data, AI confidence, linked RFIs). The 2D canvas and 3D viewer share one transform matrix.
 
-Navigation (left rail): Command Center, Spatial Canvas, Point Cloud Forge, BIM Reconciliation, Knowledge Core, Template Factory, Swarm and Compute.
+Navigation (left rail): Command Center, Spatial Canvas, Point Cloud Forge, BIM Reconciliation, Knowledge Core, Template Factory, Swarm and Compute, Websim API Manager.
 
 GUI is documented only; no frontend assets exist yet. See `docs/project_docs.html` section 9.
 

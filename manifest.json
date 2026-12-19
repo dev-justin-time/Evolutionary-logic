@@ -93,7 +93,8 @@
     "BIM Reconciliation",
     "Knowledge Core",
     "Template Factory",
-    "Swarm and Compute"
+    "Swarm and Compute",
+    "Websim API Manager"
   ],
   "roadmap": [
     "Wire expert bot profiles using existing bots + ability stacks.",
