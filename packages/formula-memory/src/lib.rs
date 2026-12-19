@@ -41,7 +41,7 @@ mod tests {
 
     #[test]
     fn acg_dir_loads() {
-        let g = crate::graph::load_acg_dir("formulas/acg").unwrap();
+        let g = crate::graph::load_acg_dir("formulas").unwrap();
         assert!(g.node_count() >= 5);
         let sec = g.by_taxonomy("Security");
         assert!(!sec.is_empty());
@@ -69,7 +69,7 @@ mod tests {
 
     #[test]
     fn search_and_route() {
-        let g = crate::graph::load_acg_dir("formulas/acg").unwrap();
+        let g = crate::graph::load_acg_dir("formulas").unwrap();
         let hits = g.search("security");
         assert!(!hits.is_empty());
         let nlp = crate::nlp_interface::NlpInterface::new();

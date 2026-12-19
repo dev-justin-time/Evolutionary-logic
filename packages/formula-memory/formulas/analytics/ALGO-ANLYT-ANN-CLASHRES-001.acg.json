@@ -1,0 +1,98 @@
+{
+  "acg_version": "1.0",
+  "id": "ALGO-ANLYT-ANN-CLASHRES-001",
+  "context_compression_prompt": "ANN-based clash resolution: multilabel classification of resolution actions for hard clashes using 23 validated clash factors.",
+  "mathematical_graph": {
+    "nodes": [
+      "ClashFactors",
+      "ANN",
+      "ResolutionLabels",
+      "ActionCategories",
+      "ResolutionPlan"
+    ],
+    "edges": [
+      {
+        "from": "ClashFactors",
+        "to": "ANN",
+        "transform": "Forward"
+      },
+      {
+        "from": "ANN",
+        "to": "ResolutionLabels",
+        "transform": "Predict"
+      },
+      {
+        "from": "ResolutionLabels",
+        "to": "ActionCategories",
+        "transform": "Map"
+      },
+      {
+        "from": "ActionCategories",
+        "to": "ResolutionPlan",
+        "transform": "Generate"
+      }
+    ]
+  },
+  "mutation_instructions": [
+    {
+      "trigger": "Class imbalance",
+      "action": "Apply MLSOL resampling",
+      "math_shift": "standard -> balanced"
+    }
+  ],
+  "tensor_bindings": {
+    "inputs": {
+      "factors": {
+        "dtype": "float32",
+        "shape": [
+          "N",
+          "23"
+        ],
+        "backend": "CPU"
+      }
+    },
+    "outputs": {
+      "actions": {
+        "dtype": "int32",
+        "shape": [
+          "N",
+          "5"
+        ],
+        "backend": "CPU"
+      }
+    }
+  },
+  "taxonomy": [
+    "Analytics",
+    "BIM",
+    "ClashResolution",
+    "MachineLearning"
+  ],
+  "computational_role": "Classifier",
+  "math_foundation": "ANN clash resolution with MLSOL (MDPI Sustainability 2026).",
+  "core_equation": "y = softmax(W2 relu(W1 x + b1) + b2)",
+  "conflicts": [
+    "Imbalanced classes",
+    "Limited training data"
+  ],
+  "limitations": "~80% mean accuracy with ANN",
+  "overlooked_use_cases": [
+    "Automated clash resolution planning"
+  ],
+  "learning_vector_space": "analytics-clash",
+  "paper_lineage": [
+    "MDPI Sustainability (2026). AI in BIM Clash Management: Techniques, Automation Levels, Deployment Readiness."
+  ],
+  "related_abilities": [
+    "LogicalAbility"
+  ],
+  "related_blocks": [
+    "ann_clash"
+  ],
+  "related_artifacts": [
+    "ALGO-ANLYT-ANN-CLASHRES-001"
+  ],
+  "location": "",
+  "state": "",
+  "jurisdiction": ""
+}

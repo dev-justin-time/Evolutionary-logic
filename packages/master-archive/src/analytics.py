@@ -33,3 +33,15 @@ class Analytics:
             "avg_rating": sum(a.rating for a in arts) / len(arts),
             "avg_usage": sum(a.usage_count for a in arts) / len(arts),
         }
+
+    def heatmap(self) -> Dict[str, Any]:
+        """Heat map of artifact counts by type and rating bucket."""
+        buckets = ["0-1", "1-2", "2-3", "3-4", "4-5"]
+        types = sorted(set(a.artifact_type for a in self.tracker.list_all()))
+        grid: Dict[str, Dict[str, int]] = {t: {b: 0 for b in buckets} for t in types}
+        for a in self.tracker.list_all():
+            r = a.rating
+            idx = min(4, int(r))
+            bucket = buckets[idx]
+            grid.setdefault(a.artifact_type, {b: 0 for b in buckets})[bucket] += 1
+        return {"types": types, "buckets": buckets, "grid": grid}

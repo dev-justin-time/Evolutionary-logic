@@ -1,0 +1,102 @@
+{
+  "acg_version": "1.0",
+  "id": "ALGO-EST-BCEQTI-001",
+  "context_compression_prompt": "BCEQTI: improve BIM-based quantity takeoff for compound elements by using clash detection to eliminate excess and add missing quantities.",
+  "mathematical_graph": {
+    "nodes": [
+      "CompoundElements",
+      "ClashResults",
+      "ExcessQuantities",
+      "MissingQuantities",
+      "CorrectedQuantities"
+    ],
+    "edges": [
+      {
+        "from": "CompoundElements",
+        "to": "ClashResults",
+        "transform": "Intersect"
+      },
+      {
+        "from": "ClashResults",
+        "to": "ExcessQuantities",
+        "transform": "DetectOverlap"
+      },
+      {
+        "from": "ClashResults",
+        "to": "MissingQuantities",
+        "transform": "DetectGap"
+      },
+      {
+        "from": "ExcessQuantities",
+        "to": "CorrectedQuantities",
+        "transform": "Subtract"
+      },
+      {
+        "from": "MissingQuantities",
+        "to": "CorrectedQuantities",
+        "transform": "Add"
+      }
+    ]
+  },
+  "mutation_instructions": [
+    {
+      "trigger": "New overlap pattern",
+      "action": "Update intersection rules",
+      "math_shift": "manual -> automatic"
+    }
+  ],
+  "tensor_bindings": {
+    "inputs": {
+      "elements": {
+        "dtype": "json",
+        "shape": [
+          "*"
+        ],
+        "backend": "CPU"
+      }
+    },
+    "outputs": {
+      "quantities": {
+        "dtype": "float32",
+        "shape": [
+          "*"
+        ],
+        "backend": "CPU"
+      }
+    }
+  },
+  "taxonomy": [
+    "Estimating",
+    "BIM",
+    "ClashDetection",
+    "QTO"
+  ],
+  "computational_role": "Corrector",
+  "math_foundation": "BIM-based compound element quantity takeoff improvement (Automation in Construction 2019).",
+  "core_equation": "Q_corrected = Q_raw - Q_excess + Q_missing",
+  "conflicts": [
+    "Requires clash detection availability",
+    "Compound element modeling errors"
+  ],
+  "limitations": "Validated on four case studies",
+  "overlooked_use_cases": [
+    "Accurate material quantities for walls/floors"
+  ],
+  "learning_vector_space": "estimating-qto",
+  "paper_lineage": [
+    "Automation in Construction (2019). Improving the accuracy of BIM-based quantity takeoff for compound elements. 106."
+  ],
+  "related_abilities": [
+    "ValidationAbility",
+    "SpatialAbility"
+  ],
+  "related_blocks": [
+    "bceqti"
+  ],
+  "related_artifacts": [
+    "ALGO-EST-BCEQTI-001"
+  ],
+  "location": "",
+  "state": "",
+  "jurisdiction": ""
+}

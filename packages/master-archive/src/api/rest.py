@@ -80,6 +80,9 @@ class RestAPI:
         self._rate_check(token[:8])
         self.auth.require(token, role)
 
+    def health(self) -> Dict[str, Any]:
+        return {"status": "ok", "artifacts": len(self.tracker.list_all())}
+
     def list_artifacts(self, artifact_type: Optional[str] = None, limit: int = 50, offset: int = 0, token: Optional[str] = None) -> List[Dict[str, Any]]:
         self._check(token)
         arts = self.tracker.list_all()

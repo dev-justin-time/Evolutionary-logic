@@ -45,6 +45,12 @@ pub struct FormulaMeta {
     pub related_blocks: Vec<String>,
     #[serde(default)]
     pub related_artifacts: Vec<String>,
+    #[serde(default)]
+    pub location: String,
+    #[serde(default)]
+    pub state: String,
+    #[serde(default)]
+    pub jurisdiction: String,
 }
 
 #[derive(Debug, Clone)]
@@ -116,6 +122,12 @@ pub struct AcgDocument {
     pub related_blocks: Vec<String>,
     #[serde(default)]
     pub related_artifacts: Vec<String>,
+    #[serde(default)]
+    pub location: String,
+    #[serde(default)]
+    pub state: String,
+    #[serde(default)]
+    pub jurisdiction: String,
 }
 
 fn default_acg_version() -> String {
@@ -146,6 +158,9 @@ impl AcgDocument {
                 related_abilities: self.related_abilities.clone(),
                 related_blocks: self.related_blocks.clone(),
                 related_artifacts: self.related_artifacts.clone(),
+                location: self.location.clone(),
+                state: self.state.clone(),
+                jurisdiction: self.jurisdiction.clone(),
             },
         }
     }
@@ -164,21 +179,28 @@ pub fn load_acg_file(path: &str) -> Result<AcgDocument, String> {
     parse_acg(&content)
 }
 
-/// Load all `.acg.json` files in a directory into a new graph (non-recursive).
+/// Load all `.acg.json` files in a directory (recursive) into a new graph.
 pub fn load_acg_dir(path: &str) -> Result<FormulaGraph, String> {
     let mut graph = FormulaGraph::new();
+    load_acg_dir_into(path, &mut graph)?;
+    Ok(graph)
+}
+
+fn load_acg_dir_into(path: &str, graph: &mut FormulaGraph) -> Result<(), String> {
     let entries = fs::read_dir(path).map_err(|e| e.to_string())?;
     for entry in entries {
         let entry = entry.map_err(|e| e.to_string())?;
         let p = entry.path();
-        if let Some(name) = p.file_name().and_then(|s| s.to_str()) {
+        if p.is_dir() {
+            load_acg_dir_into(p.to_str().ok_or("bad path")?, graph)?;
+        } else if let Some(name) = p.file_name().and_then(|s| s.to_str()) {
             if name.ends_with(".acg.json") {
                 let doc = load_acg_file(p.to_str().ok_or("bad path")?)?;
                 graph.add_acg(&doc);
             }
         }
     }
-    Ok(graph)
+    Ok(())
 }
 
 #[derive(Debug, Clone)]
@@ -373,6 +395,30 @@ impl FormulaGraph {
             .filter(|(_, n)| n.meta.learning_vector_space == space)
             .map(|(id, _)| id.clone())
             .collect()
+    }
+
+    /// Filter nodes by state code.
+    pub fn by_state(&self, state: &str) -> Vec<FormulaId> {
+        let s = state.to_uppercase();
+        self.nodes
+            .iter()
+            .filter(|(_, n)| n.meta.state.to_uppercase() == s || n.meta.location.to_uppercase().contains(&s))
+            .map(|(id, _)| id.clone())
+            .collect()
+    }
+
+    /// Sort node ids by location relevance to a query state (exact state first, then matching jurisdiction).
+    pub fn location_relevance(&self, state: &str) -> Vec<FormulaId> {
+        let s = state.to_uppercase();
+        let mut scored: Vec<(FormulaId, i32)> = self.nodes.iter().map(|(id, n)| {
+            let mut score = 0;
+            if n.meta.state.to_uppercase() == s { score += 10; }
+            if n.meta.jurisdiction.to_uppercase().contains(&s) { score += 5; }
+            if n.meta.location.to_uppercase().contains(&s) { score += 3; }
+            (id.clone(), score)
+        }).collect();
+        scored.sort_by(|a, b| b.1.cmp(&a.1));
+        scored.into_iter().map(|(id, _)| id).collect()
     }
 
     /// Semantic search: rank nodes by token overlap (TF-IDF-ish) instead of hard-coded keywords.

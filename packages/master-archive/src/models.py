@@ -113,6 +113,14 @@ class PersistentArchive:
             conn.close()
         return [self.get_artifact(i) for i in ids]
 
+    def backup(self, dest_path: str) -> bool:
+        import shutil
+        try:
+            shutil.copyfile(self.db_path, dest_path)
+            return True
+        except Exception:
+            return False
+
     def delete_artifact(self, artifact_id: str) -> bool:
         conn = self._connect()
         try:
