@@ -1,0 +1,7 @@
+**/target/
+**/.pytest_cache/
+**/__pycache__/
+**/.venv/
+**/dist/
+**/build/
+*.py[cod]
