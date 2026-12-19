@@ -17,7 +17,8 @@ class TaskAllocator:
         score -= load * 0.1
         return score
 
-    def allocate(self, bots: List[Any], subtasks: List[str]) -> Dict[str, Any]:
+    def allocate(self, bots: List[Any], subtasks: List[str], state: Dict[str, float] | None = None) -> Dict[str, Any]:
+        load = state if state is not None else self.load
         assignment = {}
         for st in subtasks:
             if not bots:
@@ -25,7 +26,9 @@ class TaskAllocator:
                 continue
             best = max(bots, key=lambda b: self.bid(b, st))
             assignment[st] = getattr(best, "name", None)
-            self.load[getattr(best, "name", "")] = self.load.get(getattr(best, "name", ""), 0.0) + 1.0
+            load[getattr(best, "name", "")] = load.get(getattr(best, "name", ""), 0.0) + 1.0
+        if state is None:
+            self.load = load
         return assignment
 
     def failover(self, assignment: Dict[str, Any], failed_bot: str, backup_bots: List[Any]) -> Dict[str, Any]:
@@ -34,3 +37,9 @@ class TaskAllocator:
                 if backup_bots:
                     assignment[st] = getattr(backup_bots[0], "name", None)
         return assignment
+
+
+def allocate_stateless(bots: List[Any], subtasks: List[str]) -> Dict[str, Any]:
+    """Stateless allocation that does not mutate shared state."""
+    alloc = TaskAllocator()
+    return alloc.allocate(bots, subtasks, state={})

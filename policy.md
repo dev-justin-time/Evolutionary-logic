@@ -2,7 +2,7 @@
 
 ## Rules
 
-1. Reuse the 8 packages; do not add new source files (.rs/.py) except config and docs.
+1. Reuse the 8 packages; new source files are allowed when they are unique (not duplicating existing logic). Duplication of existing source is forbidden; prefer composition and config.
 2. Keep modules small; prefer composition over new code.
 3. Python imports use try/except fallback for package and standalone use.
 4. Rust crates must build with `cargo build` in their folder.

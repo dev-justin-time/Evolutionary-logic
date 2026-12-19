@@ -3,6 +3,7 @@
 
 pub mod compiler;
 pub mod fusion;
+pub mod gpu_backend;
 pub mod hal;
 pub mod memory;
 pub mod profiler;

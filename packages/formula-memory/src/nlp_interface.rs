@@ -57,6 +57,7 @@ impl NlpInterface {
         if let Some(name) = self.parse(description) {
             out.extend(graph.search(&name));
         }
+        out.extend(graph.semantic_search(description));
         out.extend(graph.search(description));
         // taxonomy cross-reference: try common tags
         for tag in ["Security", "Pattern Recognition", "Analytics", "Construction", "Spatial", "Math"] {

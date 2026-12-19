@@ -1,5 +1,27 @@
 //! Hardware-aware memory management.
 
+pub struct KernelCache {
+    pub entries: std::collections::HashMap<String, String>,
+}
+
+impl KernelCache {
+    pub fn new() -> Self {
+        Self { entries: std::collections::HashMap::new() }
+    }
+    pub fn get(&self, key: &str) -> Option<&String> {
+        self.entries.get(key)
+    }
+    pub fn put(&mut self, key: String, value: String) {
+        self.entries.insert(key, value);
+    }
+}
+
+impl Default for KernelCache {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 pub struct GpuMemoryPool {
     pub capacity: usize,
     pub used: usize,

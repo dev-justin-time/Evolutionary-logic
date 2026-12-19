@@ -83,13 +83,59 @@ def load_expert_profile(path: str) -> dict:
         return yaml.safe_load(f) or {}
 
 
+# Mapping from expert ability names (snake_case) to Rust ability catalog names.
+EXPERT_TO_RUST_ABILITY = {
+    "spatial_reasoning": "SpatialReasoningAbility",
+    "logic_chaining": "LogicalAbility",
+    "schema_validation": "LogicalAbility",
+    "mathematical_analysis": "MathematicalAbility",
+    "vision": "VisionAbility",
+    "ocr": "OcrAbility",
+    "point_cloud": "PointCloudAbility",
+    "takeoff": "TakeoffAbility",
+    "fallback": "FallbackAbility",
+    "quantification": "QuantificationAbility",
+    "estimate": "EstimateAbility",
+    "clash_detection": "ClashDetectionAbility",
+    "rfi": "RfiAbility",
+    "report": "ReportAbility",
+    "permit": "PermitAbility",
+    "storage": "StorageAbility",
+    "caching": "CachingAbility",
+    "retrieval": "RetrievalAbility",
+    "consolidation": "ConsolidationAbility",
+    "confidence": "ConfidenceAbility",
+    "formula_consolidation": "ConsolidationAbility",
+    "feature_reuse": "RetrievalAbility",
+}
+
+
+def resolve_rust_abilities(stack: list) -> list:
+    """Map expert ability stack names to Rust catalog ability names."""
+    out = []
+    for a in stack or []:
+        mapped = EXPERT_TO_RUST_ABILITY.get(str(a).lower())
+        if mapped:
+            out.append(mapped)
+    # de-duplicate preserving order
+    seen = set()
+    uniq = []
+    for a in out:
+        if a not in seen:
+            seen.add(a)
+            uniq.append(a)
+    return uniq
+
+
 def expert_from_profile(path: str) -> "BaseBot":
     """Build a BaseBot from an expert profile YAML."""
     profile = load_expert_profile(path)
     name = profile.get("name", "Expert")
     spec = profile.get("domain", "general")
     bot = BaseBot(name=name, specialization=spec)
-    bot.genome.params["ability_stack"] = profile.get("ability_stack", [])
+    stack = profile.get("ability_stack", [])
+    bot.genome.params["ability_stack"] = stack
+    bot.genome.params["rust_ability_stack"] = resolve_rust_abilities(stack)
     bot.genome.params["resource_allocation"] = profile.get("resource_allocation", {})
     bot.genome.params["memory_access"] = profile.get("memory_access", "read")
     return bot
@@ -105,3 +151,29 @@ def load_all_experts(directory: str = "configs/experts") -> list:
         if fn.endswith((".yaml", ".yml")):
             bots.append(expert_from_profile(os.path.join(directory, fn)))
     return bots
+
+
+def rust_catalog_names() -> list:
+    """Return Rust ability catalog names, using bridge if available."""
+    try:
+        from .rust_bridge import rust_ability_names
+    except Exception:
+        try:
+            from rust_bridge import rust_ability_names
+        except Exception:
+            return []
+    return rust_ability_names()
+
+
+def validate_expert_stacks(directory: str = "configs/experts") -> dict:
+    """Report which expert abilities are backed by the Rust catalog."""
+    catalog = set(rust_catalog_names())
+    result = {}
+    for bot in load_all_experts(directory):
+        resolved = bot.genome.params.get("rust_ability_stack", [])
+        result[bot.name] = {
+            "stack": bot.genome.params.get("ability_stack", []),
+            "rust_backed": [a for a in resolved if a in catalog] if catalog else resolved,
+            "unmapped": [a for a in (bot.genome.params.get("ability_stack") or []) if a.lower() not in EXPERT_TO_RUST_ABILITY],
+        }
+    return result

@@ -1,14 +1,30 @@
 """Continuous performance tracking."""
 
+import json
+import os
+import sqlite3
 from collections import defaultdict, deque
 from typing import Any, Dict, List
 
 
 class Monitor:
-    def __init__(self, maxlen: int = 1000):
+    def __init__(self, maxlen: int = 1000, db_path: str | None = None):
         self.executions: deque = deque(maxlen=maxlen)
         self.metrics: Dict[str, deque] = defaultdict(lambda: deque(maxlen=maxlen))
         self.health: Dict[str, float] = {}
+        if db_path is None:
+            db_path = os.getenv("OPENTAKEOFF_DB_PATH", os.getenv("FEEDBACK_DB_PATH", ""))
+        self.db_path = db_path or ""
+        if self.db_path:
+            try:
+                conn = sqlite3.connect(self.db_path)
+                conn.execute(
+                    "CREATE TABLE IF NOT EXISTS executions (id INTEGER PRIMARY KEY AUTOINCREMENT, task_type TEXT, inputs_json TEXT, outputs_json TEXT, elapsed_ms REAL, resources REAL, error TEXT)"
+                )
+                conn.commit()
+                conn.close()
+            except Exception:
+                self.db_path = ""
 
     def record_execution(self, task_type: str, inputs: Any, outputs: Any, elapsed_ms: float, resources: float, error: str | None = None) -> None:
         self.executions.append({
@@ -21,6 +37,17 @@ class Monitor:
         })
         self.metrics[f"{task_type}.elapsed_ms"].append(elapsed_ms)
         self.metrics[f"{task_type}.resources"].append(resources)
+        if self.db_path:
+            try:
+                conn = sqlite3.connect(self.db_path)
+                conn.execute(
+                    "INSERT INTO executions (task_type, inputs_json, outputs_json, elapsed_ms, resources, error) VALUES (?, ?, ?, ?, ?, ?)",
+                    (task_type, json.dumps(inputs, default=str), json.dumps(outputs, default=str), elapsed_ms, resources, error),
+                )
+                conn.commit()
+                conn.close()
+            except Exception:
+                pass
 
     def record_feedback(self, task_id: str, rating: float, correction: Any = None) -> None:
         self.metrics["feedback.rating"].append(rating)

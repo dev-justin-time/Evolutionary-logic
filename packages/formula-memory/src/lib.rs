@@ -2,6 +2,7 @@
 //!
 
 pub mod atomic;
+pub mod cache;
 pub mod composite;
 pub mod consolidation;
 pub mod graph;

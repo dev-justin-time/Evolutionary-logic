@@ -22,11 +22,15 @@ class AuthMiddleware:
     def _b64url(self, data: bytes) -> str:
         return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
 
-    def issue(self, subject: str, role: str = "user") -> str:
+    def issue(self, subject: str, role: str = "user", ttl_seconds: int = 1800) -> str:
+        import time
         header = self._b64url(json.dumps({"alg": "HS256", "typ": "JWT"}).encode())
-        payload = self._b64url(json.dumps({"sub": subject, "role": role}).encode())
+        payload = self._b64url(json.dumps({"sub": subject, "role": role, "exp": int(time.time()) + ttl_seconds}).encode())
         sig = hmac.new(self.secret, f"{header}.{payload}".encode(), hashlib.sha256).digest()
         return f"{header}.{payload}.{self._b64url(sig)}"
+
+    def rotate_secret(self) -> None:
+        self.secret = secrets.token_bytes(32)
 
     def verify(self, token: str) -> Dict[str, Any]:
         try:
@@ -38,6 +42,9 @@ class AuthMiddleware:
         if not hmac.compare_digest(expected, actual):
             raise PermissionError("invalid signature")
         payload = json.loads(base64.urlsafe_b64decode(payload_b + "=" * (-len(payload_b) % 4)))
+        import time
+        if "exp" in payload and int(payload["exp"]) < int(time.time()):
+            raise PermissionError("token expired")
         return payload
 
     def require(self, token: str, role: Optional[str] = None) -> Dict[str, Any]:
@@ -52,9 +59,25 @@ class RestAPI:
         self.tracker = tracker
         self.auth = auth or AuthMiddleware()
 
+    def __init__(self, tracker, auth: Optional[AuthMiddleware] = None, rate_limit: int = 60):
+        self.tracker = tracker
+        self.auth = auth or AuthMiddleware()
+        self.rate_limit = rate_limit
+        self._rate_state: Dict[str, list] = {}
+
+    def _rate_check(self, key: str) -> None:
+        import time
+        now = time.time()
+        window = self._rate_state.setdefault(key, [])
+        window[:] = [t for t in window if now - t < 60]
+        if len(window) >= self.rate_limit:
+            raise PermissionError("rate limit exceeded")
+        window.append(now)
+
     def _check(self, token: Optional[str], role: Optional[str] = None) -> None:
         if token is None:
-            return
+            raise PermissionError("authentication required")
+        self._rate_check(token[:8])
         self.auth.require(token, role)
 
     def list_artifacts(self, artifact_type: Optional[str] = None, limit: int = 50, offset: int = 0, token: Optional[str] = None) -> List[Dict[str, Any]]:

@@ -45,6 +45,7 @@ impl Hal {
 
     pub fn backend(&self, target: HardwareTarget) -> Box<dyn ComputeBackend> {
         match target {
+            HardwareTarget::Gpu => Box::new(crate::gpu_backend::GpuBackend::new()),
             _ => Box::new(CpuBackend),
         }
     }

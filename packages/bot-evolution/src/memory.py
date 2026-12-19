@@ -1,6 +1,9 @@
 """Bot memory with vector similarity search."""
 
+import json
 import math
+import os
+import sqlite3
 from typing import Any, List, Tuple
 
 
@@ -16,11 +19,40 @@ def cosine(a: List[float], b: List[float]) -> float:
 
 
 class VectorMemory:
-    def __init__(self):
+    def __init__(self, db_path: str | None = None):
         self.entries: List[Tuple[List[float], Any]] = []
+        if db_path is None:
+            db_path = os.getenv("OPENTAKEOFF_DB_PATH", os.getenv("BOT_MEMORY_DB_PATH", ""))
+        self.db_path = db_path or ""
+        if self.db_path:
+            try:
+                conn = sqlite3.connect(self.db_path)
+                conn.execute(
+                    "CREATE TABLE IF NOT EXISTS vectors (id INTEGER PRIMARY KEY AUTOINCREMENT, vector_json TEXT, payload_json TEXT)"
+                )
+                conn.commit()
+                for row in conn.execute("SELECT vector_json, payload_json FROM vectors"):
+                    try:
+                        self.entries.append((json.loads(row[0]), json.loads(row[1])))
+                    except Exception:
+                        pass
+                conn.close()
+            except Exception:
+                self.db_path = ""
 
     def add(self, vector: List[float], payload: Any) -> None:
         self.entries.append((vector, payload))
+        if self.db_path:
+            try:
+                conn = sqlite3.connect(self.db_path)
+                conn.execute(
+                    "INSERT INTO vectors (vector_json, payload_json) VALUES (?, ?)",
+                    (json.dumps(vector), json.dumps(payload, default=str)),
+                )
+                conn.commit()
+                conn.close()
+            except Exception:
+                pass
 
     def search(self, query: List[float], top_k: int = 5) -> List[Any]:
         scored = sorted(self.entries, key=lambda e: cosine(query, e[0]), reverse=True)

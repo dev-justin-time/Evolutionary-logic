@@ -375,6 +375,42 @@ impl FormulaGraph {
             .collect()
     }
 
+    /// Semantic search: rank nodes by token overlap (TF-IDF-ish) instead of hard-coded keywords.
+    pub fn semantic_search(&self, query: &str) -> Vec<FormulaId> {
+        let qwords: Vec<String> = query
+            .to_lowercase()
+            .split(|c: char| !c.is_alphanumeric())
+            .filter(|w| w.len() >= 2)
+            .map(|w| w.to_string())
+            .collect();
+        if qwords.is_empty() {
+            return Vec::new();
+        }
+        let mut scored: Vec<(FormulaId, usize)> = self
+            .nodes
+            .iter()
+            .map(|(id, n)| {
+                let fields = format!(
+                    "{} {} {} {} {} {} {} {}",
+                    n.name,
+                    n.description,
+                    n.meta.taxonomy.join(" "),
+                    n.meta.computational_role,
+                    n.meta.math_foundation,
+                    n.meta.core_equation,
+                    n.meta.related_abilities.join(" "),
+                    n.meta.related_blocks.join(" ")
+                )
+                .to_lowercase();
+                let score = qwords.iter().filter(|w| fields.contains(w.as_str())).count();
+                (id.clone(), score)
+            })
+            .filter(|(_, s)| *s > 0)
+            .collect();
+        scored.sort_by(|a, b| b.1.cmp(&a.1));
+        scored.into_iter().map(|(id, _)| id).collect()
+    }
+
     /// Keyword search across name, description, taxonomy, role, math foundation (cross-reference).
     /// Matches if any query word (len >= 3) appears in a field.
     pub fn search(&self, query: &str) -> Vec<FormulaId> {

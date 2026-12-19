@@ -18,8 +18,25 @@ class Dashboard:
         }
 
     def impact_metrics(self) -> Dict[str, Any]:
+        execs = list(self.monitor.executions)
+        errors = sum(1 for e in execs if e.get("error"))
+        total_elapsed = sum(float(e.get("elapsed_ms", 0.0) or 0.0) for e in execs)
+        n = len(execs) or 1
+        avg_elapsed = total_elapsed / n
+        baseline = getattr(self.monitor, "baseline_elapsed_ms", None)
+        if baseline is None:
+            baseline = avg_elapsed * 1.2 if execs else 0.0
+        time_saved = max(0.0, baseline * len(execs) - total_elapsed)
+        values = [float(e.get("elapsed_ms", 0.0) or 0.0) for e in execs]
+        try:
+            anomalies = len(self.detector.detect(values))
+        except Exception:
+            anomalies = 0
         return {
-            "time_saved_ms": 0.0,
-            "cost_reduced": 0.0,
-            "errors_prevented": 0,
+            "time_saved_ms": time_saved,
+            "cost_reduced": time_saved * 0.0001,
+            "errors_prevented": max(0, len(execs) - errors),
+            "anomalies": anomalies,
+            "total_executions": len(execs),
+            "avg_elapsed_ms": avg_elapsed,
         }

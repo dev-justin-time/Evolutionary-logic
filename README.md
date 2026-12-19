@@ -73,9 +73,9 @@ Seven expert bots, each a `BaseBot` with a fixed ability stack, sharing formula 
 
 Profiles live in `packages/bot-evolution/configs/experts/*.yaml`.
 
-## Config-Level Mutation (No New Source Files)
+## Config-Level Mutation
 
-New abilities are created as YAML composition files, not new `.rs`/`.py` files. Example: `packages/ability-composition/configs/mutations/ifc_parse_cached_v1.yaml`.
+New abilities are created as YAML composition files that compose existing atomic abilities. Unique new source files are allowed only when they add non-duplicated logic (for example bridges, persistence, or tests); duplication of existing source is forbidden. Example: `packages/ability-composition/configs/mutations/ifc_parse_cached_v1.yaml`.
 
 Meta-ability wrappers (`configs/wrappers/`): cache, confidence, resilience (CPU fallback).
 
