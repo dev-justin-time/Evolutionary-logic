@@ -1,0 +1,12 @@
+[project]
+name = "master-archive"
+version = "0.1.0"
+description = "OpenTakeoff Pro - master-archive (artifact tracking, rating, leaderboard)"
+requires-python = ">=3.10"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.package-data]
+"" = ["docs/*"]

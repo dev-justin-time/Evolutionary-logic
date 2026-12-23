@@ -1,0 +1,12 @@
+{
+  "template_id": "TPL-SUB-001",
+  "name": "Spec-Verified Submittal Log",
+  "columns": [
+    {"key": "csi_division", "type": "select", "options": "{{csi_masterformat}}"},
+    {"key": "spec_section", "type": "string", "regex": "^\\d{6}$"},
+    {"key": "material_name", "type": "string"},
+    {"key": "ai_spec_match", "type": "boolean", "tooltip": "Verified by AI against Project Manual"},
+    {"key": "carbon_footprint", "type": "number", "unit": "kgCO2e", "source": "EPD_Database"},
+    {"key": "status", "type": "workflow", "states": ["Draft", "AI_Review", "Submitted", "Approved", "Rejected"]}
+  ]
+}

@@ -10,4 +10,3 @@
     remove: function (key) { try { localStorage.removeItem(key); } catch (e) {} }
   };
 })();
-"

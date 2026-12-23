@@ -1,0 +1,38 @@
+{
+  "acg_version": "1.0",
+  "id": "ALGO-RENDER-004",
+  "context_compression_prompt": "This is a compute-shader heavy pipeline. Build a pyramid of depth buffers. Level 0 is full res. Level N is half the resolution of N-1, storing the MIN and MAX depth of the 2x2 pixel block. Use this to cull bounding boxes before the main render pass.",
+  "mutation_instructions": [
+    {
+      "trigger": "Culling overhead is higher than rendering the geometry itself for small models",
+      "action": "Add a dynamic bypass. If the total triangle count is < 500k, skip the Hi-Z generation and render directly.",
+      "math_shift": "\\text{if } (\\text{tri\\_count} < 500000) \\text{ return RenderDirect();}"
+    }
+  ],
+  "tensor_bindings": {
+    "inputs": {
+      "depth_buffer": {
+        "dtype": "float32",
+        "shape": [
+          "W",
+          "H"
+        ],
+        "backend": "WebGPU"
+      }
+    },
+    "outputs": {
+      "hiz_pyramid": {
+        "dtype": "float32",
+        "shape": [
+          "W/2",
+          "H/2",
+          2
+        ],
+        "backend": "WebGPU"
+      }
+    }
+  },
+  "paper_lineage": [
+    "Greene, N., Kass, M., Miller, G. (1993). Hierarchical Z-Buffer Visibility. SIGGRAPH 1993."
+  ]
+}

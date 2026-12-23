@@ -506,6 +506,35 @@ html.vellum [data-theme-btn="vellum"] {
       </aside>
     </div>
 
+    <!-- Room Boundary Analysis (LiDAR SDK processing) -->
+    <section class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between gap-gutter-md">
+        <h2 class="font-headline text-headline-sm text-dark-on-surface" data-design-text-token="headline-sm">Room Boundary Analysis (LiDAR SDK)</h2>
+        <div class="flex items-center gap-gutter-sm">
+          <input id="pointcloud-file" type="file" accept=".json,.ply,.txt" class="hidden" onchange="handlePointCloudFile(this)">
+          <button type="button" onclick="document.getElementById('pointcloud-file').click()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-label text-label-md hover:bg-dark-surface-container-high cursor-pointer transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_open</span>
+            <span data-design-text-token="label-md">Load Point Cloud</span>
+          </button>
+          <button type="button" onclick="loadSamplePointCloud()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-md hover:opacity-90 cursor-pointer transition-opacity duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">science</span>
+            <span data-design-text-token="label-md">Load Sample</span>
+          </button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+        <div class="lg:col-span-5 bg-dark-surface-container-lowest border border-dark-outline-variant rounded-md p-gutter-md flex flex-col gap-gutter-sm">
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Top-down room boundary</span>
+          <canvas id="room-boundary-canvas" width="320" height="320" class="w-full bg-dark-surface-container-lowest border border-dark-outline-variant rounded-sm"></canvas>
+        </div>
+        <div class="lg:col-span-7 flex flex-col gap-gutter-sm">
+          <div id="room-boundary-status" class="font-mono text-mono-sm text-dark-on-surface-variant bg-dark-surface-container-lowest border border-dark-outline-variant rounded-sm px-gutter-md py-gutter-xs" data-design-text-token="mono-sm">No point cloud loaded.</div>
+          <div id="room-boundary-metrics" class="font-mono text-mono-sm text-dark-on-surface bg-dark-surface-container-lowest border border-dark-outline-variant rounded-sm px-gutter-md py-gutter-sm whitespace-pre-line" data-design-text-token="mono-sm"></div>
+          <div id="room-boundary-walls" class="font-mono text-mono-sm text-dark-on-surface-variant bg-dark-surface-container-lowest border border-dark-outline-variant rounded-sm px-gutter-md py-gutter-sm whitespace-pre-line max-h-40 overflow-auto" data-design-text-token="mono-sm"></div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <!-- Dark-Mode Project Switcher & Sheet Upload Modal -->
@@ -727,6 +756,153 @@ html.vellum [data-theme-btn="vellum"] {
       row.innerHTML = '<span class="font-mono text-mono-sm text-dark-on-surface">Sheet_A1.1_Foundation.pdf</span><span class="font-mono text-mono-sm text-dark-primary">Queued</span>';
       queue.prepend(row);
     }
+
+    var currentPointCloud = null;
+    var currentBoundary = null;
+
+    function normalizePointCloud(data) {
+      var raw = data;
+      if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch (e) { return null; } }
+      var pts = Array.isArray(raw) ? raw : (raw && (raw.points || (raw.pointCloud && raw.pointCloud.points) || raw.data)) || [];
+      if (!Array.isArray(pts)) return null;
+      pts = pts.map(function (p) {
+        if (Array.isArray(p)) return { position: { x: p[0] || 0, y: p[1] || 0, z: p[2] || 0 }, color: p[3] ? { r: (p[3]>>16&255)/255, g: (p[3]>>8&255)/255, b: (p[3]&255)/255, a: 1 } : undefined };
+        if (p && p.position) return { position: { x: p.position.x || 0, y: p.position.y || 0, z: p.position.z || 0 }, color: p.color };
+        if (p && (p.x !== undefined || p.y !== undefined || p.z !== undefined)) return { position: { x: p.x || 0, y: p.y || 0, z: p.z || 0 } };
+        return null;
+      }).filter(Boolean);
+      if (pts.length === 0) return null;
+      var bb = (window.LidarProcessing && window.LidarProcessing.PointCloudProcessor)
+        ? window.LidarProcessing.PointCloudProcessor.computeBoundingBox(pts)
+        : { min: {x:0,y:0,z:0}, max:{x:0,y:0,z:0}, center:{x:0,y:0,z:0}, dimensions:{x:0,y:0,z:0} };
+      return { id: 'pc_' + Date.now(), points: pts, boundingBox: bb, pointCount: pts.length, capturedAt: Date.now(), deviceInfo: { model: 'loaded', hasLidar: false, osVersion: '', appVersion: '1.0' } };
+    }
+
+    function handlePointCloudFile(input) {
+      var file = input && input.files && input.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        var pc = normalizePointCloud(e.target.result);
+        if (!pc) { setBoundaryStatus('Could not parse point cloud file.'); return; }
+        analyzePointCloud(pc, file.name);
+      };
+      reader.onerror = function () { setBoundaryStatus('Error reading file.'); };
+      reader.readAsText(file);
+      if (input) input.value = '';
+    }
+
+    function loadSamplePointCloud() {
+      // Generate a simple rectangular room point cloud for demonstration.
+      var pts = [];
+      var w = 4, d = 3, h = 2.4;
+      for (var i = 0; i < 1200; i++) {
+        var edge = Math.floor(Math.random() * 4);
+        var x, z, y;
+        if (edge === 0) { x = -w/2 + Math.random()*w; z = -d/2; }
+        else if (edge === 1) { x = w/2; z = -d/2 + Math.random()*d; }
+        else if (edge === 2) { x = -w/2 + Math.random()*w; z = d/2; }
+        else { x = -w/2; z = -d/2 + Math.random()*d; }
+        y = Math.random() * h;
+        // floor points
+        if (i < 400) { x = -w/2 + Math.random()*w; z = -d/2 + Math.random()*d; y = (Math.random()-0.5)*0.02; }
+        pts.push({ position: { x: x, y: y, z: z } });
+      }
+      var pc = normalizePointCloud(pts);
+      analyzePointCloud(pc, 'sample-room.json');
+    }
+
+    function analyzePointCloud(pc, name) {
+      currentPointCloud = pc;
+      setBoundaryStatus('Loaded ' + pc.pointCount + ' points' + (name ? ' (' + name + ')' : '') + '. Running voxel filter...');
+      var LP = window.LidarProcessing;
+      if (!LP) { setBoundaryStatus('LiDAR processing module not loaded.'); return; }
+      var voxelSize = 0.05;
+      var filtered = LP.PointCloudProcessor.voxelGridFilter(pc.points, voxelSize);
+      var filteredPc = { points: filtered, pointCount: filtered.length, boundingBox: LP.PointCloudProcessor.computeBoundingBox(filtered), id: pc.id, capturedAt: pc.capturedAt, deviceInfo: pc.deviceInfo };
+      setBoundaryStatus('Voxel filter: ' + pc.pointCount + ' -> ' + filtered.length + ' points. Running room analyzer...');
+      setTimeout(function () {
+        try {
+          var boundary = LP.RoomAnalyzer.analyzeRoomBoundary(filteredPc);
+          currentBoundary = boundary;
+          renderBoundary(boundary);
+          setBoundaryStatus('Room boundary ready. Enclosed: ' + boundary.enclosed + '.');
+          var metrics = document.getElementById('room-boundary-metrics');
+          if (metrics) metrics.textContent =
+            'Area: ' + boundary.areaSqM.toFixed(2) + ' m²\n' +
+            'Perimeter: ' + boundary.perimeterM.toFixed(2) + ' m\n' +
+            'Walls: ' + boundary.walls.length + '\n' +
+            'Corners: ' + boundary.corners.length + '\n' +
+            'Voxel size: ' + voxelSize + ' m\n' +
+            'Points (raw/filtered): ' + pc.pointCount + ' / ' + filtered.length;
+          var wallsEl = document.getElementById('room-boundary-walls');
+          if (wallsEl) {
+            wallsEl.textContent = boundary.walls.map(function (w, i) {
+              var len = Math.sqrt((w.end.x-w.start.x)**2 + (w.end.z-w.start.z)**2);
+              return 'wall_' + i + ': ' + len.toFixed(2) + 'm, h ' + (w.height||0).toFixed(2) + 'm';
+            }).join('\n') || 'No walls detected.';
+          }
+        } catch (err) {
+          setBoundaryStatus('Room analyzer error: ' + (err && err.message ? err.message : err));
+        }
+      }, 10);
+    }
+
+    function setBoundaryStatus(msg) {
+      var el = document.getElementById('room-boundary-status');
+      if (el) el.textContent = msg;
+    }
+
+    function renderBoundary(boundary) {
+      var canvas = document.getElementById('room-boundary-canvas');
+      if (!canvas) return;
+      var ctx = canvas.getContext('2d');
+      var w = canvas.width, h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = '#0C0F0D';
+      ctx.fillRect(0, 0, w, h);
+      var b = boundary && boundary.floor && boundary.floor.boundary ? boundary.floor.boundary : [];
+      if (!b || b.length === 0) {
+        ctx.fillStyle = '#C1C8C2';
+        ctx.font = '12px monospace';
+        ctx.fillText('No boundary', 10, 20);
+        return;
+      }
+      // compute bounds in x,z
+      var xs = b.map(function (p){return p.x;}), zs = b.map(function (p){return p.z;});
+      var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
+      var minZ = Math.min.apply(null, zs), maxZ = Math.max.apply(null, zs);
+      var pad = 20;
+      var scale = Math.min((w - pad*2) / (maxX - minX || 1), (h - pad*2) / (maxZ - minZ || 1));
+      var offX = (w - (maxX - minX) * scale) / 2;
+      var offZ = (h - (maxZ - minZ) * scale) / 2;
+      function toScreen(p) { return { x: offX + (p.x - minX) * scale, y: offZ + (p.z - minZ) * scale }; }
+      // draw boundary polygon
+      ctx.strokeStyle = '#A5D0B9';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      b.forEach(function (p, i) {
+        var s = toScreen(p);
+        if (i === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y);
+      });
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(165, 208, 185, 0.15)';
+      ctx.fill();
+      // draw corners
+      (boundary.corners || []).forEach(function (c) {
+        var s = toScreen(c);
+        ctx.fillStyle = '#FFB77D';
+        ctx.beginPath(); ctx.arc(s.x, s.y, 3, 0, Math.PI*2); ctx.fill();
+      });
+      // walls
+      (boundary.walls || []).forEach(function (wall) {
+        var s1 = toScreen(wall.start), s2 = toScreen(wall.end);
+        ctx.strokeStyle = 'rgba(255, 183, 125, 0.6)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(s1.x, s1.y); ctx.lineTo(s2.x, s2.y); ctx.stroke();
+      });
+    }
   </script>
 
   <script>
@@ -768,5 +944,6 @@ html.vellum [data-theme-btn="vellum"] {
   </script>
 
 
+<script src="../lidar-processing.js"></script>
 <script src="../api.js"></script>
 </body></html>

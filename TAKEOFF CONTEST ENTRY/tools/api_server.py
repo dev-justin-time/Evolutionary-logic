@@ -11,9 +11,10 @@ for name in ["bot-evolution", "feedback-loop", "master-archive"]:
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
+import fitz
 
 try:
     from models import PersistentArchive
@@ -59,6 +60,22 @@ class ArtifactIn(BaseModel):
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.post("/upload")
+async def upload(file: UploadFile = File(...)):
+    try:
+        data = await file.read()
+        doc = fitz.open(stream=data, filetype="pdf")
+        sheets = []
+        for i in range(doc.page_count):
+            page = doc[i]
+            text = page.get_text()[:200].replace("\n", " ")
+            sheets.append({"page": i + 1, "label": "Sheet %d" % (i + 1), "preview": text})
+        doc.close()
+        return {"filename": file.filename, "page_count": len(sheets), "sheets": sheets}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @app.get("/artifacts")

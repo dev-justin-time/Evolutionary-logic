@@ -1,0 +1,96 @@
+{
+  "acg_version": "1.0",
+  "id": "ALGO-COMP-ACCC-001",
+  "context_compression_prompt": "Automated code compliance checking (ACCC): rule-based verification of building design against regulatory constraints (accessibility, egress, fire).",
+  "mathematical_graph": {
+    "nodes": [
+      "DesignModel",
+      "CodeRules",
+      "ConstraintCheck",
+      "Violations",
+      "ComplianceReport"
+    ],
+    "edges": [
+      {
+        "from": "DesignModel",
+        "to": "CodeRules",
+        "transform": "Load"
+      },
+      {
+        "from": "CodeRules",
+        "to": "ConstraintCheck",
+        "transform": "Evaluate"
+      },
+      {
+        "from": "ConstraintCheck",
+        "to": "Violations",
+        "transform": "Flag"
+      },
+      {
+        "from": "Violations",
+        "to": "ComplianceReport",
+        "transform": "Summarize"
+      }
+    ]
+  },
+  "mutation_instructions": [
+    {
+      "trigger": "Code update",
+      "action": "Update rule base",
+      "math_shift": "hardcoded -> data-driven"
+    }
+  ],
+  "tensor_bindings": {
+    "inputs": {
+      "model": {
+        "dtype": "json",
+        "shape": [
+          "*"
+        ],
+        "backend": "CPU"
+      }
+    },
+    "outputs": {
+      "report": {
+        "dtype": "json",
+        "shape": [
+          "*"
+        ],
+        "backend": "CPU"
+      }
+    }
+  },
+  "taxonomy": [
+    "Compliance",
+    "BuildingCode",
+    "Validation"
+  ],
+  "computational_role": "Validator",
+  "math_foundation": "Automated regulatory compliance checking for BIM (research synthesis).",
+  "core_equation": "compliant = all(rule_i(design) == true)",
+  "conflicts": [
+    "Rule maintenance",
+    "Jurisdictional variation"
+  ],
+  "limitations": "Requires up-to-date code rule base per jurisdiction",
+  "overlooked_use_cases": [
+    "Permit submission validation"
+  ],
+  "learning_vector_space": "compliance-general",
+  "paper_lineage": [
+    "Eastman, C. et al. (2009). Automatic rule-based checking of building designs. Automation in Construction, 18(8), 1011-1033."
+  ],
+  "related_abilities": [
+    "ValidationAbility",
+    "ComplianceAbility"
+  ],
+  "related_blocks": [
+    "accc"
+  ],
+  "related_artifacts": [
+    "ALGO-COMP-ACCC-001"
+  ],
+  "location": "",
+  "state": "",
+  "jurisdiction": ""
+}

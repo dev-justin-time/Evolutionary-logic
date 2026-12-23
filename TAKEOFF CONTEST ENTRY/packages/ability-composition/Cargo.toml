@@ -1,0 +1,17 @@
+[package]
+name = "ability-composition"
+version = "0.1.0"
+edition = "2021"
+description = "OpenTakeoff Pro - sectional ability composition engine"
+license = "MIT"
+
+[package.metadata]
+configs = "configs/"
+
+[dependencies]
+serde_json = "1.0"
+
+[lib]
+name = "ability_composition"
+path = "src/lib.rs"
+crate-type = ["lib", "cdylib"]

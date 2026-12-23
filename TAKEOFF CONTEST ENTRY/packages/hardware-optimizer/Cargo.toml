@@ -1,0 +1,13 @@
+[package]
+name = "hardware-optimizer"
+version = "0.1.0"
+edition = "2021"
+description = "OpenTakeoff Pro - hardware optimizer (CPU/GPU/TPU target selection)"
+license = "MIT"
+
+[dependencies]
+wgpu = "29"
+futures-executor = "0.3"
+
+[lib]
+path = "src/lib.rs"

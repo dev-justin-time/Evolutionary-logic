@@ -1,0 +1,97 @@
+{
+  "acg_version": "1.0",
+  "id": "ALGO-EST-IFCQTO-001",
+  "context_compression_prompt": "IFC-based quantity takeoff: extract volumetric and areal quantities of building components directly from IFC (ISO 16739) BIM models independent of authoring tool.",
+  "mathematical_graph": {
+    "nodes": [
+      "IFCModel",
+      "ElementTypes",
+      "QuantitySets",
+      "Aggregation",
+      "BillOfQuantities"
+    ],
+    "edges": [
+      {
+        "from": "IFCModel",
+        "to": "ElementTypes",
+        "transform": "Parse"
+      },
+      {
+        "from": "ElementTypes",
+        "to": "QuantitySets",
+        "transform": "ReadQto"
+      },
+      {
+        "from": "QuantitySets",
+        "to": "Aggregation",
+        "transform": "Sum"
+      },
+      {
+        "from": "Aggregation",
+        "to": "BillOfQuantities",
+        "transform": "Format"
+      }
+    ]
+  },
+  "mutation_instructions": [
+    {
+      "trigger": "Missing quantities",
+      "action": "Fallback to geometry computation",
+      "math_shift": "stored -> derived"
+    }
+  ],
+  "tensor_bindings": {
+    "inputs": {
+      "ifc": {
+        "dtype": "text",
+        "shape": [
+          "*"
+        ],
+        "backend": "CPU"
+      }
+    },
+    "outputs": {
+      "boq": {
+        "dtype": "json",
+        "shape": [
+          "*"
+        ],
+        "backend": "CPU"
+      }
+    }
+  },
+  "taxonomy": [
+    "Estimating",
+    "BIM",
+    "IFC",
+    "QTO"
+  ],
+  "computational_role": "Extractor",
+  "math_foundation": "Interoperable QTO algorithms on IFC data (ASCE J. Architectural Eng. 2023).",
+  "core_equation": "Q = sum over elements of QtoVolume / QtoArea / QtoLength",
+  "conflicts": [
+    "Incomplete IFC data",
+    "Vendor-specific extensions"
+  ],
+  "limitations": "Consistent with commercial software in case study",
+  "overlooked_use_cases": [
+    "Tool-independent automated QTO"
+  ],
+  "learning_vector_space": "estimating-qto",
+  "paper_lineage": [
+    "ASCE J. Architectural Engineering (2023). IFC-Based Algorithms for Automated Quantity Takeoff from Architectural Model. Vol 29, No 4."
+  ],
+  "related_abilities": [
+    "ValidationAbility",
+    "LogicalAbility"
+  ],
+  "related_blocks": [
+    "ifc_qto"
+  ],
+  "related_artifacts": [
+    "ALGO-EST-IFCQTO-001"
+  ],
+  "location": "",
+  "state": "",
+  "jurisdiction": ""
+}

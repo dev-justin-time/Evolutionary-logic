@@ -668,16 +668,32 @@ html.vellum [data-theme-btn="vellum"] {
       row.children[1].textContent = statusLabel;
       queue.prepend(row);
     }
-    function handleRealFiles(files) {
+    async function handleRealFiles(files) {
       if (!files || files.length === 0) return;
       var stored = [];
       try { stored = JSON.parse(localStorage.getItem('opentakeoff_uploaded_sheets') || '[]'); } catch (e) { stored = []; }
-      Array.from(files).forEach(function(file) {
+      for (var i = 0; i < files.length; i++) {
+        var file = files[i];
         var kb = Math.max(1, Math.round(file.size / 1024));
         var label = kb > 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB';
-        appendUploadRow(file.name, 'Queued · ' + label);
+        appendUploadRow(file.name, 'Uploading · ' + label);
+        if (window.OTAPI && file.name.toLowerCase().endsWith('.pdf')) {
+          try {
+            var res = await OTAPI.upload(file);
+            if (res && res.sheets) {
+              appendUploadRow(file.name, 'Parsed · ' + res.page_count + ' sheets');
+              try { localStorage.setItem('opentakeoff_last_upload', JSON.stringify(res)); } catch (e) {}
+            } else {
+              appendUploadRow(file.name, 'Queued · ' + label);
+            }
+          } catch (e) {
+            appendUploadRow(file.name, 'Error · ' + (e && e.message ? e.message : e));
+          }
+        } else {
+          appendUploadRow(file.name, 'Queued · ' + label);
+        }
         stored.unshift({ name: file.name, sizeLabel: label, addedAt: new Date().toISOString() });
-      });
+      }
       try { localStorage.setItem('opentakeoff_uploaded_sheets', JSON.stringify(stored.slice(0, 12))); } catch (e) {}
     }
     function runQuickBoqExtract() {

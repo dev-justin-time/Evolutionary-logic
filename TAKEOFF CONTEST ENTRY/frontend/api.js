@@ -30,6 +30,11 @@
     scConfirm: (id, txHash) =>
       request("/smart-contract/confirm/" + id + "?tx_hash=" + encodeURIComponent(txHash || ""), { method: "POST" }),
     worksheets: () => request("/worksheets"),
-    monitoringRecent: () => request("/monitoring/recent")
+    monitoringRecent: () => request("/monitoring/recent"),
+    upload: (file) => {
+      const fd = new FormData();
+      fd.append("file", file);
+      return request("/upload", { method: "POST", body: fd });
+    }
   };
 })();

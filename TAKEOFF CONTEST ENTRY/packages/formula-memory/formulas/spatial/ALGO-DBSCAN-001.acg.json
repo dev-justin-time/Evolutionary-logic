@@ -1,0 +1,96 @@
+{
+  "acg_version": "1.0",
+  "id": "ALGO-DBSCAN-001",
+  "context_compression_prompt": "Density-Based Spatial Clustering of Applications with Noise: group points into clusters based on density reachability, marking sparse points as noise.",
+  "mathematical_graph": {
+    "nodes": [
+      "Points",
+      "EpsNeighborhood",
+      "CorePoints",
+      "Clusters",
+      "Noise"
+    ],
+    "edges": [
+      {
+        "from": "Points",
+        "to": "EpsNeighborhood",
+        "transform": "RadiusQuery"
+      },
+      {
+        "from": "EpsNeighborhood",
+        "to": "CorePoints",
+        "transform": "DensityCheck"
+      },
+      {
+        "from": "CorePoints",
+        "to": "Clusters",
+        "transform": "Expand"
+      },
+      {
+        "from": "Clusters",
+        "to": "Noise",
+        "transform": "Label"
+      }
+    ]
+  },
+  "mutation_instructions": [
+    {
+      "trigger": "Varying density",
+      "action": "Use OPTICS or HDBSCAN",
+      "math_shift": "fixed eps -> adaptive"
+    }
+  ],
+  "tensor_bindings": {
+    "inputs": {
+      "points": {
+        "dtype": "float32",
+        "shape": [
+          "N",
+          "3"
+        ],
+        "backend": "CPU"
+      }
+    },
+    "outputs": {
+      "labels": {
+        "dtype": "int32",
+        "shape": [
+          "N"
+        ],
+        "backend": "CPU"
+      }
+    }
+  },
+  "taxonomy": [
+    "Spatial",
+    "Clustering",
+    "PointCloud"
+  ],
+  "computational_role": "Clusterer",
+  "math_foundation": "Density-based clustering with noise handling (Ester et al. 1996).",
+  "core_equation": "Core point if |N_eps(p)| >= MinPts; border if in N_eps(core); else noise",
+  "conflicts": [
+    "Parameter sensitivity",
+    "High-dimensional curse"
+  ],
+  "limitations": "eps and MinPts must be tuned per scene",
+  "overlooked_use_cases": [
+    "Segmenting building elements from point clouds"
+  ],
+  "learning_vector_space": "spatial-clustering",
+  "paper_lineage": [
+    "Ester, M., Kriegel, H.-P., Sander, J., Xu, X. (1996). A Density-Based Algorithm for Discovering Clusters. KDD-96."
+  ],
+  "related_abilities": [
+    "LogicalAbility"
+  ],
+  "related_blocks": [
+    "dbscan"
+  ],
+  "related_artifacts": [
+    "ALGO-DBSCAN-001"
+  ],
+  "location": "",
+  "state": "",
+  "jurisdiction": ""
+}

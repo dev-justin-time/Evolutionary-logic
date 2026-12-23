@@ -1,0 +1,9 @@
+# Decision-making rules
+leader_election: raft
+majority_threshold: 0.5
+pbft_quorum: 0.67
+message_priority:
+  critical: 10
+  normal: 1
+  low: 0
+encryption: aes-256
