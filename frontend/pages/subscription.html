@@ -850,7 +850,7 @@ html.vellum [data-theme-btn="vellum"] {
   window.activateSubscription = function() {
     if (typeof orig === 'function') orig();
     try {
-      var wallet = (JSON.parse(localStorage.getItem('opentakeoff_wallet') || 'null') || {}).address;
+      var wallet = (JSON.parse(localStorage.getItem('opentakeoff_web3_wallet') || 'null') || {}).address;
       if (wallet && window.OTAPI) {
         OTAPI.scPurchase(wallet, 'BASE', 'year', '').then(function(r){
           return OTAPI.scConfirm(r.purchase_id, '');

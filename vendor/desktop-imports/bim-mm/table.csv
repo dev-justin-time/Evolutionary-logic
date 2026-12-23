@@ -1,0 +1,7 @@
+Setting,Value,Why
+level,3,"Fast compression, good ratio for JSON"
+threshold,128 bytes,Skip tiny pings / progress ticks
+clientNoContextTakeover,true,Safer with many concurrent clients
+serverNoContextTakeover,true,Same
+serverMaxWindowBits / clientMaxWindowBits,10,Bounded memory per connection
+concurrencyLimit,10,Cap parallel compress/decompress work
