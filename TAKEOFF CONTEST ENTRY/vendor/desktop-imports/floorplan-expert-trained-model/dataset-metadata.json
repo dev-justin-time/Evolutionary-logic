@@ -1,0 +1,15 @@
+{
+  "title": "CubiCasa5K Floor Plan Dataset",
+  "id": "davidofearth/cubicasa5k",
+  "licenses": [
+    {
+      "name": "CC BY-NC 4.0"
+    }
+  ],
+  "resources": [
+    {
+      "path": ".virtual_documents/__notebook_source__.ipynb",
+      "description": "Dataset file"
+    }
+  ]
+}

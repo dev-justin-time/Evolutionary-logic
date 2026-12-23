@@ -1,0 +1,10 @@
+Category,Wall_Name,Start_X,Start_Y,End_X,End_Y,Role,Openings_Count
+Exterior_Perimeter,Rear Endwall (Left),0,15,0,80,Load-Bearing,1
+Exterior_Perimeter,Right Sidewall (Top Main),15,80,85,80,Load-Bearing,1
+Exterior_Perimeter,Front Endwall (Right),85,15,85,80,Load-Bearing,1
+Exterior_Perimeter,Left Sidewall (Bottom Main),15,15,85,15,Load-Bearing,2
+Internal_Partitions,Game Room Wall,15,65,35,65,Partition,1
+Internal_Partitions,Owner Bedroom Wall,15,30,40,30,Partition,1
+Internal_Partitions,Main Kitchen Framing Line,35,55,55,55,Plumbing/Electrical Wet Wall,0
+Internal_Partitions,Third Bathroom Wall,35,30,45,30,Wet Wall Partition,1
+Internal_Partitions,Second Bedroom Wall,55,30,85,30,Partition,1
