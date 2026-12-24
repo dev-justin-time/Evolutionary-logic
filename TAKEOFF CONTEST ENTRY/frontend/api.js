@@ -35,6 +35,13 @@
       const fd = new FormData();
       fd.append("file", file);
       return request("/upload", { method: "POST", body: fd });
-    }
+    },
+    floorplanAnalyze: (file) => {
+      const fd = new FormData();
+      fd.append("file", file);
+      return request("/floorplan/analyze", { method: "POST", body: fd });
+    },
+    bimQuantities: () => request("/bim/quantities"),
+    compileIfc: () => request("/bim/compile-ifc", { method: "POST" })
   };
 })();

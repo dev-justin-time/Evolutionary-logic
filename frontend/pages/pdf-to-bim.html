@@ -1,0 +1,36 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF to BIM — OpenTakeoff Pro</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body{background:#121412;color:#E2E3E0;font-family:Inter,sans-serif;} table{width:100%;border-collapse:collapse;} th,td{padding:8px 12px;border-bottom:1px solid #414844;font-size:13px;} th{background:#1E201E;text-align:left;} .mono{font-family:'JetBrains Mono',monospace;}</style>
+</head><body class="p-6">
+<h1 class="text-xl font-bold mb-4">PDF to BIM Conversion</h1>
+<p class="text-sm text-gray-400 mb-4">Upload a PDF blueprint; sheets are extracted by the backend.</p>
+<input id="pdf-file" type="file" accept=".pdf" class="mb-4">
+<button onclick="uploadPdf()" class="px-4 py-2 bg-blue-600 rounded text-white">Upload</button>
+<div id="status" class="mono text-sm mt-4">Idle</div>
+<table id="sheets" class="mt-4"><thead><tr><th>Page</th><th>Label</th><th>Preview</th></tr></thead><tbody></tbody></table>
+<script src="../ot-core.js"></script>
+<script src="../api.js"></script>
+<script>
+async function uploadPdf() {
+  var input = document.getElementById('pdf-file');
+  var file = input.files && input.files[0];
+  if (!file) { document.getElementById('status').textContent = 'Select a PDF first.'; return; }
+  document.getElementById('status').textContent = 'Uploading...';
+  try {
+    var data = await OTAPI.upload(file);
+    document.getElementById('status').textContent = 'Uploaded ' + data.page_count + ' sheets from ' + data.filename;
+    var tbody = document.querySelector('#sheets tbody');
+    tbody.innerHTML = '';
+    (data.sheets || []).forEach(function (s) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td class="mono">' + s.page + '</td><td>' + s.label + '</td><td class="mono text-xs">' + (s.preview || '') + '</td>';
+      tbody.appendChild(tr);
+    });
+  } catch (e) {
+    document.getElementById('status').textContent = 'Error: ' + (e && e.message ? e.message : e);
+  }
+}
+</script>
+</body></html>

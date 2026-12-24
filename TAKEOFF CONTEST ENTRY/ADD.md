@@ -76,6 +76,20 @@ This file lists useful, high-value logic found on the Desktop. Entries are copy-
 
 ## 9. Additional Reference Folders
 
+## 10. Pro 3D Studio (copied)
+
+- Location: `C:/Users/dividicus/Desktop/pro_3d_studio_`
+- Copied to: `vendor/desktop-imports/pro-3d-studio`
+- Why: Reference 3D studio with physics, sculpt, texture paint, node editor systems.
+- What to wire: Reuse sculpt/texture-paint systems in Spatial Studio for mesh editing.
+
+## 11. Wired Windsurf Project (copied)
+
+- Location: `C:/Users/dividicus/Desktop/wired/CascadeProjects/windsurf-project`
+- Copied to: `vendor/desktop-imports/wired-windsurf`
+- Why: Reference web app with UI layout and styling patterns.
+- What to wire: Reuse layout/CSS patterns in platform pages.
+
 - `C:/Users/dividicus/Desktop/pro_3d_studio_` — 3D studio reference.
 - `C:/Users/dividicus/Desktop/wireframe app` — wireframe UI reference.
 - `C:/Users/dividicus/Desktop/wired` — wiring examples.

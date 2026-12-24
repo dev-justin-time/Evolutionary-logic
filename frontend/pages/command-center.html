@@ -378,6 +378,15 @@ html.vellum [data-theme-btn="vellum"] {
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">blur_on</span>
           <span data-design-text-token="label-md">Point Cloud Forge</span>
         </a>
+        <a href="kitchen-analysis.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">kitchen</span>
+          <span data-design-text-token="label-md">Kitchen Analysis</span>
+        </a>
+        <a href="pdf-to-bim.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">picture_as_pdf</span>
+          <span data-design-text-token="label-md">PDF to BIM</span>
+        </a>
+
         <a href="bim-reconciliation.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">compare</span>
           <span data-design-text-token="label-md">BIM Reconciliation</span>
@@ -595,7 +604,7 @@ html.vellum [data-theme-btn="vellum"] {
         <!-- Right: Multi-Format Sheet & Scan Upload -->
         <div class="flex flex-col gap-gutter-md">
           <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Multi-Format Ingestion</span>
-          <input id="real-file-input" type="file" multiple accept=".pdf,.ifc,.las,.laz,.e57" hidden onchange="handleRealFiles(this.files)">
+          <input id="real-file-input" type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.ifc,.las,.laz,.e57" hidden onchange="handleRealFiles(this.files)">
           <button type="button" onclick="queueMockUpload()" class="border border-dashed border-dark-outline hover:border-dark-primary bg-dark-surface-container-lowest rounded-md p-gutter-xl flex flex-col items-center justify-center gap-gutter-sm text-center cursor-pointer transition-colors duration-state-change">
             <span class="material-symbols-outlined text-display-lg text-dark-primary" aria-hidden="true">cloud_upload</span>
             <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Click to Queue Sheet or LiDAR Scan</span>
@@ -636,7 +645,7 @@ html.vellum [data-theme-btn="vellum"] {
       filterProjects(document.getElementById('project-search').value);
     }
     function switchProject(railLabel, railSub, heroTitle) {
-      try { localStorage.setItem('opentakeoff_active_project', railLabel); } catch (e) {}
+      try { localStorage.setItem(OTCore.storageKeys.activeProject, railLabel); } catch (e) {}
       document.getElementById('rail-project-label').textContent = railLabel;
       var subMap = {'PRJ-101 · Farmhouse':'Residential · 25 Sheets','PRJ-104 · Cedar Ridge':'Residential · 18 Sheets','PRJ-884 · Meridian':'Commercial · 48 Sheets'}; document.getElementById('rail-project-sub').textContent = railSub || subMap[railLabel] || 'Residential · 25 Sheets';
       document.getElementById('hero-project-title').textContent = heroTitle;
@@ -668,17 +677,45 @@ html.vellum [data-theme-btn="vellum"] {
       row.children[1].textContent = statusLabel;
       queue.prepend(row);
     }
-    function handleRealFiles(files) {
+    async function handleRealFiles(files) {
       if (!files || files.length === 0) return;
       var stored = [];
-      try { stored = JSON.parse(localStorage.getItem('opentakeoff_uploaded_sheets') || '[]'); } catch (e) { stored = []; }
-      Array.from(files).forEach(function(file) {
+      try { stored = JSON.parse(localStorage.getItem(OTCore.storageKeys.uploadedSheets) || '[]'); } catch (e) { stored = []; }
+      for (var i = 0; i < files.length; i++) {
+        var file = files[i];
         var kb = Math.max(1, Math.round(file.size / 1024));
         var label = kb > 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB';
-        appendUploadRow(file.name, 'Queued · ' + label);
+        appendUploadRow(file.name, 'Uploading · ' + label);
+        if (window.OTAPI && file.name.toLowerCase().endsWith('.pdf')) {
+          try {
+            var res = await OTAPI.upload(file);
+            if (res && res.sheets) {
+              appendUploadRow(file.name, 'Parsed · ' + res.page_count + ' sheets');
+              try { localStorage.setItem(OTCore.storageKeys.lastUpload, JSON.stringify(res)); } catch (e) {}
+            } else {
+              appendUploadRow(file.name, 'Queued · ' + label);
+            }
+          } catch (e) {
+            appendUploadRow(file.name, 'Error · ' + (e && e.message ? e.message : e));
+          }
+        } else if (window.OTAPI && /\.(png|jpe?g)$/i.test(file.name)) {
+          try {
+            var fres = await OTAPI.floorplanAnalyze(file);
+            if (fres) {
+              appendUploadRow(file.name, 'Rooms · ' + (fres.room_count || 0) + ' detected');
+              try { localStorage.setItem(OTCore.storageKeys.lastFloorplan, JSON.stringify(fres)); } catch (e) {}
+            } else {
+              appendUploadRow(file.name, 'Queued · ' + label);
+            }
+          } catch (e) {
+            appendUploadRow(file.name, 'Error · ' + (e && e.message ? e.message : e));
+          }
+        } else {
+          appendUploadRow(file.name, 'Queued · ' + label);
+        }
         stored.unshift({ name: file.name, sizeLabel: label, addedAt: new Date().toISOString() });
-      });
-      try { localStorage.setItem('opentakeoff_uploaded_sheets', JSON.stringify(stored.slice(0, 12))); } catch (e) {}
+      }
+      try { localStorage.setItem(OTCore.storageKeys.uploadedSheets, JSON.stringify(stored.slice(0, 12))); } catch (e) {}
     }
     function runQuickBoqExtract() {
       var sheetsEl = document.getElementById('metric-sheets-verified');
@@ -688,8 +725,8 @@ html.vellum [data-theme-btn="vellum"] {
       if (confEl) confEl.textContent = '98.8%';
       if (statusEl) statusEl.textContent = 'Extracted · 25 Sheets (975 FT²) Committed to BOQ';
       try {
-        localStorage.setItem('opentakeoff_committed_quantities', JSON.stringify({
-          project: localStorage.getItem('opentakeoff_active_project') || 'PRJ-101 · Farmhouse',
+        localStorage.setItem(OTCore.storageKeys.committedQuantities, JSON.stringify({
+          project: localStorage.getItem(OTCore.storageKeys.activeProject) || 'PRJ-101 · Farmhouse',
           totalAreaSqFt: 975,
           sheetsProcessed: 25,
           status: 'Extracted via Command Center Quick Workflow',
@@ -708,15 +745,15 @@ html.vellum [data-theme-btn="vellum"] {
   <script>
     (function() {
       try {
-        var savedProj = localStorage.getItem('opentakeoff_active_project');
+        var savedProj = localStorage.getItem(OTCore.storageKeys.activeProject);
         if (savedProj && typeof switchProject === 'function') switchProject(savedProj);
-        var savedSheets = JSON.parse(localStorage.getItem('opentakeoff_uploaded_sheets') || '[]');
+        var savedSheets = JSON.parse(localStorage.getItem(OTCore.storageKeys.uploadedSheets) || '[]');
         if (Array.isArray(savedSheets)) {
           savedSheets.slice().reverse().forEach(function(s) {
             if (s && s.name) appendUploadRow(s.name, 'Queued · ' + (s.sizeLabel || 'Local'));
           });
         }
-        var sub = JSON.parse(localStorage.getItem('opentakeoff_subscription_tier') || 'null');
+        var sub = JSON.parse(localStorage.getItem(OTCore.storageKeys.subscriptionTier) || 'null');
         var badge = document.getElementById('active-sub-badge');
         if (sub && sub.name && badge) {
           badge.textContent = sub.name.toUpperCase() + ' ACTIVE';
@@ -738,7 +775,7 @@ html.vellum [data-theme-btn="vellum"] {
         if (hdrIcon) hdrIcon.textContent = isVellum ? 'dark_mode' : 'light_mode';
       }
       window.setThemeMode = function(mode) {
-        try { localStorage.setItem('opentakeoff_theme_mode', mode); } catch (e) {}
+        try { localStorage.setItem(OTCore.storageKeys.themeMode, mode); } catch (e) {}
         applyTheme(mode);
       };
       window.toggleThemeMode = function() {
@@ -746,16 +783,17 @@ html.vellum [data-theme-btn="vellum"] {
         window.setThemeMode(next);
       };
       try {
-        var savedTheme = localStorage.getItem('opentakeoff_theme_mode');
+        var savedTheme = localStorage.getItem(OTCore.storageKeys.themeMode);
         if (savedTheme === 'vellum' || savedTheme === 'dark') applyTheme(savedTheme);
       } catch (e) {}
       window.addEventListener('storage', function(ev) {
-        if (ev.key === 'opentakeoff_theme_mode' && ev.newValue) applyTheme(ev.newValue);
+        if (ev.key === OTCore.storageKeys.themeMode && ev.newValue) applyTheme(ev.newValue);
       });
     })();
   </script>
 
 
+<script src="../ot-core.js"></script>
 <script src="../api.js"></script>
 <script>
 (function(){

@@ -378,6 +378,15 @@ html.vellum [data-theme-btn="vellum"] {
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">blur_on</span>
           <span data-design-text-token="label-md">Point Cloud Forge</span>
         </a>
+        <a href="kitchen-analysis.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">kitchen</span>
+          <span data-design-text-token="label-md">Kitchen Analysis</span>
+        </a>
+        <a href="pdf-to-bim.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">picture_as_pdf</span>
+          <span data-design-text-token="label-md">PDF to BIM</span>
+        </a>
+
         <a href="bim-reconciliation.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">compare</span>
           <span data-design-text-token="label-md">BIM Reconciliation</span>
@@ -752,7 +761,7 @@ html.vellum [data-theme-btn="vellum"] {
         txHash: txHex,
         activeAt: new Date().toISOString()
       };
-      try { localStorage.setItem('opentakeoff_subscription_tier', JSON.stringify(entitlement)); } catch (e) {}
+      try { localStorage.setItem(OTCore.storageKeys.subscriptionTier, JSON.stringify(entitlement)); } catch (e) {}
       statusEl.textContent = 'Subscription active (' + entitlement.name + ' · ' + txHex + '). Saved to workspace.';
       statusEl.removeAttribute('hidden');
       document.getElementById('activate-btn-label').textContent = 'Subscription Active';
@@ -793,16 +802,16 @@ html.vellum [data-theme-btn="vellum"] {
         } catch (err) {}
       }
       const state = { address, provider, network: 'Base' };
-      try { localStorage.setItem('opentakeoff_web3_wallet', JSON.stringify(state)); } catch (e) {}
+      try { localStorage.setItem(OTCore.storageKeys.web3Wallet, JSON.stringify(state)); } catch (e) {}
       applyWalletUI(state);
       closeWalletModal();
     }
 
     (function init() {
       try {
-        const raw = localStorage.getItem('opentakeoff_web3_wallet');
+        const raw = localStorage.getItem(OTCore.storageKeys.web3Wallet);
         if (raw) applyWalletUI(JSON.parse(raw));
-        const savedProj = localStorage.getItem('opentakeoff_active_project');
+        const savedProj = localStorage.getItem(OTCore.storageKeys.activeProject);
         if (savedProj) {
           var railEl = document.getElementById('rail-project-label');
           if (railEl) railEl.textContent = savedProj;
@@ -825,7 +834,7 @@ html.vellum [data-theme-btn="vellum"] {
         });
       }
       window.setThemeMode = function(mode) {
-        try { localStorage.setItem('opentakeoff_theme_mode', mode); } catch (e) {}
+        try { localStorage.setItem(OTCore.storageKeys.themeMode, mode); } catch (e) {}
         applyTheme(mode);
       };
       window.toggleThemeMode = function() {
@@ -833,16 +842,17 @@ html.vellum [data-theme-btn="vellum"] {
         window.setThemeMode(next);
       };
       try {
-        var savedTheme = localStorage.getItem('opentakeoff_theme_mode');
+        var savedTheme = localStorage.getItem(OTCore.storageKeys.themeMode);
         if (savedTheme === 'vellum' || savedTheme === 'dark') applyTheme(savedTheme);
       } catch (e) {}
       window.addEventListener('storage', function(ev) {
-        if (ev.key === 'opentakeoff_theme_mode' && ev.newValue) applyTheme(ev.newValue);
+        if (ev.key === OTCore.storageKeys.themeMode && ev.newValue) applyTheme(ev.newValue);
       });
     })();
   </script>
 
 
+<script src="../ot-core.js"></script>
 <script src="../api.js"></script>
 <script>
 (function(){
@@ -850,7 +860,7 @@ html.vellum [data-theme-btn="vellum"] {
   window.activateSubscription = function() {
     if (typeof orig === 'function') orig();
     try {
-      var wallet = (JSON.parse(localStorage.getItem('opentakeoff_web3_wallet') || 'null') || {}).address;
+      var wallet = (JSON.parse(localStorage.getItem(OTCore.storageKeys.web3Wallet) || 'null') || {}).address;
       if (wallet && window.OTAPI) {
         OTAPI.scPurchase(wallet, 'BASE', 'year', '').then(function(r){
           return OTAPI.scConfirm(r.purchase_id, '');

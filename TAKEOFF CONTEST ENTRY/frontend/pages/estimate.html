@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estimate — OpenTakeoff Pro</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body{background:#121412;color:#E2E3E0;font-family:Inter,sans-serif;} table{width:100%;border-collapse:collapse;} th,td{padding:8px 12px;border-bottom:1px solid #414844;font-size:13px;} th{background:#1E201E;text-align:left;} .mono{font-family:'JetBrains Mono',monospace;}</style>
+</head><body class="p-6">
+<h1 class="text-xl font-bold mb-4">Estimate (BIM Imported)</h1>
+<p class="text-sm text-gray-400 mb-4">Cost estimate derived from imported BIM quantities.</p>
+<div id="status" class="mono text-sm mb-4">Loading...</div>
+<table id="est-table"><thead><tr><th>Category</th><th>Count</th><th>Volume</th><th>Unit Cost</th><th>Est. Cost</th></tr></thead><tbody></tbody></table>
+<div id="total" class="mono text-sm mt-4 font-bold"></div>
+<script src="../ot-core.js"></script>
+<script src="../api.js"></script>
+<script>
+var UNIT_COST = 120; // per volume unit
+async function load() {
+  var status = document.getElementById('status');
+  try {
+    var data = await OTAPI.bimQuantities();
+    status.textContent = 'Loaded ' + data.total_elements + ' elements from ' + data.source;
+    var tbody = document.querySelector('#est-table tbody');
+    var grand = 0;
+    (data.by_category || []).forEach(function(c){
+      var cost = c.volume * UNIT_COST;
+      grand += cost;
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>'+c.category+'</td><td class="mono">'+c.count+'</td><td class="mono">'+c.volume.toFixed(3)+'</td><td class="mono">$'+UNIT_COST+'</td><td class="mono">$'+cost.toFixed(2)+'</td>';
+      tbody.appendChild(tr);
+    });
+    document.getElementById('total').textContent = 'Grand Total: $' + grand.toFixed(2);
+  } catch (e) {
+    status.textContent = 'Error: ' + (e && e.message ? e.message : e);
+  }
+}
+load();
+</script>
+</body></html>

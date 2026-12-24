@@ -811,30 +811,30 @@ html.vellum [data-theme-btn="vellum"] {
       }
       const network = document.getElementById('wallet-network-select').value || 'Base';
       const state = { address, provider, network };
-      try { localStorage.setItem('opentakeoff_web3_wallet', JSON.stringify(state)); } catch (e) {}
+      try { localStorage.setItem(OTCore.storageKeys.web3Wallet, JSON.stringify(state)); } catch (e) {}
       applyWalletUI(state);
     }
 
     function changeWalletNetwork(network) {
       try {
-        const raw = localStorage.getItem('opentakeoff_web3_wallet');
+        const raw = localStorage.getItem(OTCore.storageKeys.web3Wallet);
         if (raw) {
           const state = JSON.parse(raw);
           state.network = network;
-          localStorage.setItem('opentakeoff_web3_wallet', JSON.stringify(state));
+          localStorage.setItem(OTCore.storageKeys.web3Wallet, JSON.stringify(state));
           applyWalletUI(state);
         }
       } catch (e) {}
     }
 
     function disconnectWallet() {
-      try { localStorage.removeItem('opentakeoff_web3_wallet'); } catch (e) {}
+      try { localStorage.removeItem(OTCore.storageKeys.web3Wallet); } catch (e) {}
       applyWalletUI(null);
     }
 
     startReel();
     try {
-      const rawWallet = localStorage.getItem('opentakeoff_web3_wallet');
+      const rawWallet = localStorage.getItem(OTCore.storageKeys.web3Wallet);
       if (rawWallet) applyWalletUI(JSON.parse(rawWallet));
     } catch (e) {}
   </script>
@@ -851,7 +851,7 @@ html.vellum [data-theme-btn="vellum"] {
         if (hdrIcon) hdrIcon.textContent = isVellum ? 'dark_mode' : 'light_mode';
       }
       window.setThemeMode = function(mode) {
-        try { localStorage.setItem('opentakeoff_theme_mode', mode); } catch (e) {}
+        try { localStorage.setItem(OTCore.storageKeys.themeMode, mode); } catch (e) {}
         applyTheme(mode);
       };
       window.toggleThemeMode = function() {
@@ -859,15 +859,16 @@ html.vellum [data-theme-btn="vellum"] {
         window.setThemeMode(next);
       };
       try {
-        var savedTheme = localStorage.getItem('opentakeoff_theme_mode');
+        var savedTheme = localStorage.getItem(OTCore.storageKeys.themeMode);
         if (savedTheme === 'vellum' || savedTheme === 'dark') applyTheme(savedTheme);
       } catch (e) {}
       window.addEventListener('storage', function(ev) {
-        if (ev.key === 'opentakeoff_theme_mode' && ev.newValue) applyTheme(ev.newValue);
+        if (ev.key === OTCore.storageKeys.themeMode && ev.newValue) applyTheme(ev.newValue);
       });
     })();
   </script>
 
 
+<script src="../ot-core.js"></script>
 <script src="../api.js"></script>
 </body></html>

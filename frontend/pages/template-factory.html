@@ -378,6 +378,15 @@ html.vellum [data-theme-btn="vellum"] {
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">blur_on</span>
           <span data-design-text-token="label-md">Point Cloud Forge</span>
         </a>
+        <a href="kitchen-analysis.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">kitchen</span>
+          <span data-design-text-token="label-md">Kitchen Analysis</span>
+        </a>
+        <a href="pdf-to-bim.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">picture_as_pdf</span>
+          <span data-design-text-token="label-md">PDF to BIM</span>
+        </a>
+
         <a href="bim-reconciliation.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">compare</span>
           <span data-design-text-token="label-md">BIM Reconciliation</span>
@@ -575,8 +584,8 @@ html.vellum [data-theme-btn="vellum"] {
       var activeProj = 'PRJ-101 · Farmhouse';
       var committed = null;
       try {
-        activeProj = localStorage.getItem('opentakeoff_active_project') || activeProj;
-        committed = JSON.parse(localStorage.getItem('opentakeoff_committed_quantities') || 'null');
+        activeProj = localStorage.getItem(OTCore.storageKeys.activeProject) || activeProj;
+        committed = JSON.parse(localStorage.getItem(OTCore.storageKeys.committedQuantities) || 'null');
       } catch (e) {}
       var payload = {
         schema: 'golden_thread/v2',
@@ -595,7 +604,7 @@ html.vellum [data-theme-btn="vellum"] {
       var projLine = document.getElementById('tpl-project-line');
       if (projLine) {
         var activeProj = 'PRJ-101 · Farmhouse';
-        try { activeProj = localStorage.getItem('opentakeoff_active_project') || activeProj; } catch (e) {}
+        try { activeProj = localStorage.getItem(OTCore.storageKeys.activeProject) || activeProj; } catch (e) {}
         projLine.textContent = 'project: ' + activeProj;
       }
     }
@@ -623,8 +632,8 @@ html.vellum [data-theme-btn="vellum"] {
       var activeProj = 'PRJ-101 · Farmhouse';
       var committed = null;
       try {
-        activeProj = localStorage.getItem('opentakeoff_active_project') || activeProj;
-        committed = JSON.parse(localStorage.getItem('opentakeoff_committed_quantities') || 'null');
+        activeProj = localStorage.getItem(OTCore.storageKeys.activeProject) || activeProj;
+        committed = JSON.parse(localStorage.getItem(OTCore.storageKeys.committedQuantities) || 'null');
       } catch (e) {}
       var bundle = {
         schema: 'golden_thread_batch/v2',
@@ -645,7 +654,7 @@ html.vellum [data-theme-btn="vellum"] {
         navigator.clipboard.writeText(jsonStr).catch(function() {});
       }
       try {
-        localStorage.setItem('opentakeoff_batch_export', JSON.stringify({
+        localStorage.setItem(OTCore.storageKeys.batchExport, JSON.stringify({
           project: activeProj,
           count: bundle.templates.length,
           exportedAt: bundle.exported_at
@@ -681,7 +690,7 @@ html.vellum [data-theme-btn="vellum"] {
       });
     }
     function switchProject(railLabel, railSub) {
-      try { localStorage.setItem('opentakeoff_active_project', railLabel); } catch (e) {}
+      try { localStorage.setItem(OTCore.storageKeys.activeProject, railLabel); } catch (e) {}
       document.getElementById('rail-project-label').textContent = railLabel;
       var subMap = {'PRJ-101 · Farmhouse':'Residential · 25 Sheets','PRJ-104 · Cedar Ridge':'Residential · 18 Sheets','PRJ-884 · Meridian':'Commercial · 48 Sheets'}; document.getElementById('rail-project-sub').textContent = railSub || subMap[railLabel] || 'Residential · 25 Sheets';
       closeProjectModal();
@@ -698,7 +707,7 @@ html.vellum [data-theme-btn="vellum"] {
   <script>
     (function() {
       try {
-        var savedProj = localStorage.getItem('opentakeoff_active_project');
+        var savedProj = localStorage.getItem(OTCore.storageKeys.activeProject);
         if (savedProj && typeof switchProject === 'function') switchProject(savedProj);
       } catch (e) {}
     })();
@@ -716,7 +725,7 @@ html.vellum [data-theme-btn="vellum"] {
         if (hdrIcon) hdrIcon.textContent = isVellum ? 'dark_mode' : 'light_mode';
       }
       window.setThemeMode = function(mode) {
-        try { localStorage.setItem('opentakeoff_theme_mode', mode); } catch (e) {}
+        try { localStorage.setItem(OTCore.storageKeys.themeMode, mode); } catch (e) {}
         applyTheme(mode);
       };
       window.toggleThemeMode = function() {
@@ -724,15 +733,16 @@ html.vellum [data-theme-btn="vellum"] {
         window.setThemeMode(next);
       };
       try {
-        var savedTheme = localStorage.getItem('opentakeoff_theme_mode');
+        var savedTheme = localStorage.getItem(OTCore.storageKeys.themeMode);
         if (savedTheme === 'vellum' || savedTheme === 'dark') applyTheme(savedTheme);
       } catch (e) {}
       window.addEventListener('storage', function(ev) {
-        if (ev.key === 'opentakeoff_theme_mode' && ev.newValue) applyTheme(ev.newValue);
+        if (ev.key === OTCore.storageKeys.themeMode && ev.newValue) applyTheme(ev.newValue);
       });
     })();
   </script>
 
 
+<script src="../ot-core.js"></script>
 <script src="../api.js"></script>
 </body></html>

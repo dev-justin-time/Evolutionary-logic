@@ -368,6 +368,15 @@ html.vellum [data-theme-btn="vellum"] {
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">blur_on</span>
           <span data-design-text-token="label-md">Point Cloud Forge</span>
         </a>
+        <a href="kitchen-analysis.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">kitchen</span>
+          <span data-design-text-token="label-md">Kitchen Analysis</span>
+        </a>
+        <a href="pdf-to-bim.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">picture_as_pdf</span>
+          <span data-design-text-token="label-md">PDF to BIM</span>
+        </a>
+
         <a href="bim-reconciliation.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">compare</span>
           <span data-design-text-token="label-md">BIM Reconciliation</span>
@@ -727,9 +736,9 @@ atomic_abilities:
     function promoteArchive(btn) {
       if (artifactRating <= 4.5 || sandboxUsage <= 100) return;
       var promoted = [];
-      try { promoted = JSON.parse(localStorage.getItem('opentakeoff_promoted_mutations') || '[]'); } catch (e) { promoted = []; }
+      try { promoted = JSON.parse(localStorage.getItem(OTCore.storageKeys.promotedMutations) || '[]'); } catch (e) { promoted = []; }
       promoted.unshift({ hash: mutationHash, rating: artifactRating, usage: sandboxUsage, abilities: 3 + extraAbilities.length, promotedAt: new Date().toISOString() });
-      try { localStorage.setItem('opentakeoff_promoted_mutations', JSON.stringify(promoted.slice(0, 10))); } catch (e) {}
+      try { localStorage.setItem(OTCore.storageKeys.promotedMutations, JSON.stringify(promoted.slice(0, 10))); } catch (e) {}
       var badge = document.getElementById('gate-status-badge');
       if (badge) badge.textContent = 'Promoted';
       var span = btn.querySelector('span');
@@ -757,7 +766,7 @@ atomic_abilities:
       });
     }
     function switchProject(label) {
-      try { localStorage.setItem('opentakeoff_active_project', label); } catch (e) {}
+      try { localStorage.setItem(OTCore.storageKeys.activeProject, label); } catch (e) {}
       var railEl = document.getElementById('rail-project-label');
       if (railEl) railEl.textContent = label;
       closeProjectModal();
@@ -770,7 +779,7 @@ atomic_abilities:
       queue.prepend(row);
     }
     try {
-      const saved = localStorage.getItem('opentakeoff_active_project');
+      const saved = localStorage.getItem(OTCore.storageKeys.activeProject);
       if (saved) {
         var railEl = document.getElementById('rail-project-label');
         if (railEl) railEl.textContent = saved;
@@ -792,7 +801,7 @@ atomic_abilities:
         });
       }
       window.setThemeMode = function(mode) {
-        try { localStorage.setItem('opentakeoff_theme_mode', mode); } catch (e) {}
+        try { localStorage.setItem(OTCore.storageKeys.themeMode, mode); } catch (e) {}
         applyTheme(mode);
       };
       window.toggleThemeMode = function() {
@@ -800,15 +809,16 @@ atomic_abilities:
         window.setThemeMode(next);
       };
       try {
-        var savedTheme = localStorage.getItem('opentakeoff_theme_mode');
+        var savedTheme = localStorage.getItem(OTCore.storageKeys.themeMode);
         if (savedTheme === 'vellum' || savedTheme === 'dark') applyTheme(savedTheme);
       } catch (e) {}
       window.addEventListener('storage', function(ev) {
-        if (ev.key === 'opentakeoff_theme_mode' && ev.newValue) applyTheme(ev.newValue);
+        if (ev.key === OTCore.storageKeys.themeMode && ev.newValue) applyTheme(ev.newValue);
       });
     })();
   </script>
 
 
+<script src="../ot-core.js"></script>
 <script src="../api.js"></script>
 </body></html>
