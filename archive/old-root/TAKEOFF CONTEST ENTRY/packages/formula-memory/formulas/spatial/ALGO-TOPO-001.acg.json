@@ -1,0 +1,88 @@
+{
+  "acg_version": "1.0",
+  "id": "ALGO-TOPO-001",
+  "context_compression_prompt": "When reasoning about this algorithm, ignore Euclidean distance. Focus strictly on topological invariants (Betti numbers). Treat inputs as simplicial complexes.",
+  "mathematical_graph": {
+    "nodes": [
+      "Point_Cloud",
+      "Filtration",
+      "Simplicial_Complex",
+      "Betti_Calculation"
+    ],
+    "edges": [
+      {
+        "from": "Point_Cloud",
+        "to": "Filtration",
+        "transform": "Vietoris-Rips"
+      },
+      {
+        "from": "Filtration",
+        "to": "Simplicial_Complex",
+        "transform": "Alpha_Shapes"
+      },
+      {
+        "from": "Simplicial_Complex",
+        "to": "Betti_Calculation",
+        "transform": "Homology_Groups"
+      }
+    ]
+  },
+  "mutation_instructions": [
+    {
+      "trigger": "High false-positive rate in curved geometries",
+      "action": "Replace Vietoris-Rips filtration with Weighted-Rips filtration using local density estimates.",
+      "math_shift": "Distance(p,q) -> Distance(p,q) * (rho(p) + rho(q)) / 2"
+    }
+  ],
+  "tensor_bindings": {
+    "inputs": {
+      "point_cloud": {
+        "dtype": "float32",
+        "shape": [
+          "N",
+          3
+        ],
+        "backend": "WebGPU"
+      }
+    },
+    "outputs": {
+      "persistence_diagram": {
+        "dtype": "float32",
+        "shape": [
+          "M",
+          2
+        ],
+        "backend": "CPU"
+      }
+    }
+  },
+  "taxonomy": [
+    "Construction",
+    "Spatial",
+    "Topology"
+  ],
+  "computational_role": "CoreSolver",
+  "math_foundation": "Algebraic Topology, Persistent Homology, Simplicial Complexes",
+  "core_equation": "H_k(X) = ker(partial_k) / im(partial_{k+1})",
+  "conflicts": [
+    "Fails on non-manifold meshes"
+  ],
+  "limitations": "O(n^3) worst-case; memory heavy on dense point clouds",
+  "overlooked_use_cases": [
+    "Detecting soft clashes in stress-field scalar fields"
+  ],
+  "learning_vector_space": "topology-construction",
+  "paper_lineage": [
+    "Edelsbrunner, H. and Harer, J. (2010). Computational Topology: An Introduction. AMS."
+  ],
+  "related_abilities": [
+    "SpatialReasoningAbility",
+    "MathematicalAbility"
+  ],
+  "related_blocks": [
+    "topological_void_count"
+  ],
+  "related_artifacts": [
+    "ALGO-TOPO-001"
+  ]
+}

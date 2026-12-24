@@ -1,0 +1,63 @@
+BIM SYSTEM EXPORT SUMMARY
+=========================
+
+1. WALL FRAMING SCHEDULING
+- Rear Endwall (Left) (Load-Bearing): Coordinates: (0,15) to (0,80), Length: 29.25 ft, Estimated Studs: 24
+- Right Sidewall (Top Main) (Load-Bearing): Coordinates: (15,80) to (85,80), Length: 31.5 ft, Estimated Studs: 26
+- Front Endwall (Right) (Load-Bearing): Coordinates: (85,15) to (85,80), Length: 29.25 ft, Estimated Studs: 24
+- Left Sidewall (Bottom Main) (Load-Bearing): Coordinates: (15,15) to (85,15), Length: 31.5 ft, Estimated Studs: 26
+- Game Room Wall (Partition): Coordinates: (15,65) to (35,65), Length: 9.0 ft, Estimated Studs: 9
+- Owner Bedroom Wall (Partition): Coordinates: (15,30) to (40,30), Length: 11.25 ft, Estimated Studs: 11
+- Walk-In Closet Divider (Partition): Coordinates: (15,45) to (30,45), Length: 6.75 ft, Estimated Studs: 8
+- Main Kitchen Framing Line (Plumbing/Electrical Wet Wall): Coordinates: (35,55) to (55,55), Length: 9.0 ft, Estimated Studs: 9
+- Third Bathroom Wall (Wet Wall Partition): Coordinates: (35,30) to (45,30), Length: 4.5 ft, Estimated Studs: 6
+- Laundry Room Enclosure (Vibration Shield Wall): Coordinates: (45,30) to (55,30), Length: 4.5 ft, Estimated Studs: 6
+- Second Living Room / Kitchen Divider (Partition): Coordinates: (55,50) to (85,50), Length: 13.5 ft, Estimated Studs: 13
+- Second Bedroom Wall (Partition): Coordinates: (55,30) to (85,30), Length: 13.5 ft, Estimated Studs: 13
+- Second Bathroom Enclosure (Wet Wall Partition): Coordinates: (75,15) to (75,30), Length: 6.75 ft, Estimated Studs: 8
+
+2. ELECTRICAL SWITCH ROUTING
+- Main_Living_Room:
+  Placement: Near Entry Face door frame & interior partition wall
+  Fixtures: Ceiling Fan (Center), Recessed Can Light 1 (North-West), Recessed Can Light 2 (South-West), Wall Sconce Box (Entry Interior)
+  Circuit: 15A Lighting Loop
+- Game_Room:
+  Placement: Immediately inside the south entrance door jamb
+  Fixtures: Overhead Task Light Array (Center Rectangular Zone), Perimeter Accent Downlights
+  Circuit: 15A Lighting Loop
+- Main_Kitchen:
+  Placement: Main shared corridor partition wall, east of the Game Room entry
+  Fixtures: Island Pendant Lights (Fixtures over Island 'F1'), Under-Cabinet LED Strip Backing, General Kitchen Track Lighting Layout
+  Circuit: 20A Dedicated Lighting/Control Loop
+- Owner_Bedroom:
+  Placement: Left-hand wall immediately upon entry from the main living area
+  Fixtures: Ceiling Fan Light Kit (Center), Walk-In Closet Overhead Utility Light (Chained switch-leg)
+  Circuit: 15A Arc-Fault Protected (AFCI) Circuit
+- Owner_Bathroom:
+  Placement: Inside bathroom entrance, right-hand wall partition
+  Fixtures: Vanity Strip Mirror Light, Shower Exhaust Fan / Light Combo Box
+  Circuit: 20A GFCI Protected Wet-Zone Circuit
+- Laundry_Room:
+  Placement: Central utility hallway wall, adjacent to the linen closet
+  Fixtures: Overhead Flush-Mount Utility Light, Third Bathroom Ceiling Light (Interlinked service leg)
+  Circuit: 15A Dedicated Utility Lighting
+- Second_Living_Room:
+  Placement: Front Endwall entry door right-hand partition
+  Fixtures: Central Ceiling Fan Box, Recessed Pathway Can Lights (Chained along the eastern perimeter)
+  Circuit: 15A Lighting Loop
+- Second_Kitchen:
+  Placement: L-shaped counter return partition wall
+  Fixtures: Overhead Sink Downlight, Countertop Prep-Area Accent Lighting
+  Circuit: 20A Appliance Space Lighting Circuit
+- Second_Bedroom:
+  Placement: Inside bedroom entry door frame, left-hand side
+  Fixtures: Center Bedroom Light/Fan Kit, Closet Interior Utility Box
+  Circuit: 15A AFCI Protected Circuit
+- Second_Bathroom:
+  Placement: Far bottom-right entry partition wall
+  Fixtures: Overhead Mirror Vanity Box, Tub Ceiling Downlight
+  Circuit: 20A GFCI Protected Circuit
+- Outside_Deck:
+  Placement: Interior wall flanking the rear double doors (Main Kitchen exit)
+  Fixtures: Exterior Waterproof Wall Sconce 1 (Left Deck), Exterior Waterproof Wall Sconce 2 (Right Deck)
+  Circuit: 15A Weather-Resistant Exterior Loop

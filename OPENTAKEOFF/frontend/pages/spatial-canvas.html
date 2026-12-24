@@ -1,0 +1,960 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Spatial Canvas (Dark Mode) — OpenTakeoff Pro</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#012D1D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1B4332',
+        'light-on-primary-container': '#C1ECD4',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEDE3',
+        'light-on-secondary-container': '#4D2600',
+        'light-tertiary': '#401B1B',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDAD8',
+        'light-on-tertiary-container': '#331111',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9FAF6',
+        'light-on-background': '#1A1C1A',
+        'light-surface': '#F9FAF6',
+        'light-surface-dim': '#DADAD7',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F4F1',
+        'light-surface-container': '#EEEEEB',
+        'light-surface-container-high': '#E8E8E5',
+        'light-surface-container-highest': '#E2E3E0',
+        'light-on-surface': '#1A1C1A',
+        'light-surface-variant': '#DDE4DE',
+        'light-on-surface-variant': '#414844',
+        'light-outline': '#717973',
+        'light-outline-variant': '#C1C8C2',
+        'light-inverse-surface': '#2F312F',
+        'light-inverse-on-surface': '#F0F1EE',
+        'light-inverse-primary': '#A5D0B9',
+        'dark-primary': '#A5D0B9',
+        'dark-on-primary': '#0E3727',
+        'dark-primary-container': '#1B4332',
+        'dark-on-primary-container': '#C1ECD4',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#6E3900',
+        'dark-on-secondary-container': '#FFDCC3',
+        'dark-tertiary': '#F5B7B4',
+        'dark-on-tertiary': '#4C2524',
+        'dark-tertiary-container': '#5A302F',
+        'dark-on-tertiary-container': '#FFDAD8',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121412',
+        'dark-on-background': '#E2E3E0',
+        'dark-surface': '#121412',
+        'dark-surface-dim': '#121412',
+        'dark-surface-bright': '#383A38',
+        'dark-surface-container-lowest': '#0C0F0D',
+        'dark-surface-container-low': '#1A1C1A',
+        'dark-surface-container': '#1E201E',
+        'dark-surface-container-high': '#282A29',
+        'dark-surface-container-highest': '#333533',
+        'dark-on-surface': '#E2E3E0',
+        'dark-surface-variant': '#414844',
+        'dark-on-surface-variant': '#C1C8C2',
+        'dark-outline': '#8B938D',
+        'dark-outline-variant': '#414844',
+        'dark-inverse-surface': '#E2E3E0',
+        'dark-inverse-on-surface': '#2F312F',
+        'dark-inverse-primary': '#3F6653',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <style>/* OpenTakeoff Pro — High-Contrast Precision CAD Vellum Mode */
+html.vellum body,
+html.vellum .bg-dark-surface,
+html.vellum .bg-dark-background,
+html.vellum .bg-dark-surface-dim {
+  background-color: #F9FAF6 !important;
+  color: #1A1C1A !important;
+}
+
+html.vellum .bg-dark-surface-container-lowest {
+  background-color: #FFFFFF !important;
+}
+
+html.vellum .bg-dark-surface-container-low {
+  background-color: #F3F4F1 !important;
+}
+
+html.vellum .bg-dark-surface-container {
+  background-color: #EEEEEB !important;
+}
+
+html.vellum .bg-dark-surface-container-high {
+  background-color: #E5E7E3 !important;
+}
+
+html.vellum .bg-dark-surface-container-highest {
+  background-color: #DCE0DC !important;
+}
+
+html.vellum .bg-dark-surface-container-lowest\/90 {
+  background-color: rgba(26, 28, 26, 0.55) !important;
+}
+
+/* Typography & Ink */
+html.vellum .text-dark-on-surface,
+html.vellum .text-dark-on-background {
+  color: #1A1C1A !important;
+}
+
+html.vellum .text-dark-on-surface-variant {
+  color: #3E4640 !important;
+}
+
+html.vellum .text-dark-primary {
+  color: #012D1D !important;
+}
+
+html.vellum .text-dark-on-primary {
+  color: #FFFFFF !important;
+}
+
+html.vellum .text-dark-on-primary-container {
+  color: #012D1D !important;
+}
+
+html.vellum .text-dark-secondary {
+  color: #904D00 !important;
+}
+
+html.vellum .text-dark-on-secondary {
+  color: #FFFFFF !important;
+}
+
+html.vellum .text-dark-on-secondary-container {
+  color: #4D2600 !important;
+}
+
+html.vellum .text-dark-error {
+  color: #BA1A1A !important;
+}
+
+html.vellum .text-dark-on-error {
+  color: #FFFFFF !important;
+}
+
+html.vellum .text-dark-on-error-container {
+  color: #93000A !important;
+}
+
+/* Primary / Secondary / Semantic Containers */
+html.vellum .bg-dark-primary {
+  background-color: #012D1D !important;
+  color: #FFFFFF !important;
+}
+
+html.vellum .bg-dark-primary-container {
+  background-color: #D5EDE0 !important;
+  color: #012D1D !important;
+}
+
+html.vellum .bg-dark-secondary {
+  background-color: #904D00 !important;
+  color: #FFFFFF !important;
+}
+
+html.vellum .bg-dark-secondary-container {
+  background-color: #FFEDE3 !important;
+  color: #4D2600 !important;
+}
+
+html.vellum .bg-dark-error {
+  background-color: #BA1A1A !important;
+  color: #FFFFFF !important;
+}
+
+html.vellum .bg-dark-error-container {
+  background-color: #FFDAD6 !important;
+  color: #93000A !important;
+}
+
+/* Borders */
+html.vellum .border-dark-outline-variant {
+  border-color: #C1C8C2 !important;
+}
+
+html.vellum .border-dark-outline {
+  border-color: #717973 !important;
+}
+
+html.vellum .border-dark-primary {
+  border-color: #012D1D !important;
+}
+
+html.vellum .border-dark-secondary {
+  border-color: #904D00 !important;
+}
+
+/* Hover States */
+html.vellum .hover\:bg-dark-surface-container:hover {
+  background-color: #E5E7E3 !important;
+}
+
+html.vellum .hover\:bg-dark-surface-container-high:hover {
+  background-color: #DCE0DC !important;
+}
+
+html.vellum .hover\:text-dark-on-surface:hover {
+  color: #1A1C1A !important;
+}
+
+html.vellum .hover\:border-dark-primary:hover {
+  border-color: #012D1D !important;
+}
+
+/* Form Inputs */
+html.vellum input,
+html.vellum select,
+html.vellum textarea {
+  background-color: #FFFFFF !important;
+  color: #1A1C1A !important;
+  border-color: #C1C8C2 !important;
+}
+
+/* Animated CAD Grid on Vellum */
+html.vellum .cad-bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(1, 45, 29, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(1, 45, 29, 0.08) 1px, transparent 1px) !important;
+}
+
+/* Theme Toggle Active Pill */
+html.vellum [data-theme-btn="dark"] {
+  background-color: transparent !important;
+  color: #3E4640 !important;
+}
+
+html.vellum [data-theme-btn="vellum"] {
+  background-color: #012D1D !important;
+  color: #FFFFFF !important;
+}
+</style>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes gridDrift {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(32px, 32px, 0); }
+    }
+    .animated-dark-grid {
+      background-image: radial-gradient(#414844 1px, transparent 1px);
+      background-size: 32px 32px;
+      animation: gridDrift 18s linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body min-h-[1024px] flex relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Animated Ambient Coordinate Grid Background -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0 opacity-35">
+    <div class="animated-dark-grid w-[120%] h-[120%] -left-[10%] -top-[10%] relative"></div>
+  </div>
+
+  <!-- Unified Dark Left Rail (240px) -->
+  <aside class="relative z-10 w-[240px] shrink-0 min-h-[1024px] bg-dark-surface-container-lowest border-r border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col gap-gutter-xl">
+      <div class="flex items-center gap-gutter-sm px-gutter-sm">
+        <span class="w-7 h-7 rounded-sm bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">architecture</span>
+        </span>
+        <div>
+          <span class="block font-headline text-headline-sm text-dark-on-surface" data-design-text-token="headline-sm">OpenTakeoff Pro</span>
+          <span class="block font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">v2.4 · Dark Suite</span>
+        </div>
+      </div>
+
+      <nav aria-label="Main navigation" class="flex flex-col gap-0.5">
+        <a href="command-center.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">space_dashboard</span>
+          <span data-design-text-token="label-md">Command Center</span>
+        </a>
+        <a href="spatial-studio.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">view_in_ar</span>
+          <span data-design-text-token="label-md">Spatial Studio</span>
+        </a>
+        <a href="spatial-canvas.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm bg-dark-primary-container text-dark-on-primary-container font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">draw</span>
+          <span data-design-text-token="label-md">Spatial Canvas</span>
+        </a>
+        <a href="point-cloud-forge.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">blur_on</span>
+          <span data-design-text-token="label-md">Point Cloud Forge</span>
+        </a>
+        <a href="kitchen-analysis.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">kitchen</span>
+          <span data-design-text-token="label-md">Kitchen Analysis</span>
+        </a>
+        <a href="pdf-to-bim.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">picture_as_pdf</span>
+          <span data-design-text-token="label-md">PDF to BIM</span>
+        </a>
+
+        <a href="bim-reconciliation.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">compare</span>
+          <span data-design-text-token="label-md">BIM Reconciliation</span>
+        </a>
+        <a href="knowledge-core.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">neurology</span>
+          <span data-design-text-token="label-md">Knowledge Core</span>
+        </a>
+        <a href="template-factory.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
+          <span data-design-text-token="label-md">Template Factory</span>
+        </a>
+        <a href="swarm-compute.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">hub</span>
+          <span data-design-text-token="label-md">Swarm and Compute</span>
+        </a>
+        <a href="block-editor.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_tree</span>
+          <span data-design-text-token="label-md">Block Editor</span>
+        </a>
+        <a href="websim-api-manager.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">api</span>
+          <span data-design-text-token="label-md">Websim API Manager</span>
+        </a>
+        <a href="subscription.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">credit_card</span>
+          <span data-design-text-token="label-md">Subscription</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="flex flex-col gap-gutter-sm">
+      <button type="button" onclick="openProjectModal()" class="w-full text-left bg-dark-surface-container-low border border-dark-outline-variant hover:border-dark-primary rounded-md p-gutter-md flex flex-col gap-gutter-xs cursor-pointer transition-colors duration-state-change">
+        <div class="flex items-center justify-between gap-gutter-xs">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="inline-block w-2 h-2 rounded-full bg-dark-primary" aria-hidden="true"></span>
+            <span id="rail-project-label" class="font-mono text-mono-sm text-dark-on-surface" data-design-text-token="mono-sm">PRJ-101 · Farmhouse</span>
+          </div>
+          <span class="material-symbols-outlined text-body-md text-dark-on-surface-variant" aria-hidden="true">unfold_more</span>
+        </div>
+        <span id="rail-project-sub" class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Residential · 25 Sheets</span>
+      </button>
+      <div class="grid grid-cols-2 gap-gutter-xs p-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant" role="group" aria-label="Theme polarity">
+        <button type="button" data-theme-btn="dark" onclick="setThemeMode(&#39;dark&#39;)" class="inline-flex items-center justify-center gap-gutter-xs py-gutter-xs rounded-xs bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm cursor-pointer transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">dark_mode</span>
+          <span data-design-text-token="label-sm">Dark</span>
+        </button>
+        <button type="button" data-theme-btn="vellum" onclick="setThemeMode(&#39;vellum&#39;)" class="inline-flex items-center justify-center gap-gutter-xs py-gutter-xs rounded-xs text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm cursor-pointer transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">light_mode</span>
+          <span data-design-text-token="label-sm">Vellum</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="relative z-10 flex-1 p-gutter-xl flex flex-col gap-gutter-lg max-w-[1040px]">
+
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+      <div>
+        <h1 class="font-headline text-headline-lg text-dark-on-surface" data-design-text-token="headline-lg">Spatial Canvas · Sheet A-204</h1>
+        <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
+          2D quantity takeoff with AI Pencil freehand vectorization and structural vertex smart snap.
+        </p>
+      </div>
+      <div class="flex items-center gap-gutter-sm">
+        <button type="button" onclick="openProjectModal()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-label text-label-md hover:bg-dark-surface-container-high cursor-pointer transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload_file</span>
+          <span data-design-text-token="label-md">Projects &amp; Upload</span>
+        </button>
+        <button type="button" onclick="toggleDarkSnap(this)" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-dark-primary-container text-dark-on-primary-container font-label text-label-md cursor-pointer">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">grid_on</span>
+          <span data-design-text-token="label-md">Smart Snap: ON</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tool Strip (from Spatial Canvas) -->
+    <div class="flex flex-wrap items-center justify-between gap-gutter-md bg-dark-surface-container-low border border-dark-outline-variant rounded-md px-gutter-md py-gutter-sm">
+      <div class="flex flex-wrap items-center gap-gutter-xs" role="toolbar" aria-label="Takeoff drawing tools">
+        <button type="button" onclick="selectTool(&#39;pencil&#39;, this)" class="tool-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-md cursor-pointer">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">draw</span>
+          <span data-design-text-token="label-md">AI Pencil</span>
+        </button>
+        <button type="button" onclick="selectTool(&#39;polygon&#39;, this)" class="tool-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant hover:border-dark-primary font-label text-label-md cursor-pointer">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">polyline</span>
+          <span data-design-text-token="label-md">Polygon Area</span>
+        </button>
+        <button type="button" onclick="selectTool(&#39;linear&#39;, this)" class="tool-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant hover:border-dark-primary font-label text-label-md cursor-pointer">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">straighten</span>
+          <span data-design-text-token="label-md">Linear Measure</span>
+        </button>
+        <button type="button" onclick="selectTool(&#39;count&#39;, this)" class="tool-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant hover:border-dark-primary font-label text-label-md cursor-pointer">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">push_pin</span>
+          <span data-design-text-token="label-md">Count Pin</span>
+        </button>
+      </div>
+      <div class="flex items-center gap-gutter-xs">
+        <button type="button" onclick="autoDetectRooms()" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-dark-primary-container text-dark-on-primary-container border border-dark-primary hover:opacity-90 font-label text-label-sm cursor-pointer">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">auto_awesome</span>
+          <span data-design-text-token="label-sm">Auto-Detect Rooms</span>
+        </button>
+        <button type="button" onclick="undoLastPoint()" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant hover:border-dark-primary font-mono text-mono-sm cursor-pointer">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">undo</span>
+          <span data-design-text-token="mono-sm">Undo</span>
+        </button>
+        <button type="button" onclick="clearTakeoff()" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container text-dark-secondary border border-dark-outline-variant hover:border-dark-secondary font-mono text-mono-sm cursor-pointer">
+          <span class="material-symbols-outlined text-body-lg" aria-hidden="true">delete_sweep</span>
+          <span data-design-text-token="mono-sm">Clear</span>
+        </button>
+        <span id="active-tool-readout" class="font-mono text-mono-sm text-dark-primary ml-gutter-xs" data-design-text-token="mono-sm">Tool: AI Pencil</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+      <!-- 2D CAD SVG Canvas (8 cols) -->
+      <section class="lg:col-span-8 bg-dark-surface-container-lowest border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md min-h-[460px]">
+        <div class="flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Scale 1:100 · Click canvas to place vertices / pins</span>
+          <span id="dark-snap-pill" class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container text-dark-primary font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">SNAP · Vertex (14.20m, 8.45m)</span>
+        </div>
+
+        <svg id="takeoff-svg" viewBox="0 0 680 320" class="w-full h-auto cursor-crosshair select-none" role="img" aria-label="Dark mode 2D CAD floorplan with interactive AI Pencil takeoff">
+          <rect x="40" y="30" width="600" height="250" fill="none" stroke="#8B938D" stroke-width="2"></rect>
+          <line x1="240" y1="30" x2="240" y2="280" stroke="#414844" stroke-width="1" stroke-dasharray="4 4"></line>
+          <line x1="440" y1="30" x2="440" y2="280" stroke="#414844" stroke-width="1" stroke-dasharray="4 4"></line>
+          <path d="M 40 230 Q 240 135 440 230" fill="none" stroke="#FFB77D" stroke-width="3"></path>
+          <polygon points="240,30 440,30 440,180 240,180" fill="#A5D0B9" fill-opacity="0.14" stroke="#A5D0B9" stroke-width="2.5"></polygon>
+          <text x="340" y="102" text-anchor="middle" fill="#E2E3E0" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="13">Conference Core B-204</text>
+          <text x="340" y="122" text-anchor="middle" fill="#A5D0B9" font-family="JetBrains Mono, monospace" font-size="12">142.8 m² · Snapped</text>
+          <g id="dark-snap-reticles">
+            <circle cx="240" cy="30" r="5" fill="#0C0F0D" stroke="#A5D0B9" stroke-width="2"></circle>
+            <circle cx="440" cy="30" r="5" fill="#0C0F0D" stroke="#A5D0B9" stroke-width="2"></circle>
+            <circle cx="440" cy="180" r="6" fill="#1B4332" stroke="#A5D0B9" stroke-width="2.5"></circle>
+            <circle cx="240" cy="180" r="5" fill="#0C0F0D" stroke="#A5D0B9" stroke-width="2"></circle>
+          </g>
+          <g id="user-takeoff-layer"></g>
+        </svg>
+
+        <div class="flex items-center justify-between font-mono text-mono-sm text-dark-on-surface-variant tabular-nums">
+          <span id="cursor-coords-readout" data-design-text-token="mono-sm">Cursor: X 14.20m · Y 8.45m</span>
+          <span data-design-text-token="mono-sm">ALGO-TOPO-001 · Interactive Vector Layer</span>
+        </div>
+      </section>
+
+      <!-- Quantities Inspector (4 cols) -->
+      <aside class="lg:col-span-4 bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-sm text-dark-on-surface" data-design-text-token="headline-sm">Sheet A-204 Quantities</h2>
+          <div class="divide-y divide-dark-outline-variant border border-dark-outline-variant rounded-sm bg-dark-surface-container-lowest">
+            <div class="p-gutter-md flex items-center justify-between">
+              <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Conference Core</span>
+              <span class="font-mono text-mono-md text-dark-primary tabular-nums" data-design-text-token="mono-md">142.8 m²</span>
+            </div>
+            <div class="p-gutter-md flex items-center justify-between">
+              <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Active Polygon Area</span>
+              <span id="qty-live-area" class="font-mono text-mono-md text-dark-primary tabular-nums" data-design-text-token="mono-md">0.0 m²</span>
+            </div>
+            <div class="p-gutter-md flex items-center justify-between">
+              <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Linear Measure</span>
+              <span id="qty-live-linear" class="font-mono text-mono-md text-dark-secondary tabular-nums" data-design-text-token="mono-md">0.0 lm</span>
+            </div>
+            <div class="p-gutter-md flex items-center justify-between">
+              <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Count Pins</span>
+              <span id="qty-live-pins" class="font-mono text-mono-md text-dark-on-surface tabular-nums" data-design-text-token="mono-md">0 pins</span>
+            </div>
+          </div>
+          <div id="canvas-relief-status" class="font-mono text-mono-sm text-dark-on-surface-variant bg-dark-surface-container-lowest border border-dark-outline-variant rounded-sm px-gutter-md py-gutter-xs" data-design-text-token="mono-sm">
+            AI Snap Ready · ±2mm Tolerance
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <button type="button" onclick="pushScheduleToTemplate()" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface hover:border-dark-primary font-label text-label-md cursor-pointer transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">publish</span>
+            <span data-design-text-token="label-md">Push Schedule to Template Factory</span>
+          </button>
+          <a href="bim-reconciliation.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-md hover:bg-dark-primary-container hover:text-dark-on-primary-container transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Verify in BIM Reconciliation</span>
+          </a>
+        </div>
+      </aside>
+    </div>
+
+  </main>
+
+  <!-- Dark-Mode Project Switcher & Sheet Upload Modal -->
+  <div id="project-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title" class="fixed inset-0 z-50 bg-dark-surface-container-lowest/85 flex items-center justify-center p-gutter-xl">
+    <div class="w-full max-w-3xl bg-dark-surface-container-low border border-dark-outline-variant rounded-lg overflow-hidden flex flex-col">
+      <div class="px-gutter-xl py-gutter-lg bg-dark-surface-container-lowest border-b border-dark-outline-variant flex items-center justify-between gap-gutter-md">
+        <div>
+          <h2 id="modal-title" class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Project Switcher &amp; Sheet Upload</h2>
+          <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
+            Switch active building context or ingest .pdf, .ifc, .las, .laz, and .e57 files into the Golden Thread.
+          </p>
+        </div>
+        <button type="button" onclick="closeProjectModal()" aria-label="Close modal" class="w-9 h-9 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container-high flex items-center justify-center cursor-pointer">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="p-gutter-xl grid grid-cols-1 md:grid-cols-2 gap-gutter-xl">
+        <div class="flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-xs">
+            <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Category</span>
+            <div class="flex items-center gap-gutter-xs" role="group" aria-label="Project category">
+              <button type="button" data-cat="residential" onclick="setProjectCategory(&#39;residential&#39;, this)" class="cat-tab px-gutter-sm py-gutter-xs rounded-xs bg-dark-primary text-dark-on-primary font-label text-label-sm cursor-pointer">Residential</button>
+              <button type="button" data-cat="commercial" onclick="setProjectCategory(&#39;commercial&#39;, this)" class="cat-tab px-gutter-sm py-gutter-xs rounded-xs bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm cursor-pointer">Commercial</button>
+              <button type="button" data-cat="all" onclick="setProjectCategory(&#39;all&#39;, this)" class="cat-tab px-gutter-sm py-gutter-xs rounded-xs bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm cursor-pointer">All</button>
+            </div>
+          </div>
+          <input id="project-search" type="text" oninput="filterProjects(this.value)" placeholder="Filter by ID or building..." class="bg-dark-surface-container-lowest border border-dark-outline-variant rounded-sm px-gutter-md py-gutter-sm text-body-md text-dark-on-surface placeholder-dark-on-surface-variant focus:border-dark-primary focus:ring-0">
+          <div class="flex flex-col gap-gutter-sm">
+            <button type="button" data-category="residential" data-proj="prj-101 american farmhouse residential" onclick="switchProject(&#39;PRJ-101 · Farmhouse&#39;, &#39;Residential · 25 Sheets&#39;, this)" class="proj-item text-left p-gutter-md rounded-sm bg-dark-primary-container border border-dark-primary text-dark-on-primary-container cursor-pointer">
+              <span class="block font-label text-label-md" data-design-text-token="label-md">PRJ-101 · American Farmhouse</span>
+              <span class="block font-mono text-mono-sm opacity-90" data-design-text-token="mono-sm">25 Sheets · 975 FT² · Default PDF</span>
+            </button>
+            <button type="button" data-category="residential" data-proj="prj-104 cedar ridge passive residential" onclick="switchProject(&#39;PRJ-104 · Cedar Ridge&#39;, &#39;Residential · 18 Sheets&#39;, this)" class="proj-item text-left p-gutter-md rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface cursor-pointer transition-colors duration-state-change">
+              <span class="block font-label text-label-md" data-design-text-token="label-md">PRJ-104 · Cedar Ridge Passive</span>
+              <span class="block font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">18 Sheets · 2,140 FT² · Mass Timber</span>
+            </button>
+            <button type="button" hidden data-category="commercial" data-proj="prj-884 meridian civic tower commercial" onclick="switchProject(&#39;PRJ-884 · Meridian&#39;, &#39;Commercial · 48 Sheets&#39;, this)" class="proj-item text-left p-gutter-md rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface cursor-pointer transition-colors duration-state-change">
+              <span class="block font-label text-label-md" data-design-text-token="label-md">PRJ-884 · Meridian Civic Tower</span>
+              <span class="block font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">142M Splats · 48 Sheets</span>
+            </button>
+          </div>
+        </div>
+        <div class="flex flex-col gap-gutter-md">
+          <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Multi-Format Ingestion</span>
+          <button type="button" onclick="queueMockUpload()" class="border border-dashed border-dark-outline hover:border-dark-primary bg-dark-surface-container-lowest rounded-md p-gutter-xl flex flex-col items-center justify-center gap-gutter-sm text-center cursor-pointer transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-display-lg text-dark-primary" aria-hidden="true">cloud_upload</span>
+            <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Click to Queue Sheet or LiDAR Scan</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">.pdf · .ifc · .las · .laz · .e57</span>
+          </button>
+          <div id="upload-queue" class="flex flex-col gap-gutter-xs">
+            <div class="px-gutter-md py-gutter-sm rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+              <span class="font-mono text-mono-sm text-dark-on-surface truncate" data-design-text-token="mono-sm">american-farmhouse-201225-full-4c013e.pdf</span>
+              <span class="font-mono text-mono-sm text-dark-primary shrink-0" data-design-text-token="mono-sm">Default · 25p</span>
+            </div>
+            <div class="px-gutter-md py-gutter-sm rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+              <span class="font-mono text-mono-sm text-dark-on-surface" data-design-text-token="mono-sm">Sheet_A1.2_1st_Floor.pdf</span>
+              <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">Indexed</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let dSnap = true;
+    let activeCat = 'residential';
+    let activeTool = 'pencil';
+    const PX_PER_M = 20;
+    const BASE_SNAP_VERTICES = [
+      [240, 30], [440, 30], [440, 180], [240, 180],
+      [40, 30], [640, 30], [640, 280], [40, 280],
+      [40, 230], [440, 230]
+    ];
+    let takeoffState = { polyPoints: [], linearPoints: [], countPins: [] };
+
+    try {
+      const savedTakeoff = JSON.parse(localStorage.getItem(OTCore.storageKeys.canvasTakeoff) || 'null');
+      if (savedTakeoff && Array.isArray(savedTakeoff.polyPoints)) takeoffState = savedTakeoff;
+    } catch (e) {}
+
+    function saveTakeoffState() {
+      try { localStorage.setItem(OTCore.storageKeys.canvasTakeoff, JSON.stringify(takeoffState)); } catch (e) {}
+    }
+
+    function selectTool(tool, btn) {
+      activeTool = tool;
+      const labels = { pencil: 'AI Pencil', polygon: 'Polygon Area', linear: 'Linear Measure', count: 'Count Pin' };
+      document.querySelectorAll('.tool-btn').forEach((b) => {
+        b.className = 'tool-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant hover:border-dark-primary font-label text-label-md cursor-pointer';
+      });
+      btn.className = 'tool-btn inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-md cursor-pointer';
+      document.getElementById('active-tool-readout').textContent = 'Tool: ' + labels[tool];
+    }
+
+    function toggleDarkSnap(btn) {
+      dSnap = !dSnap;
+      const label = btn.querySelector('[data-design-text-token="label-md"]');
+      const reticles = document.getElementById('dark-snap-reticles');
+      if (dSnap) {
+        label.textContent = 'Smart Snap: ON';
+        reticles.removeAttribute('hidden');
+      } else {
+        label.textContent = 'Smart Snap: OFF';
+        reticles.setAttribute('hidden', '');
+      }
+    }
+
+    function getSvgPoint(evt, svg) {
+      const rect = svg.getBoundingClientRect();
+      const x = ((evt.clientX - rect.left) / rect.width) * 680;
+      const y = ((evt.clientY - rect.top) / rect.height) * 320;
+      if (!dSnap) return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, snapped: false };
+      const candidates = BASE_SNAP_VERTICES.concat(takeoffState.polyPoints, takeoffState.linearPoints);
+      let best = null;
+      let bestDist = 14;
+      for (let i = 0; i < candidates.length; i++) {
+        const dx = candidates[i][0] - x;
+        const dy = candidates[i][1] - y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = candidates[i];
+        }
+      }
+      if (best) return { x: best[0], y: best[1], snapped: true };
+      return { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10, snapped: false };
+    }
+
+    function calcShoelaceArea(pts) {
+      if (pts.length < 3) return 0;
+      let sum = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const [x1, y1] = pts[i];
+        const [x2, y2] = pts[(i + 1) % pts.length];
+        sum += (x1 * y2 - x2 * y1);
+      }
+      return Math.abs(sum) / 2 / (PX_PER_M * PX_PER_M);
+    }
+
+    function calcLinearLength(pts) {
+      if (pts.length < 2) return 0;
+      let total = 0;
+      for (let i = 1; i < pts.length; i++) {
+        total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      }
+      return total / PX_PER_M;
+    }
+
+    function renderTakeoffLayer() {
+      const layer = document.getElementById('user-takeoff-layer');
+      if (!layer) return;
+      const NS = 'http://www.w3.org/2000/svg';
+      layer.innerHTML = '';
+
+      if (takeoffState.polyPoints.length > 0) {
+        const ptsAttr = takeoffState.polyPoints.map((p) => p[0] + ',' + p[1]).join(' ');
+        if (takeoffState.polyPoints.length >= 3) {
+          const poly = document.createElementNS(NS, 'polygon');
+          poly.setAttribute('points', ptsAttr);
+          poly.setAttribute('fill', '#A5D0B9');
+          poly.setAttribute('fill-opacity', '0.22');
+          poly.setAttribute('stroke', '#A5D0B9');
+          poly.setAttribute('stroke-width', '2');
+          layer.appendChild(poly);
+        } else {
+          const line = document.createElementNS(NS, 'polyline');
+          line.setAttribute('points', ptsAttr);
+          line.setAttribute('fill', 'none');
+          line.setAttribute('stroke', '#A5D0B9');
+          line.setAttribute('stroke-width', '2');
+          layer.appendChild(line);
+        }
+        takeoffState.polyPoints.forEach((p) => {
+          const c = document.createElementNS(NS, 'circle');
+          c.setAttribute('cx', p[0]);
+          c.setAttribute('cy', p[1]);
+          c.setAttribute('r', '4');
+          c.setAttribute('fill', '#0C0F0D');
+          c.setAttribute('stroke', '#A5D0B9');
+          c.setAttribute('stroke-width', '2');
+          layer.appendChild(c);
+        });
+      }
+
+      if (takeoffState.linearPoints.length > 0) {
+        const lPts = takeoffState.linearPoints.map((p) => p[0] + ',' + p[1]).join(' ');
+        const pl = document.createElementNS(NS, 'polyline');
+        pl.setAttribute('points', lPts);
+        pl.setAttribute('fill', 'none');
+        pl.setAttribute('stroke', '#FFB77D');
+        pl.setAttribute('stroke-width', '2.5');
+        pl.setAttribute('stroke-dasharray', '6 3');
+        layer.appendChild(pl);
+        takeoffState.linearPoints.forEach((p) => {
+          const r = document.createElementNS(NS, 'rect');
+          r.setAttribute('x', p[0] - 3.5);
+          r.setAttribute('y', p[1] - 3.5);
+          r.setAttribute('width', '7');
+          r.setAttribute('height', '7');
+          r.setAttribute('fill', '#FFB77D');
+          layer.appendChild(r);
+        });
+      }
+
+      takeoffState.countPins.forEach((p, idx) => {
+        const g = document.createElementNS(NS, 'g');
+        const c = document.createElementNS(NS, 'circle');
+        c.setAttribute('cx', p[0]);
+        c.setAttribute('cy', p[1]);
+        c.setAttribute('r', '8');
+        c.setAttribute('fill', '#1B4332');
+        c.setAttribute('stroke', '#A5D0B9');
+        c.setAttribute('stroke-width', '2');
+        const t = document.createElementNS(NS, 'text');
+        t.setAttribute('x', p[0]);
+        t.setAttribute('y', p[1] + 3.5);
+        t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('fill', '#C1ECD4');
+        t.setAttribute('font-family', 'JetBrains Mono, monospace');
+        t.setAttribute('font-size', '9');
+        t.textContent = String(idx + 1);
+        g.appendChild(c);
+        g.appendChild(t);
+        layer.appendChild(g);
+      });
+
+      const areaVal = calcShoelaceArea(takeoffState.polyPoints);
+      const lenVal = calcLinearLength(takeoffState.linearPoints);
+      document.getElementById('qty-live-area').textContent = areaVal.toFixed(1) + ' m²';
+      document.getElementById('qty-live-linear').textContent = lenVal.toFixed(1) + ' lm';
+      document.getElementById('qty-live-pins').textContent = takeoffState.countPins.length + (takeoffState.countPins.length === 1 ? ' pin' : ' pins');
+    }
+
+    function undoLastPoint() {
+      if ((activeTool === 'pencil' || activeTool === 'polygon') && takeoffState.polyPoints.length > 0) {
+        takeoffState.polyPoints.pop();
+      } else if (activeTool === 'linear' && takeoffState.linearPoints.length > 0) {
+        takeoffState.linearPoints.pop();
+      } else if (activeTool === 'count' && takeoffState.countPins.length > 0) {
+        takeoffState.countPins.pop();
+      } else if (takeoffState.polyPoints.length > 0) {
+        takeoffState.polyPoints.pop();
+      } else if (takeoffState.linearPoints.length > 0) {
+        takeoffState.linearPoints.pop();
+      } else if (takeoffState.countPins.length > 0) {
+        takeoffState.countPins.pop();
+      }
+      saveTakeoffState();
+      renderTakeoffLayer();
+    }
+
+    function clearTakeoff() {
+      takeoffState = { polyPoints: [], linearPoints: [], countPins: [] };
+      saveTakeoffState();
+      renderTakeoffLayer();
+    }
+
+    (function initCanvasEvents() {
+      const svg = document.getElementById('takeoff-svg');
+      if (!svg) return;
+      svg.addEventListener('mousemove', function(evt) {
+        const pt = getSvgPoint(evt, svg);
+        const mx = (pt.x / PX_PER_M).toFixed(2);
+        const my = (pt.y / PX_PER_M).toFixed(2);
+        const coordsEl = document.getElementById('cursor-coords-readout');
+        const snapEl = document.getElementById('dark-snap-pill');
+        if (coordsEl) coordsEl.textContent = 'Cursor: X ' + mx + 'm · Y ' + my + 'm';
+        if (snapEl) snapEl.textContent = (pt.snapped ? 'SNAP · Vertex ' : 'FREE · ') + '(' + mx + 'm, ' + my + 'm)';
+      });
+      svg.addEventListener('click', function(evt) {
+        const pt = getSvgPoint(evt, svg);
+        if (activeTool === 'pencil' || activeTool === 'polygon') {
+          takeoffState.polyPoints.push([pt.x, pt.y]);
+        } else if (activeTool === 'linear') {
+          takeoffState.linearPoints.push([pt.x, pt.y]);
+        } else if (activeTool === 'count') {
+          takeoffState.countPins.push([pt.x, pt.y]);
+        }
+        saveTakeoffState();
+        renderTakeoffLayer();
+      });
+      renderTakeoffLayer();
+    })();
+
+    function openProjectModal() { document.getElementById('project-modal').removeAttribute('hidden'); }
+    function closeProjectModal() { document.getElementById('project-modal').setAttribute('hidden', ''); }
+    function setProjectCategory(cat, btn) {
+      activeCat = cat;
+      document.querySelectorAll('.cat-tab').forEach((t) => {
+        t.classList.remove('bg-dark-primary', 'text-dark-on-primary');
+        t.classList.add('bg-dark-surface-container', 'text-dark-on-surface-variant');
+      });
+      btn.classList.remove('bg-dark-surface-container', 'text-dark-on-surface-variant');
+      btn.classList.add('bg-dark-primary', 'text-dark-on-primary');
+      filterProjects(document.getElementById('project-search').value);
+    }
+    function filterProjects(q) {
+      const term = q.trim().toLowerCase();
+      document.querySelectorAll('.proj-item').forEach((el) => {
+        const catMatch = activeCat === 'all' || el.dataset.category === activeCat;
+        const textMatch = !term || el.dataset.proj.includes(term);
+        if (catMatch && textMatch) { el.removeAttribute('hidden'); } else { el.setAttribute('hidden', ''); }
+      });
+    }
+    function switchProject(railLabel, railSub) {
+      try { localStorage.setItem(OTCore.storageKeys.activeProject, railLabel); } catch (e) {}
+      document.getElementById('rail-project-label').textContent = railLabel;
+      var subMap = {'PRJ-101 · Farmhouse':'Residential · 25 Sheets','PRJ-104 · Cedar Ridge':'Residential · 18 Sheets','PRJ-884 · Meridian':'Commercial · 48 Sheets'}; document.getElementById('rail-project-sub').textContent = railSub || subMap[railLabel] || 'Residential · 25 Sheets';
+      closeProjectModal();
+    }
+    function queueMockUpload() {
+      const queue = document.getElementById('upload-queue');
+      const row = document.createElement('div');
+      row.className = 'px-gutter-md py-gutter-sm rounded-sm bg-dark-surface-container-lowest border border-dark-primary flex items-center justify-between';
+      row.innerHTML = '<span class="font-mono text-mono-sm text-dark-on-surface">Sheet_A1.4_Roof_Plan.pdf</span><span class="font-mono text-mono-sm text-dark-primary">Queued</span>';
+      queue.prepend(row);
+    }
+    function autoDetectRooms() {
+      takeoffState.polyPoints = [[40, 30], [240, 30], [240, 230], [40, 230]];
+      takeoffState.linearPoints = [[440, 30], [640, 30], [640, 280]];
+      takeoffState.countPins = [[140, 130], [540, 140], [340, 220]];
+      if (typeof saveTakeoffState === 'function') saveTakeoffState();
+      if (typeof renderTakeoffLayer === 'function') renderTakeoffLayer();
+      var el = document.getElementById('canvas-relief-status');
+      if (el) el.textContent = 'Auto-Detected · 200.0 m² + 22.5 lm + 3 Pins Snapped';
+    }
+    function pushScheduleToTemplate() {
+      var areaText = (document.getElementById('qty-live-area') || {}).textContent || '142.8 m²';
+      try {
+        localStorage.setItem(OTCore.storageKeys.committedQuantities, JSON.stringify({
+          project: localStorage.getItem(OTCore.storageKeys.activeProject) || 'PRJ-101 · Farmhouse',
+          activePolygonArea: areaText,
+          status: 'Pushed from Spatial Canvas',
+          committedAt: new Date().toISOString()
+        }));
+      } catch (e) {}
+      var el = document.getElementById('canvas-relief-status');
+      if (el) el.textContent = 'Pushed · Schedule Synced to Template Factory';
+    }
+  </script>
+
+  <script>
+    (function() {
+      try {
+        var savedProj = localStorage.getItem(OTCore.storageKeys.activeProject);
+        if (savedProj && typeof switchProject === 'function') switchProject(savedProj);
+      } catch (e) {}
+    })();
+  </script>
+
+  <script>
+    (function() {
+      function applyTheme(mode) {
+        var isVellum = mode === 'vellum';
+        document.documentElement.classList.toggle('vellum', isVellum);
+        document.documentElement.classList.toggle('dark', !isVellum);
+        var hdrLabel = document.getElementById('header-theme-label');
+        var hdrIcon = document.getElementById('header-theme-icon');
+        if (hdrLabel) hdrLabel.textContent = isVellum ? 'Dark Mode' : 'Vellum';
+        if (hdrIcon) hdrIcon.textContent = isVellum ? 'dark_mode' : 'light_mode';
+      }
+      window.setThemeMode = function(mode) {
+        try { localStorage.setItem(OTCore.storageKeys.themeMode, mode); } catch (e) {}
+        applyTheme(mode);
+      };
+      window.toggleThemeMode = function() {
+        var next = document.documentElement.classList.contains('vellum') ? 'dark' : 'vellum';
+        window.setThemeMode(next);
+      };
+      try {
+        var savedTheme = localStorage.getItem(OTCore.storageKeys.themeMode);
+        if (savedTheme === 'vellum' || savedTheme === 'dark') applyTheme(savedTheme);
+      } catch (e) {}
+      window.addEventListener('storage', function(ev) {
+        if (ev.key === OTCore.storageKeys.themeMode && ev.newValue) applyTheme(ev.newValue);
+      });
+    })();
+  </script>
+
+
+<script src="../ot-core.js"></script>
+<script src="../api.js"></script>
+<script>
+(function(){ if (window.OTAPI) { OTAPI.logicBlocks().then(function(r){console.log('logic-blocks',r&&r.blocks&&r.blocks.length);}).catch(function(){}); } })();
+</script>
+</body></html>

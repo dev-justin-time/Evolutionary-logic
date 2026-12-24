@@ -1,0 +1,11 @@
+name: "Performance Expert"
+base_class: "BaseBot"
+ability_stack:
+  - "hardware_profiling"
+  - "kernel_fusion_analysis"
+  - "tiling_optimization"
+resource_allocation:
+  cpu_priority: "low"
+  gpu_priority: "high"
+memory_access: "read_write"
+domain: "performance"

@@ -1,0 +1,106 @@
+{
+  "name": "OpenTakeoff Pro - Self-Evolving Multi-Agent System",
+  "version": "0.1.0",
+  "description": "Self-evolving, multi-agent system for construction takeoff, estimating, and clash detection. Reuses 8 packages; growth is config/composition, not new source files.",
+  "bio_mapping": {
+    "DNA block": "logic-blocks",
+    "Cell": "ability-composition",
+    "Tissue": "bot-evolution",
+    "Organ": "swarm-coordination",
+    "Memory": "formula-memory",
+    "Nervous system": "feedback-loop",
+    "Archive": "master-archive",
+    "Muscle": "hardware-optimizer"
+  },
+  "experts": [
+    "architect",
+    "performance",
+    "quality",
+    "debug",
+    "coordination",
+    "memory",
+    "evolution"
+  ],
+  "packages": [
+    {
+      "name": "logic-blocks",
+      "path": "packages/logic-blocks",
+      "type": "rust",
+      "prompt": 1,
+      "configs": []
+    },
+    {
+      "name": "bot-evolution",
+      "path": "packages/bot-evolution",
+      "type": "python",
+      "prompt": 2,
+      "configs": ["configs/experts/", "configs/README.md"]
+    },
+    {
+      "name": "formula-memory",
+      "path": "packages/formula-memory",
+      "type": "rust",
+      "prompt": 3,
+      "configs": ["formulas/"]
+    },
+    {
+      "name": "swarm-coordination",
+      "path": "packages/swarm-coordination",
+      "type": "python",
+      "prompt": 4,
+      "configs": ["protocols/"]
+    },
+    {
+      "name": "hardware-optimizer",
+      "path": "packages/hardware-optimizer",
+      "type": "rust",
+      "prompt": 5,
+      "configs": ["shaders/", "benchmarks/"]
+    },
+    {
+      "name": "master-archive",
+      "path": "packages/master-archive",
+      "type": "python",
+      "prompt": 6,
+      "configs": ["docs/"]
+    },
+    {
+      "name": "ability-composition",
+      "path": "packages/ability-composition",
+      "type": "rust",
+      "prompt": 7,
+      "configs": ["configs/mutations/", "configs/wrappers/"]
+    },
+    {
+      "name": "feedback-loop",
+      "path": "packages/feedback-loop",
+      "type": "python",
+      "prompt": 8,
+      "configs": ["models/", "configs/"]
+    }
+  ],
+  "promotion_rule": "rating > 4.5 and usage_count > 100",
+  "spatial_algorithms": [
+    "ALGO-LIDAR-001",
+    "ALGO-PC-002",
+    "ALGO-RENDER-003",
+    "ALGO-RENDER-004"
+  ],
+  "gui_pages": [
+    "Command Center",
+    "Spatial Canvas",
+    "Point Cloud Forge",
+    "BIM Reconciliation",
+    "Knowledge Core",
+    "Template Factory",
+    "Swarm and Compute",
+    "Websim API Manager"
+  ],
+  "roadmap": [
+    "Wire expert bot profiles using existing bots + ability stacks.",
+    "Enable shared formula memory across bots.",
+    "Turn on feedback-loop monitoring and anomaly alerts.",
+    "Add experimentation sandbox with promotion gate.",
+    "Publish leaderboards and analytics."
+  ]
+}

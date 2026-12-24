@@ -1,0 +1,31 @@
+{
+  "name": "kitchen-lidar-sdk",
+  "version": "1.0.0",
+  "description": "Cross-platform LiDAR and photogrammetry SDK for kitchen room mapping",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "jest",
+    "lint": "eslint src/**/*.ts"
+  },
+  "keywords": ["lidar", "arkit", "arcore", "room-scanning", "kitchen-design", "point-cloud"],
+  "author": "Kitchen LiDAR Team",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "@types/node": "^20.0.0",
+    "jest": "^29.0.0",
+    "eslint": "^8.0.0"
+  },
+  "peerDependencies": {
+    "react-native": ">=0.70.0"
+  },
+  "files": [
+    "dist/",
+    "ios/",
+    "android/",
+    "src/",
+    "README.md"
+  ]
+}

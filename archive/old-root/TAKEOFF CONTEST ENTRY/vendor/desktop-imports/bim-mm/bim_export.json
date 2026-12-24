@@ -1,0 +1,225 @@
+{
+    "structural_framing_map": {
+        "Exterior_Perimeter": [
+            {
+                "name": "Rear Endwall (Left)",
+                "start": [
+                    0,
+                    15
+                ],
+                "end": [
+                    0,
+                    80
+                ],
+                "role": "Load-Bearing"
+            },
+            {
+                "name": "Right Sidewall (Top Main)",
+                "start": [
+                    15,
+                    80
+                ],
+                "end": [
+                    85,
+                    80
+                ],
+                "role": "Load-Bearing"
+            },
+            {
+                "name": "Front Endwall (Right)",
+                "start": [
+                    85,
+                    15
+                ],
+                "end": [
+                    85,
+                    80
+                ],
+                "role": "Load-Bearing"
+            },
+            {
+                "name": "Left Sidewall (Bottom Main)",
+                "start": [
+                    15,
+                    15
+                ],
+                "end": [
+                    85,
+                    15
+                ],
+                "role": "Load-Bearing"
+            }
+        ],
+        "Left_Zone_Partitions": [
+            {
+                "name": "Game Room Wall",
+                "start": [
+                    15,
+                    65
+                ],
+                "end": [
+                    35,
+                    65
+                ],
+                "role": "Partition"
+            },
+            {
+                "name": "Owner Bedroom Wall",
+                "start": [
+                    15,
+                    30
+                ],
+                "end": [
+                    40,
+                    30
+                ],
+                "role": "Partition"
+            },
+            {
+                "name": "Walk-In Closet Divider",
+                "start": [
+                    15,
+                    45
+                ],
+                "end": [
+                    30,
+                    45
+                ],
+                "role": "Partition"
+            }
+        ],
+        "Central_Utility_Core": [
+            {
+                "name": "Main Kitchen Framing Line",
+                "start": [
+                    35,
+                    55
+                ],
+                "end": [
+                    55,
+                    55
+                ],
+                "role": "Plumbing/Electrical Wet Wall"
+            },
+            {
+                "name": "Third Bathroom Wall",
+                "start": [
+                    35,
+                    30
+                ],
+                "end": [
+                    45,
+                    30
+                ],
+                "role": "Wet Wall Partition"
+            },
+            {
+                "name": "Laundry Room Enclosure",
+                "start": [
+                    45,
+                    30
+                ],
+                "end": [
+                    55,
+                    30
+                ],
+                "role": "Vibration Shield Wall"
+            }
+        ],
+        "Right_Zone_Partitions": [
+            {
+                "name": "Second Living Room / Kitchen Divider",
+                "start": [
+                    55,
+                    50
+                ],
+                "end": [
+                    85,
+                    50
+                ],
+                "role": "Partition"
+            },
+            {
+                "name": "Second Bedroom Wall",
+                "start": [
+                    55,
+                    30
+                ],
+                "end": [
+                    85,
+                    30
+                ],
+                "role": "Partition"
+            },
+            {
+                "name": "Second Bathroom Enclosure",
+                "start": [
+                    75,
+                    15
+                ],
+                "end": [
+                    75,
+                    30
+                ],
+                "role": "Wet Wall Partition"
+            }
+        ]
+    },
+    "electrical_switch_fixtures": {
+        "Main_Living_Room": {
+            "Switch_Location": "Near Entry Face door frame & interior partition wall",
+            "Connected_Fixtures": "Ceiling Fan (Center), Recessed Can Light 1 (North-West), Recessed Can Light 2 (South-West), Wall Sconce Box (Entry Interior)",
+            "Circuit_Type": "15A Lighting Loop"
+        },
+        "Game_Room": {
+            "Switch_Location": "Immediately inside the south entrance door jamb",
+            "Connected_Fixtures": "Overhead Task Light Array (Center Rectangular Zone), Perimeter Accent Downlights",
+            "Circuit_Type": "15A Lighting Loop"
+        },
+        "Main_Kitchen": {
+            "Switch_Location": "Main shared corridor partition wall, east of the Game Room entry",
+            "Connected_Fixtures": "Island Pendant Lights (Fixtures over Island 'F1'), Under-Cabinet LED Strip Backing, General Kitchen Track Lighting Layout",
+            "Circuit_Type": "20A Dedicated Lighting/Control Loop"
+        },
+        "Owner_Bedroom": {
+            "Switch_Location": "Left-hand wall immediately upon entry from the main living area",
+            "Connected_Fixtures": "Ceiling Fan Light Kit (Center), Walk-In Closet Overhead Utility Light (Chained switch-leg)",
+            "Circuit_Type": "15A Arc-Fault Protected (AFCI) Circuit"
+        },
+        "Owner_Bathroom": {
+            "Switch_Location": "Inside bathroom entrance, right-hand wall partition",
+            "Connected_Fixtures": "Vanity Strip Mirror Light, Shower Exhaust Fan / Light Combo Box",
+            "Circuit_Type": "20A GFCI Protected Wet-Zone Circuit"
+        },
+        "Laundry_Room": {
+            "Switch_Location": "Central utility hallway wall, adjacent to the linen closet",
+            "Connected_Fixtures": "Overhead Flush-Mount Utility Light, Third Bathroom Ceiling Light (Interlinked service leg)",
+            "Circuit_Type": "15A Dedicated Utility Lighting"
+        },
+        "Second_Living_Room": {
+            "Switch_Location": "Front Endwall entry door right-hand partition",
+            "Connected_Fixtures": "Central Ceiling Fan Box, Recessed Pathway Can Lights (Chained along the eastern perimeter)",
+            "Circuit_Type": "15A Lighting Loop"
+        },
+        "Second_Kitchen": {
+            "Switch_Location": "L-shaped counter return partition wall",
+            "Connected_Fixtures": "Overhead Sink Downlight, Countertop Prep-Area Accent Lighting",
+            "Circuit_Type": "20A Appliance Space Lighting Circuit"
+        },
+        "Second_Bedroom": {
+            "Switch_Location": "Inside bedroom entry door frame, left-hand side",
+            "Connected_Fixtures": "Center Bedroom Light/Fan Kit, Closet Interior Utility Box",
+            "Circuit_Type": "15A AFCI Protected Circuit"
+        },
+        "Second_Bathroom": {
+            "Switch_Location": "Far bottom-right entry partition wall",
+            "Connected_Fixtures": "Overhead Mirror Vanity Box, Tub Ceiling Downlight",
+            "Circuit_Type": "20A GFCI Protected Circuit"
+        },
+        "Outside_Deck": {
+            "Switch_Location": "Interior wall flanking the rear double doors (Main Kitchen exit)",
+            "Connected_Fixtures": "Exterior Waterproof Wall Sconce 1 (Left Deck), Exterior Waterproof Wall Sconce 2 (Right Deck)",
+            "Circuit_Type": "15A Weather-Resistant Exterior Loop"
+        }
+    }
+}

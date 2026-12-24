@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bill of Quantities — OpenTakeoff Pro</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>body{background:#121412;color:#E2E3E0;font-family:Inter,sans-serif;} table{width:100%;border-collapse:collapse;} th,td{padding:8px 12px;border-bottom:1px solid #414844;font-size:13px;} th{background:#1E201E;text-align:left;} .mono{font-family:'JetBrains Mono',monospace;}</style>
+</head><body class="p-6">
+<h1 class="text-xl font-bold mb-4">Bill of Quantities (BIM Imported)</h1>
+<p class="text-sm text-gray-400 mb-4">Real quantities from imported BIM data (bim-mm).</p>
+<div id="status" class="mono text-sm mb-4">Loading...</div>
+<h2 class="text-lg font-semibold mt-4 mb-2">Scope Summary</h2>
+<table id="qty-table"><thead><tr><th>Scope</th><th>Key</th><th>Label</th><th>Count</th><th>Surface Area</th><th>Footprint</th><th>Volume</th></tr></thead><tbody></tbody></table>
+<h2 class="text-lg font-semibold mt-6 mb-2">By Category</h2>
+<table id="cat-table"><thead><tr><th>Category</th><th>Count</th><th>Volume</th><th>Surface Area</th><th>Footprint</th></tr></thead><tbody></tbody></table>
+<div id="totals" class="mono text-sm mt-4"></div>
+<button onclick="compileIfc()" class="mt-4 px-4 py-2 bg-blue-600 rounded text-white">Compile IFC Model</button>
+<div id="ifc-status" class="mono text-sm mt-2">Idle</div>
+<script src="../ot-core.js"></script>
+<script src="../api.js"></script>
+<script>
+async function load() {
+  var status = document.getElementById('status');
+  try {
+    var data = await OTAPI.bimQuantities();
+    status.textContent = 'Loaded ' + data.total_elements + ' elements from ' + data.source;
+    var tbody = document.querySelector('#qty-table tbody');
+    (data.quantities || []).forEach(function(q){
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>'+q.scope+'</td><td>'+q.key+'</td><td>'+q.label+'</td><td class="mono">'+q.count+'</td><td class="mono">'+q.surfaceArea.toFixed(3)+'</td><td class="mono">'+q.footprintArea.toFixed(3)+'</td><td class="mono">'+q.volume.toFixed(3)+'</td>';
+      tbody.appendChild(tr);
+    });
+    var ct = document.querySelector('#cat-table tbody');
+    (data.by_category || []).forEach(function(c){
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>'+c.category+'</td><td class="mono">'+c.count+'</td><td class="mono">'+c.volume.toFixed(3)+'</td><td class="mono">'+c.surfaceArea.toFixed(3)+'</td><td class="mono">'+c.footprintArea.toFixed(3)+'</td>';
+      ct.appendChild(tr);
+    });
+    var t = data.totals || {};
+    document.getElementById('totals').textContent = 'Totals: count=' + t.count + ' surfaceArea=' + (t.surfaceArea||0).toFixed(3) + ' footprint=' + (t.footprintArea||0).toFixed(3) + ' volume=' + (t.volume||0).toFixed(3);
+  } catch (e) {
+    status.textContent = 'Error: ' + (e && e.message ? e.message : e);
+  }
+}
+load();
+async function compileIfc(){
+  var st=document.getElementById('ifc-status');
+  st.textContent='Compiling...';
+  try {
+    var r=await OTAPI.compileIfc();
+    st.textContent='Status: '+r.status+(r.detail?' ('+r.detail+')':'')+(r.output?' -> '+r.output:'');
+  } catch(e){ st.textContent='Error: '+(e&&e.message?e.message:e); }
+}
+</script>
+</body></html>

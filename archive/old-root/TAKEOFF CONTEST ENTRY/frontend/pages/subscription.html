@@ -1,0 +1,873 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Subscription — OpenTakeoff Pro</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'info': '#0369A1',
+        'on-info': '#FFFFFF',
+        'info-container': '#E0F2FE',
+        'on-info-container': '#0C4A6E',
+        'light-primary': '#012D1D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1B4332',
+        'light-on-primary-container': '#C1ECD4',
+        'light-secondary': '#904D00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFEDE3',
+        'light-on-secondary-container': '#4D2600',
+        'light-tertiary': '#401B1B',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDAD8',
+        'light-on-tertiary-container': '#331111',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9FAF6',
+        'light-on-background': '#1A1C1A',
+        'light-surface': '#F9FAF6',
+        'light-surface-dim': '#DADAD7',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F4F1',
+        'light-surface-container': '#EEEEEB',
+        'light-surface-container-high': '#E8E8E5',
+        'light-surface-container-highest': '#E2E3E0',
+        'light-on-surface': '#1A1C1A',
+        'light-surface-variant': '#DDE4DE',
+        'light-on-surface-variant': '#414844',
+        'light-outline': '#717973',
+        'light-outline-variant': '#C1C8C2',
+        'light-inverse-surface': '#2F312F',
+        'light-inverse-on-surface': '#F0F1EE',
+        'light-inverse-primary': '#A5D0B9',
+        'dark-primary': '#A5D0B9',
+        'dark-on-primary': '#0E3727',
+        'dark-primary-container': '#1B4332',
+        'dark-on-primary-container': '#C1ECD4',
+        'dark-secondary': '#FFB77D',
+        'dark-on-secondary': '#4D2600',
+        'dark-secondary-container': '#6E3900',
+        'dark-on-secondary-container': '#FFDCC3',
+        'dark-tertiary': '#F5B7B4',
+        'dark-on-tertiary': '#4C2524',
+        'dark-tertiary-container': '#5A302F',
+        'dark-on-tertiary-container': '#FFDAD8',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121412',
+        'dark-on-background': '#E2E3E0',
+        'dark-surface': '#121412',
+        'dark-surface-dim': '#121412',
+        'dark-surface-bright': '#383A38',
+        'dark-surface-container-lowest': '#0C0F0D',
+        'dark-surface-container-low': '#1A1C1A',
+        'dark-surface-container': '#1E201E',
+        'dark-surface-container-high': '#282A29',
+        'dark-surface-container-highest': '#333533',
+        'dark-on-surface': '#E2E3E0',
+        'dark-surface-variant': '#414844',
+        'dark-on-surface-variant': '#C1C8C2',
+        'dark-outline': '#8B938D',
+        'dark-outline-variant': '#414844',
+        'dark-inverse-surface': '#E2E3E0',
+        'dark-inverse-on-surface': '#2F312F',
+        'dark-inverse-primary': '#3F6653',
+      },
+      borderRadius: {
+        'xs': '2px',
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '6px',
+        'lg': '8px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <style>/* OpenTakeoff Pro — High-Contrast Precision CAD Vellum Mode */
+html.vellum body,
+html.vellum .bg-dark-surface,
+html.vellum .bg-dark-background,
+html.vellum .bg-dark-surface-dim {
+  background-color: #F9FAF6 !important;
+  color: #1A1C1A !important;
+}
+
+html.vellum .bg-dark-surface-container-lowest {
+  background-color: #FFFFFF !important;
+}
+
+html.vellum .bg-dark-surface-container-low {
+  background-color: #F3F4F1 !important;
+}
+
+html.vellum .bg-dark-surface-container {
+  background-color: #EEEEEB !important;
+}
+
+html.vellum .bg-dark-surface-container-high {
+  background-color: #E5E7E3 !important;
+}
+
+html.vellum .bg-dark-surface-container-highest {
+  background-color: #DCE0DC !important;
+}
+
+html.vellum .bg-dark-surface-container-lowest\/90 {
+  background-color: rgba(26, 28, 26, 0.55) !important;
+}
+
+/* Typography & Ink */
+html.vellum .text-dark-on-surface,
+html.vellum .text-dark-on-background {
+  color: #1A1C1A !important;
+}
+
+html.vellum .text-dark-on-surface-variant {
+  color: #3E4640 !important;
+}
+
+html.vellum .text-dark-primary {
+  color: #012D1D !important;
+}
+
+html.vellum .text-dark-on-primary {
+  color: #FFFFFF !important;
+}
+
+html.vellum .text-dark-on-primary-container {
+  color: #012D1D !important;
+}
+
+html.vellum .text-dark-secondary {
+  color: #904D00 !important;
+}
+
+html.vellum .text-dark-on-secondary {
+  color: #FFFFFF !important;
+}
+
+html.vellum .text-dark-on-secondary-container {
+  color: #4D2600 !important;
+}
+
+html.vellum .text-dark-error {
+  color: #BA1A1A !important;
+}
+
+html.vellum .text-dark-on-error {
+  color: #FFFFFF !important;
+}
+
+html.vellum .text-dark-on-error-container {
+  color: #93000A !important;
+}
+
+/* Primary / Secondary / Semantic Containers */
+html.vellum .bg-dark-primary {
+  background-color: #012D1D !important;
+  color: #FFFFFF !important;
+}
+
+html.vellum .bg-dark-primary-container {
+  background-color: #D5EDE0 !important;
+  color: #012D1D !important;
+}
+
+html.vellum .bg-dark-secondary {
+  background-color: #904D00 !important;
+  color: #FFFFFF !important;
+}
+
+html.vellum .bg-dark-secondary-container {
+  background-color: #FFEDE3 !important;
+  color: #4D2600 !important;
+}
+
+html.vellum .bg-dark-error {
+  background-color: #BA1A1A !important;
+  color: #FFFFFF !important;
+}
+
+html.vellum .bg-dark-error-container {
+  background-color: #FFDAD6 !important;
+  color: #93000A !important;
+}
+
+/* Borders */
+html.vellum .border-dark-outline-variant {
+  border-color: #C1C8C2 !important;
+}
+
+html.vellum .border-dark-outline {
+  border-color: #717973 !important;
+}
+
+html.vellum .border-dark-primary {
+  border-color: #012D1D !important;
+}
+
+html.vellum .border-dark-secondary {
+  border-color: #904D00 !important;
+}
+
+/* Hover States */
+html.vellum .hover\:bg-dark-surface-container:hover {
+  background-color: #E5E7E3 !important;
+}
+
+html.vellum .hover\:bg-dark-surface-container-high:hover {
+  background-color: #DCE0DC !important;
+}
+
+html.vellum .hover\:text-dark-on-surface:hover {
+  color: #1A1C1A !important;
+}
+
+html.vellum .hover\:border-dark-primary:hover {
+  border-color: #012D1D !important;
+}
+
+/* Form Inputs */
+html.vellum input,
+html.vellum select,
+html.vellum textarea {
+  background-color: #FFFFFF !important;
+  color: #1A1C1A !important;
+  border-color: #C1C8C2 !important;
+}
+
+/* Animated CAD Grid on Vellum */
+html.vellum .cad-bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(1, 45, 29, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(1, 45, 29, 0.08) 1px, transparent 1px) !important;
+}
+
+/* Theme Toggle Active Pill */
+html.vellum [data-theme-btn="dark"] {
+  background-color: transparent !important;
+  color: #3E4640 !important;
+}
+
+html.vellum [data-theme-btn="vellum"] {
+  background-color: #012D1D !important;
+  color: #FFFFFF !important;
+}
+</style>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    @keyframes cadGridDrift {
+      0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.25; }
+      50% { transform: translate3d(-12px, -12px, 0); opacity: 0.4; }
+    }
+    .cad-bg-grid {
+      background-image:
+        linear-gradient(to right, rgba(165, 208, 185, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(165, 208, 185, 0.08) 1px, transparent 1px);
+      background-size: 32px 32px;
+      animation: cadGridDrift 18s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body min-h-[1024px] flex relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Animated CAD Coordinate Grid -->
+  <div class="fixed inset-0 pointer-events-none cad-bg-grid" aria-hidden="true"></div>
+
+  <!-- Unified Dark Left Rail (240px) -->
+  <aside class="relative z-10 w-[240px] shrink-0 min-h-[1024px] bg-dark-surface-container-lowest border-r border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="flex flex-col gap-gutter-xl">
+      <div class="flex items-center gap-gutter-sm px-gutter-sm">
+        <span class="w-7 h-7 rounded-sm bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">architecture</span>
+        </span>
+        <div>
+          <span class="block font-headline text-headline-sm text-dark-on-surface" data-design-text-token="headline-sm">OpenTakeoff Pro</span>
+          <span class="block font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">v2.4 · Dark Suite</span>
+        </div>
+      </div>
+
+      <nav aria-label="Main navigation" class="flex flex-col gap-0.5">
+        <a href="command-center.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">space_dashboard</span>
+          <span data-design-text-token="label-md">Command Center</span>
+        </a>
+        <a href="spatial-studio.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">view_in_ar</span>
+          <span data-design-text-token="label-md">Spatial Studio</span>
+        </a>
+        <a href="spatial-canvas.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">draw</span>
+          <span data-design-text-token="label-md">Spatial Canvas</span>
+        </a>
+        <a href="point-cloud-forge.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">blur_on</span>
+          <span data-design-text-token="label-md">Point Cloud Forge</span>
+        </a>
+        <a href="kitchen-analysis.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">kitchen</span>
+          <span data-design-text-token="label-md">Kitchen Analysis</span>
+        </a>
+        <a href="pdf-to-bim.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">picture_as_pdf</span>
+          <span data-design-text-token="label-md">PDF to BIM</span>
+        </a>
+
+        <a href="bim-reconciliation.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">compare</span>
+          <span data-design-text-token="label-md">BIM Reconciliation</span>
+        </a>
+        <a href="knowledge-core.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">neurology</span>
+          <span data-design-text-token="label-md">Knowledge Core</span>
+        </a>
+        <a href="template-factory.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
+          <span data-design-text-token="label-md">Template Factory</span>
+        </a>
+        <a href="swarm-compute.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">hub</span>
+          <span data-design-text-token="label-md">Swarm and Compute</span>
+        </a>
+        <a href="block-editor.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_tree</span>
+          <span data-design-text-token="label-md">Block Editor</span>
+        </a>
+        <a href="websim-api-manager.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">api</span>
+          <span data-design-text-token="label-md">Websim API Manager</span>
+        </a>
+        <a href="subscription.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm bg-dark-primary-container text-dark-on-primary-container font-label text-label-md">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">credit_card</span>
+          <span data-design-text-token="label-md">Subscription</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="flex flex-col gap-gutter-sm">
+      <a href="command-center.html" class="w-full text-left bg-dark-surface-container-low border border-dark-outline-variant hover:border-dark-primary rounded-md p-gutter-md flex flex-col gap-gutter-xs cursor-pointer transition-colors duration-state-change">
+        <div class="flex items-center justify-between gap-gutter-xs">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="inline-block w-2 h-2 rounded-full bg-dark-primary" aria-hidden="true"></span>
+            <span id="rail-project-label" class="font-mono text-mono-sm text-dark-on-surface" data-design-text-token="mono-sm">PRJ-101 · Farmhouse</span>
+          </div>
+          <span class="material-symbols-outlined text-body-md text-dark-on-surface-variant" aria-hidden="true">unfold_more</span>
+        </div>
+        <span id="rail-project-sub" class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Residential · 25 Sheets</span>
+      </a>
+
+      <!-- Left-Rail Footer Theme Toggle -->
+      <div class="grid grid-cols-2 gap-gutter-xs p-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant" role="group" aria-label="Theme polarity">
+        <button type="button" data-theme-btn="dark" onclick="setThemeMode(&#39;dark&#39;)" class="inline-flex items-center justify-center gap-gutter-xs py-gutter-xs rounded-xs bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm cursor-pointer transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">dark_mode</span>
+          <span data-design-text-token="label-sm">Dark</span>
+        </button>
+        <button type="button" data-theme-btn="vellum" onclick="setThemeMode(&#39;vellum&#39;)" class="inline-flex items-center justify-center gap-gutter-xs py-gutter-xs rounded-xs text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm cursor-pointer transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-body-md" aria-hidden="true">light_mode</span>
+          <span data-design-text-token="label-sm">Vellum</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Subscription Content -->
+  <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-gutter-xl py-gutter-xl flex flex-col gap-gutter-xl">
+
+    <!-- Page Title + Billing Cycle Toggle + Web3 Wallet / Topic Menu -->
+    <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+      <div class="flex flex-col gap-gutter-xs">
+        <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">WORKSPACE LICENSING &amp; ON-CHAIN SETTLEMENT</span>
+        <h1 class="font-headline text-headline-lg text-dark-on-surface" data-design-text-token="headline-lg">Create Your OpenTakeoff Subscription</h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-gutter-sm relative">
+        <div class="inline-flex items-center bg-dark-surface-container-low border border-dark-outline-variant rounded-sm p-gutter-xs gap-gutter-xs">
+          <button type="button" id="bill-monthly" onclick="setBilling(&#39;monthly&#39;)" class="px-gutter-md py-gutter-xs rounded-sm font-label text-label-md text-dark-on-surface-variant cursor-pointer">Monthly</button>
+          <button type="button" id="bill-annual" onclick="setBilling(&#39;annual&#39;)" class="px-gutter-md py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-md cursor-pointer">Annual · Save 20%</button>
+        </div>
+
+        <!-- Web3 Wallet Connect Button -->
+        <button type="button" id="wallet-btn" onclick="openWalletModal()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface font-mono text-mono-sm cursor-pointer transition-colors duration-state-change">
+          <span id="wallet-dot" class="w-2 h-2 rounded-full bg-dark-secondary" aria-hidden="true"></span>
+          <span class="material-symbols-outlined text-body-lg text-dark-primary" aria-hidden="true">account_balance_wallet</span>
+          <span id="wallet-btn-label" data-design-text-token="mono-sm">Connect Wallet</span>
+        </button>
+
+        <!-- Profile Icon + On-Click Drop-Down Topic Menu -->
+        <div class="relative">
+          <button type="button" id="profile-menu-btn" onclick="toggleProfileMenu()" aria-expanded="false" aria-controls="profile-topic-menu" aria-label="Open profile and topic menu" class="w-9 h-9 rounded-sm bg-dark-surface-container-low border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface flex items-center justify-center cursor-pointer transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">account_circle</span>
+          </button>
+
+          <div id="profile-topic-menu" hidden class="absolute right-0 top-11 w-72 bg-dark-surface-container border border-dark-outline-variant rounded-md z-50 overflow-hidden">
+            <div class="px-gutter-md py-gutter-sm bg-dark-surface-container-low border-b border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+              <div>
+                <span class="block font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Spatial Architect</span>
+                <span id="profile-wallet-status" class="block font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Wallet: Not Connected</span>
+              </div>
+              <span class="px-gutter-xs py-gutter-xs rounded-sm bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">PRJ-101</span>
+            </div>
+
+            <div class="p-gutter-xs flex flex-col gap-gutter-xs">
+              <span class="px-gutter-sm pt-gutter-xs font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">TOPIC DIRECTORY</span>
+              <a href="landing.html" class="flex items-center justify-between px-gutter-sm py-gutter-xs rounded-sm hover:bg-dark-surface-container-high text-dark-on-surface">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-body-lg text-dark-primary" aria-hidden="true">rocket_launch</span>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">Landing &amp; PDF Reel</span>
+                </span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Start</span>
+              </a>
+              <a href="spatial-canvas.html" class="flex items-center justify-between px-gutter-sm py-gutter-xs rounded-sm hover:bg-dark-surface-container-high text-dark-on-surface">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-body-lg text-dark-primary" aria-hidden="true">draw</span>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">2D/3D Spatial Takeoff</span>
+                </span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">AI Pencil</span>
+              </a>
+              <a href="point-cloud-forge.html" class="flex items-center justify-between px-gutter-sm py-gutter-xs rounded-sm hover:bg-dark-surface-container-high text-dark-on-surface">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-body-lg text-dark-primary" aria-hidden="true">grain</span>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">LiDAR &amp; Point Cloud Forge</span>
+                </span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">WebGPU</span>
+              </a>
+              <a href="bim-reconciliation.html" class="flex items-center justify-between px-gutter-sm py-gutter-xs rounded-sm hover:bg-dark-surface-container-high text-dark-on-surface">
+                <span class="flex items-center gap-gutter-sm">
+                  <span class="material-symbols-outlined text-body-lg text-dark-primary" aria-hidden="true">layers</span>
+                  <span class="font-label text-label-md" data-design-text-token="label-md">BIM Reconciliation</span>
+                </span>
+                <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">Tri-View</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 Plan Cards -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+      <!-- Starter -->
+      <div id="plan-starter" onclick="selectPlan(&#39;starter&#39;)" class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-lg cursor-pointer hover:border-dark-primary transition-colors duration-state-change">
+        <div class="flex flex-col gap-gutter-sm">
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">SOLO ESTIMATOR</span>
+          <h2 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Starter Studio</h2>
+          <div class="flex items-baseline gap-gutter-xs">
+            <span id="price-starter" class="font-headline text-headline-lg text-dark-on-surface tabular-nums" data-design-text-token="headline-lg">$39</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">/ seat / mo</span>
+          </div>
+          <ul class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-dark-outline-variant font-body text-body-md text-dark-on-surface-variant">
+            <li>Up to 50 PDF sheets / mo</li>
+            <li>2D AI Pencil &amp; Smart Snap</li>
+            <li>Standard CSV &amp; DXF export</li>
+          </ul>
+        </div>
+        <button type="button" class="w-full px-gutter-md py-gutter-sm rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-label text-label-md">Select Starter</button>
+      </div>
+
+      <!-- Pro Takeoff (Default Active) -->
+      <div id="plan-pro" onclick="selectPlan(&#39;pro&#39;)" class="bg-dark-surface-container border border-dark-primary rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-lg cursor-pointer transition-colors duration-state-change">
+        <div class="flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">RECOMMENDED</span>
+            <span class="px-gutter-xs py-gutter-xs rounded-sm bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">ACTIVE</span>
+          </div>
+          <h2 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Pro Takeoff</h2>
+          <div class="flex items-baseline gap-gutter-xs">
+            <span id="price-pro" class="font-headline text-headline-lg text-dark-primary tabular-nums" data-design-text-token="headline-lg">$119</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">/ seat / mo</span>
+          </div>
+          <ul class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-dark-outline-variant font-body text-body-md text-dark-on-surface">
+            <li>Unlimited PDF Blueprint Ingestion</li>
+            <li>WebGPU LiDAR Point Cloud Forge</li>
+            <li>BIM Tri-View &amp; Golden Thread</li>
+            <li>On-chain Web3 takeoff attestation</li>
+          </ul>
+        </div>
+        <button type="button" class="w-full px-gutter-md py-gutter-sm rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-md">Selected: Pro Takeoff</button>
+      </div>
+
+      <!-- Enterprise Swarm -->
+      <div id="plan-enterprise" onclick="selectPlan(&#39;enterprise&#39;)" class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-lg cursor-pointer hover:border-dark-primary transition-colors duration-state-change">
+        <div class="flex flex-col gap-gutter-sm">
+          <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">MULTI-NODE CLUSTER</span>
+          <h2 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Enterprise Swarm</h2>
+          <div class="flex items-baseline gap-gutter-xs">
+            <span id="price-enterprise" class="font-headline text-headline-lg text-dark-on-surface tabular-nums" data-design-text-token="headline-lg">$279</span>
+            <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">/ seat / mo</span>
+          </div>
+          <ul class="flex flex-col gap-gutter-xs pt-gutter-sm border-t border-dark-outline-variant font-body text-body-md text-dark-on-surface-variant">
+            <li>Dedicated Biological Swarm Nodes</li>
+            <li>Custom .acg Algorithm Mutations</li>
+            <li>Multi-org Web3 multisig treasury</li>
+          </ul>
+        </div>
+        <button type="button" class="w-full px-gutter-md py-gutter-sm rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-label text-label-md">Select Enterprise</button>
+      </div>
+    </section>
+
+    <!-- Checkout & Web3 Settlement Row -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+      <!-- Payment Method -->
+      <div class="lg:col-span-7 bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h3 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Settlement Method</h3>
+          <div class="inline-flex items-center gap-gutter-xs bg-dark-surface-container border border-dark-outline-variant rounded-sm p-gutter-xs">
+            <button type="button" id="pay-web3-btn" onclick="setPayMethod(&#39;web3&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-md cursor-pointer">Web3 USDC / ETH</button>
+            <button type="button" id="pay-card-btn" onclick="setPayMethod(&#39;card&#39;)" class="px-gutter-sm py-gutter-xs rounded-sm text-dark-on-surface-variant font-label text-label-md cursor-pointer">Corporate Card</button>
+          </div>
+        </div>
+
+        <div id="web3-pay-panel" class="bg-dark-surface-container border border-dark-outline-variant rounded-sm p-gutter-md flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Connected Web3 Wallet</span>
+            <button type="button" onclick="openWalletModal()" class="font-mono text-mono-sm text-dark-primary hover:underline cursor-pointer" data-design-text-token="mono-sm">Switch / Connect</button>
+          </div>
+          <p id="checkout-wallet-info" class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">No wallet connected yet. Click Connect Wallet to sign USDC settlement on Base or Ethereum.</p>
+        </div>
+
+        <div id="card-pay-panel" hidden class="bg-dark-surface-container border border-dark-outline-variant rounded-sm p-gutter-md grid grid-cols-2 gap-gutter-sm">
+          <div class="col-span-2 flex flex-col gap-gutter-xs">
+            <label for="card-num" class="font-label text-label-md text-dark-on-surface-variant" data-design-text-token="label-md">Card Number</label>
+            <input id="card-num" type="text" value="4242 •••• •••• 4242" class="bg-dark-surface-container-low border border-dark-outline-variant rounded-sm px-gutter-sm py-gutter-xs font-mono text-mono-sm text-dark-on-surface">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="card-exp" class="font-label text-label-md text-dark-on-surface-variant" data-design-text-token="label-md">Expiry</label>
+            <input id="card-exp" type="text" value="09 / 29" class="bg-dark-surface-container-low border border-dark-outline-variant rounded-sm px-gutter-sm py-gutter-xs font-mono text-mono-sm text-dark-on-surface">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="card-cvc" class="font-label text-label-md text-dark-on-surface-variant" data-design-text-token="label-md">CVC</label>
+            <input id="card-cvc" type="text" value="842" class="bg-dark-surface-container-low border border-dark-outline-variant rounded-sm px-gutter-sm py-gutter-xs font-mono text-mono-sm text-dark-on-surface">
+          </div>
+        </div>
+      </div>
+
+      <!-- Order Summary -->
+      <div class="lg:col-span-5 bg-dark-surface-container border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+        <h3 class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Order Summary</h3>
+        <div class="flex flex-col gap-gutter-xs border-b border-dark-outline-variant pb-gutter-md">
+          <div class="flex items-center justify-between">
+            <span id="summary-plan-name" class="font-body text-body-md text-dark-on-surface" data-design-text-token="body-md">Pro Takeoff (Annual)</span>
+            <span id="summary-plan-price" class="font-mono text-mono-md text-dark-on-surface tabular-nums" data-design-text-token="mono-md">$119.00 / mo</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">Default Project Binding</span>
+            <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">PRJ-101 · Farmhouse</span>
+          </div>
+        </div>
+        <button type="button" id="activate-btn" onclick="activateSubscription()" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-lg hover:bg-dark-primary-container hover:text-dark-on-primary-container cursor-pointer transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">verified</span>
+          <span id="activate-btn-label" data-design-text-token="label-lg">Activate Subscription</span>
+        </button>
+        <p id="activation-status" hidden class="font-mono text-mono-sm text-dark-primary text-center" data-design-text-token="mono-sm">Subscription active · Tx 0x9f2a...c41b confirmed. Launching Command Center...</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Web3 Wallet Modal (Shared) -->
+  <div id="wallet-modal" hidden class="fixed inset-0 z-50 bg-dark-surface-container-lowest/90 flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="wallet-modal-title">
+    <div class="bg-dark-surface-container border border-dark-outline-variant rounded-md w-full max-w-md overflow-hidden">
+      <div class="px-gutter-lg py-gutter-md border-b border-dark-outline-variant flex items-center justify-between">
+        <h2 id="wallet-modal-title" class="font-headline text-title-md text-dark-on-surface" data-design-text-token="title-md">Web3 Wallet Connection</h2>
+        <button type="button" onclick="closeWalletModal()" aria-label="Close wallet modal" class="text-dark-on-surface-variant hover:text-dark-on-surface cursor-pointer">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="p-gutter-lg flex flex-col gap-gutter-md">
+        <button type="button" onclick="connectWallet(&#39;MetaMask&#39;)" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-sm bg-dark-surface-container-low border border-dark-outline-variant hover:border-dark-primary cursor-pointer">
+          <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">MetaMask (EIP-1193)</span>
+          <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">CONNECT</span>
+        </button>
+        <button type="button" onclick="connectWallet(&#39;WalletConnect&#39;)" class="flex items-center justify-between px-gutter-md py-gutter-sm rounded-sm bg-dark-surface-container-low border border-dark-outline-variant hover:border-dark-primary cursor-pointer">
+          <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">WalletConnect v2</span>
+          <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">QR</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let billing = 'annual';
+    let selectedPlan = 'pro';
+    const PRICES = {
+      annual: { starter: 39, pro: 119, enterprise: 279 },
+      monthly: { starter: 49, pro: 149, enterprise: 349 }
+    };
+    const NAMES = { starter: 'Starter Studio', pro: 'Pro Takeoff', enterprise: 'Enterprise Swarm' };
+
+    function renderPlans() {
+      ['starter', 'pro', 'enterprise'].forEach((p) => {
+        document.getElementById('price-' + p).textContent = '$' + PRICES[billing][p];
+        const card = document.getElementById('plan-' + p);
+        card.className = p === selectedPlan
+          ? 'bg-dark-surface-container border border-dark-primary rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-lg cursor-pointer transition-colors duration-state-change'
+          : 'bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-lg cursor-pointer hover:border-dark-primary transition-colors duration-state-change';
+      });
+      document.getElementById('summary-plan-name').textContent = NAMES[selectedPlan] + (billing === 'annual' ? ' (Annual)' : ' (Monthly)');
+      document.getElementById('summary-plan-price').textContent = '$' + PRICES[billing][selectedPlan] + '.00 / mo';
+    }
+
+    function setBilling(mode) {
+      billing = mode;
+      document.getElementById('bill-annual').className = mode === 'annual'
+        ? 'px-gutter-md py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-md cursor-pointer'
+        : 'px-gutter-md py-gutter-xs rounded-sm font-label text-label-md text-dark-on-surface-variant cursor-pointer';
+      document.getElementById('bill-monthly').className = mode === 'monthly'
+        ? 'px-gutter-md py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-md cursor-pointer'
+        : 'px-gutter-md py-gutter-xs rounded-sm font-label text-label-md text-dark-on-surface-variant cursor-pointer';
+      renderPlans();
+    }
+
+    function selectPlan(plan) {
+      selectedPlan = plan;
+      renderPlans();
+    }
+
+    function setPayMethod(method) {
+      const web3Btn = document.getElementById('pay-web3-btn');
+      const cardBtn = document.getElementById('pay-card-btn');
+      if (method === 'web3') {
+        web3Btn.className = 'px-gutter-sm py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-md cursor-pointer';
+        cardBtn.className = 'px-gutter-sm py-gutter-xs rounded-sm text-dark-on-surface-variant font-label text-label-md cursor-pointer';
+        document.getElementById('web3-pay-panel').removeAttribute('hidden');
+        document.getElementById('card-pay-panel').setAttribute('hidden', '');
+      } else {
+        cardBtn.className = 'px-gutter-sm py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-md cursor-pointer';
+        web3Btn.className = 'px-gutter-sm py-gutter-xs rounded-sm text-dark-on-surface-variant font-label text-label-md cursor-pointer';
+        document.getElementById('card-pay-panel').removeAttribute('hidden');
+        document.getElementById('web3-pay-panel').setAttribute('hidden', '');
+      }
+    }
+
+    let activePayMethod = 'web3';
+    const _origSetPayMethod = setPayMethod;
+    setPayMethod = function(method) {
+      activePayMethod = method;
+      _origSetPayMethod(method);
+    };
+
+    function luhnCheck(num) {
+      const digits = num.replace(/\D/g, '');
+      if (digits.length < 13 || digits.length > 19) return false;
+      let sum = 0, alt = false;
+      for (let i = digits.length - 1; i >= 0; i--) {
+        let n = parseInt(digits[i], 10);
+        if (alt) { n *= 2; if (n > 9) n -= 9; }
+        sum += n;
+        alt = !alt;
+      }
+      return sum % 10 === 0;
+    }
+
+    function activateSubscription() {
+      const statusEl = document.getElementById('activation-status');
+      if (activePayMethod === 'card') {
+        const cardVal = (document.getElementById('card-num').value || '').replace(/[•\s]/g, '');
+        const expVal = (document.getElementById('card-exp').value || '').trim();
+        const cvcVal = (document.getElementById('card-cvc').value || '').trim();
+        if (cardVal.length >= 13 && !cardVal.includes('•') && !luhnCheck(cardVal)) {
+          statusEl.textContent = 'Invalid card number (Luhn check failed).';
+          statusEl.removeAttribute('hidden');
+          return;
+        }
+        if (!/^\d{2}\s*\/\s*\d{2}$/.test(expVal) || !/^\d{3,4}$/.test(cvcVal)) {
+          statusEl.textContent = 'Enter valid MM / YY expiry and 3-4 digit CVC.';
+          statusEl.removeAttribute('hidden');
+          return;
+        }
+      }
+      const bytes = new Uint8Array(4);
+      if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+      const txHex = '0x' + Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('') + '...c41b';
+      const entitlement = {
+        plan: selectedPlan,
+        name: NAMES[selectedPlan],
+        billing,
+        price: PRICES[billing][selectedPlan],
+        method: activePayMethod,
+        txHash: txHex,
+        activeAt: new Date().toISOString()
+      };
+      try { localStorage.setItem(OTCore.storageKeys.subscriptionTier, JSON.stringify(entitlement)); } catch (e) {}
+      statusEl.textContent = 'Subscription active (' + entitlement.name + ' · ' + txHex + '). Saved to workspace.';
+      statusEl.removeAttribute('hidden');
+      document.getElementById('activate-btn-label').textContent = 'Subscription Active';
+    }
+
+    function toggleProfileMenu() {
+      const menu = document.getElementById('profile-topic-menu');
+      const btn = document.getElementById('profile-menu-btn');
+      const isHidden = menu.hasAttribute('hidden');
+      if (isHidden) {
+        menu.removeAttribute('hidden');
+        btn.setAttribute('aria-expanded', 'true');
+      } else {
+        menu.setAttribute('hidden', '');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    function openWalletModal() { document.getElementById('wallet-modal').removeAttribute('hidden'); }
+    function closeWalletModal() { document.getElementById('wallet-modal').setAttribute('hidden', ''); }
+
+    function applyWalletUI(state) {
+      if (state && state.address) {
+        const short = state.address.slice(0, 6) + '...' + state.address.slice(-4);
+        document.getElementById('wallet-btn-label').textContent = short + ' · ' + state.network;
+        document.getElementById('wallet-dot').className = 'w-2 h-2 rounded-full bg-dark-primary';
+        document.getElementById('profile-wallet-status').textContent = 'Wallet: ' + short + ' (' + state.network + ')';
+        document.getElementById('checkout-wallet-info').textContent = 'Ready to settle ' + PRICES[billing][selectedPlan] + ' USDC from ' + short + ' on ' + state.network + '.';
+      }
+    }
+
+    async function connectWallet(provider) {
+      let address = '0x71C9F4B8A2D0E3199A4B';
+      if (provider === 'MetaMask' && typeof window.ethereum !== 'undefined') {
+        try {
+          const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+          if (accounts && accounts[0]) address = accounts[0];
+        } catch (err) {}
+      }
+      const state = { address, provider, network: 'Base' };
+      try { localStorage.setItem(OTCore.storageKeys.web3Wallet, JSON.stringify(state)); } catch (e) {}
+      applyWalletUI(state);
+      closeWalletModal();
+    }
+
+    (function init() {
+      try {
+        const raw = localStorage.getItem(OTCore.storageKeys.web3Wallet);
+        if (raw) applyWalletUI(JSON.parse(raw));
+        const savedProj = localStorage.getItem(OTCore.storageKeys.activeProject);
+        if (savedProj) {
+          var railEl = document.getElementById('rail-project-label');
+          if (railEl) railEl.textContent = savedProj;
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <script>
+    (function() {
+      function applyTheme(mode) {
+        var isVellum = mode === 'vellum';
+        document.documentElement.classList.toggle('vellum', isVellum);
+        document.documentElement.classList.toggle('dark', !isVellum);
+        document.querySelectorAll('[data-theme-btn]').forEach(function(btn) {
+          var active = btn.getAttribute('data-theme-btn') === mode;
+          btn.classList.toggle('bg-dark-primary-container', active);
+          btn.classList.toggle('text-dark-on-primary-container', active);
+          btn.classList.toggle('text-dark-on-surface-variant', !active);
+        });
+      }
+      window.setThemeMode = function(mode) {
+        try { localStorage.setItem(OTCore.storageKeys.themeMode, mode); } catch (e) {}
+        applyTheme(mode);
+      };
+      window.toggleThemeMode = function() {
+        var next = document.documentElement.classList.contains('vellum') ? 'dark' : 'vellum';
+        window.setThemeMode(next);
+      };
+      try {
+        var savedTheme = localStorage.getItem(OTCore.storageKeys.themeMode);
+        if (savedTheme === 'vellum' || savedTheme === 'dark') applyTheme(savedTheme);
+      } catch (e) {}
+      window.addEventListener('storage', function(ev) {
+        if (ev.key === OTCore.storageKeys.themeMode && ev.newValue) applyTheme(ev.newValue);
+      });
+    })();
+  </script>
+
+
+<script src="../ot-core.js"></script>
+<script src="../api.js"></script>
+<script>
+(function(){
+  var orig = window.activateSubscription;
+  window.activateSubscription = function() {
+    if (typeof orig === 'function') orig();
+    try {
+      var wallet = (JSON.parse(localStorage.getItem(OTCore.storageKeys.web3Wallet) || 'null') || {}).address;
+      if (wallet && window.OTAPI) {
+        OTAPI.scPurchase(wallet, 'BASE', 'year', '').then(function(r){
+          return OTAPI.scConfirm(r.purchase_id, '');
+        }).catch(function(){});
+      }
+    } catch (e) {}
+  };
+})();
+</script>
+</body></html>

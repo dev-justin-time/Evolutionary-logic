@@ -1,0 +1,109 @@
+{
+  "acg_version": "1.0",
+  "id": "ALGO-ICP-001",
+  "context_compression_prompt": "Iterative Closest Point: align two point clouds by repeatedly matching closest points and solving least-squares rigid transform until convergence.",
+  "mathematical_graph": {
+    "nodes": [
+      "SourceCloud",
+      "TargetCloud",
+      "Correspondences",
+      "Transform",
+      "AlignedCloud"
+    ],
+    "edges": [
+      {
+        "from": "SourceCloud",
+        "to": "Correspondences",
+        "transform": "NearestNeighbor"
+      },
+      {
+        "from": "Correspondences",
+        "to": "Transform",
+        "transform": "LeastSquares"
+      },
+      {
+        "from": "Transform",
+        "to": "AlignedCloud",
+        "transform": "Apply"
+      }
+    ]
+  },
+  "mutation_instructions": [
+    {
+      "trigger": "Poor convergence",
+      "action": "Use better initial guess or TEASER++ for outlier-robust alignment",
+      "math_shift": "local -> global"
+    }
+  ],
+  "tensor_bindings": {
+    "inputs": {
+      "source": {
+        "dtype": "float32",
+        "shape": [
+          "N",
+          "3"
+        ],
+        "backend": "CPU"
+      },
+      "target": {
+        "dtype": "float32",
+        "shape": [
+          "M",
+          "3"
+        ],
+        "backend": "CPU"
+      }
+    },
+    "outputs": {
+      "transform": {
+        "dtype": "float32",
+        "shape": [
+          "4",
+          "4"
+        ],
+        "backend": "CPU"
+      },
+      "error": {
+        "dtype": "float32",
+        "shape": [
+          "1"
+        ],
+        "backend": "CPU"
+      }
+    }
+  },
+  "taxonomy": [
+    "Spatial",
+    "PointCloud",
+    "Registration"
+  ],
+  "computational_role": "IterativeSolver",
+  "math_foundation": "Least-squares rigid registration via alternating correspondence and transform (Besl & McKay 1992).",
+  "core_equation": "T* = argmin sum ||R p_i + t - q_i||^2",
+  "conflicts": [
+    "Local minima",
+    "Requires good initialization",
+    "Sensitive to outliers"
+  ],
+  "limitations": "Converges to local optimum; use robust variant for outlier-heavy scenes",
+  "overlooked_use_cases": [
+    "Aligning LiDAR scans for site model reconstruction"
+  ],
+  "learning_vector_space": "spatial-registration",
+  "paper_lineage": [
+    "Besl, P. J. and McKay, N. D. (1992). A Method for Registration of 3-D Shapes. IEEE TPAMI, 14(2), 239-256."
+  ],
+  "related_abilities": [
+    "LogicalAbility",
+    "SpatialAbility"
+  ],
+  "related_blocks": [
+    "icp"
+  ],
+  "related_artifacts": [
+    "ALGO-ICP-001"
+  ],
+  "location": "",
+  "state": "",
+  "jurisdiction": ""
+}

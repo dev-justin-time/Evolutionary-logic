@@ -1,0 +1,98 @@
+{
+  "acg_version": "1.0",
+  "id": "ALGO-CONST-CVBOUNDARY-001",
+  "context_compression_prompt": "Boundary detection via computer vision: delineate infrastructure element shapes from 2D PDF drawings, eliminating redundant lines, for automated area QTO.",
+  "mathematical_graph": {
+    "nodes": [
+      "PDFDrawing",
+      "LineFiltering",
+      "BoundaryDetection",
+      "AreaCalculation",
+      "QTOArea"
+    ],
+    "edges": [
+      {
+        "from": "PDFDrawing",
+        "to": "LineFiltering",
+        "transform": "RemoveRedundant"
+      },
+      {
+        "from": "LineFiltering",
+        "to": "BoundaryDetection",
+        "transform": "DetectContour"
+      },
+      {
+        "from": "BoundaryDetection",
+        "to": "AreaCalculation",
+        "transform": "Shoelace"
+      },
+      {
+        "from": "AreaCalculation",
+        "to": "QTOArea",
+        "transform": "Report"
+      }
+    ]
+  },
+  "mutation_instructions": [
+    {
+      "trigger": "Low accuracy",
+      "action": "Improve line classification",
+      "math_shift": "heuristic -> learned"
+    }
+  ],
+  "tensor_bindings": {
+    "inputs": {
+      "drawing": {
+        "dtype": "image",
+        "shape": [
+          "H",
+          "W"
+        ],
+        "backend": "CPU"
+      }
+    },
+    "outputs": {
+      "area": {
+        "dtype": "float32",
+        "shape": [
+          "1"
+        ],
+        "backend": "CPU"
+      }
+    }
+  },
+  "taxonomy": [
+    "Construction",
+    "ComputerVision",
+    "QTO",
+    "2DDrawings"
+  ],
+  "computational_role": "Detector",
+  "math_foundation": "CV boundary detection for irregular areas (Purdue CIB 2026).",
+  "core_equation": "A = 1/2 |sum (x_i y_{i+1} - x_{i+1} y_i)|",
+  "conflicts": [
+    "Dashed/measurement lines",
+    "Complex geometries"
+  ],
+  "limitations": "94.1% accuracy, ~99% time reduction vs manual",
+  "overlooked_use_cases": [
+    "Bridge deck area takeoff from PDFs"
+  ],
+  "learning_vector_space": "construction-cv",
+  "paper_lineage": [
+    "Purdue CIB Conferences (2026). Automatic Quantity Takeoff for Irregular Areas from 2D Drawings."
+  ],
+  "related_abilities": [
+    "ValidationAbility",
+    "SpatialAbility"
+  ],
+  "related_blocks": [
+    "cv_boundary"
+  ],
+  "related_artifacts": [
+    "ALGO-CONST-CVBOUNDARY-001"
+  ],
+  "location": "",
+  "state": "",
+  "jurisdiction": ""
+}

@@ -1,0 +1,91 @@
+{
+  "acg_version": "1.0",
+  "id": "ALGO-NLP-HMM-001",
+  "context_compression_prompt": "Hidden Markov Model for named entity recognition: tag work-description tokens with construction activity, material, component, unit entities.",
+  "mathematical_graph": {
+    "nodes": [
+      "Tokens",
+      "EmissionProb",
+      "TransitionProb",
+      "ViterbiPath",
+      "Entities"
+    ],
+    "edges": [
+      {
+        "from": "Tokens",
+        "to": "EmissionProb",
+        "transform": "Score"
+      },
+      {
+        "from": "EmissionProb",
+        "to": "ViterbiPath",
+        "transform": "Decode"
+      },
+      {
+        "from": "ViterbiPath",
+        "to": "Entities",
+        "transform": "Extract"
+      }
+    ]
+  },
+  "mutation_instructions": [
+    {
+      "trigger": "Low F1 on rare entities",
+      "action": "Add active learning labels",
+      "math_shift": "supervised -> semi-supervised"
+    }
+  ],
+  "tensor_bindings": {
+    "inputs": {
+      "tokens": {
+        "dtype": "int32",
+        "shape": [
+          "T"
+        ],
+        "backend": "CPU"
+      }
+    },
+    "outputs": {
+      "tags": {
+        "dtype": "int32",
+        "shape": [
+          "T"
+        ],
+        "backend": "CPU"
+      }
+    }
+  },
+  "taxonomy": [
+    "NLP",
+    "InformationExtraction",
+    "QTO"
+  ],
+  "computational_role": "SequenceTagger",
+  "math_foundation": "HMM-based NER for construction work descriptions (MDPI Buildings 2022).",
+  "core_equation": "P(tag_i | tag_{i-1}) * P(word_i | tag_i)",
+  "conflicts": [
+    "Data sparsity",
+    "Domain vocabulary"
+  ],
+  "limitations": "Outperformed CRF/Bi-LSTM/Bi-LSTM+CRF by ~5% F1 in the study",
+  "overlooked_use_cases": [
+    "Automating quantity takeoff from work descriptions"
+  ],
+  "learning_vector_space": "nlp-qto",
+  "paper_lineage": [
+    "MDPI Buildings (2022). Towards Automated Construction Quantity Take-Off: NLP and Rule-Based IE from Work Descriptions. 12(3), 354."
+  ],
+  "related_abilities": [
+    "NlpAbility",
+    "ValidationAbility"
+  ],
+  "related_blocks": [
+    "hmm_ner"
+  ],
+  "related_artifacts": [
+    "ALGO-NLP-HMM-001"
+  ],
+  "location": "",
+  "state": "",
+  "jurisdiction": ""
+}

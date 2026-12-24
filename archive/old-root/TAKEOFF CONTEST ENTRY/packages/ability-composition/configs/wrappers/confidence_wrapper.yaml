@@ -1,0 +1,9 @@
+# packages/ability-composition/configs/wrappers/confidence_wrapper.yaml
+# Meta-ability: attaches a confidence score (0.0-1.0) to any ability result.
+name: "ConfidenceWrapperAbility"
+description: "Composite abilities report weighted min confidence of children."
+wraps: "*"
+params:
+  source_field: "result"
+  output_field: "confidence"
+  threshold: 0.7

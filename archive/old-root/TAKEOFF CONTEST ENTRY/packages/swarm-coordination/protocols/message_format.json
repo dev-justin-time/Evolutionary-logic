@@ -1,0 +1,18 @@
+{
+  "description": "Structured message schema",
+  "fields": {
+    "sender": "string",
+    "receiver": "string",
+    "message_type": "string",
+    "payload": "any",
+    "timestamp": "number",
+    "priority": "integer"
+  },
+  "message_types": [
+    "task_assignment",
+    "result_submission",
+    "status_update",
+    "help_request",
+    "consensus_vote"
+  ]
+}
