@@ -17,6 +17,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 import time
 import collections
+import uuid
 import fitz
 import csv
 import logging
@@ -131,6 +132,19 @@ async def metrics_middleware(request: Request, call_next):
     resp = await call_next(request)
     _METRICS[f"status:{resp.status_code}"] += 1
     return resp
+
+
+@app.middleware("http")
+async def request_id_middleware(request: Request, call_next):
+    rid = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+    request.state.request_id = rid
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = rid
+    try:
+        logger.info("request %s %s -> %s", rid, request.url.path, response.status_code)
+    except Exception:
+        pass
+    return response
 
 @app.get("/health")
 def health():
@@ -532,9 +546,11 @@ def hardware_select(payload: dict):
     # Rust optimizer not exposed via Python; return a heuristic
     data_size = int(payload.get("data_size", 0))
     is_ml = bool(payload.get("is_ml", False))
-    if is_ml:
+    tpu_available = os.getenv("OT_TPU_AVAILABLE", "").lower() in ("1", "true", "yes")
+    gpu_available = os.getenv("OT_GPU_AVAILABLE", "").lower() in ("1", "true", "yes")
+    if is_ml and tpu_available:
         target = "tpu"
-    elif data_size > 1_000_000:
+    elif data_size > 1_000_000 and gpu_available:
         target = "gpu"
     else:
         target = "cpu"
@@ -544,10 +560,19 @@ def hardware_select(payload: dict):
 @app.post("/formula/evaluate")
 def formula_evaluate(payload: dict):
     try:
-        # simple formula-memory eval fallback
+        import ast
         expr = payload.get("expression", "")
-        ctx = payload.get("context", {})
-        result = eval(expr, {"__builtins__": {}}, ctx) if expr else None
+        ctx = payload.get("context", {}) or {}
+        if not expr:
+            return {"result": None}
+        node = ast.parse(expr, mode="eval")
+        # only allow arithmetic and names present in ctx
+        for n in ast.walk(node):
+            if isinstance(n, (ast.Call, ast.Attribute, ast.Subscript, ast.Lambda, ast.FunctionDef)):
+                raise ValueError("disallowed expression")
+            if isinstance(n, ast.Name) and n.id not in ctx:
+                raise ValueError("unknown variable: %s" % n.id)
+        result = eval(compile(node, "<expr>", "eval"), {"__builtins__": {}}, ctx)
         return {"result": result}
     except Exception as e:
         return {"status": "unavailable", "detail": str(e)}
@@ -587,6 +612,14 @@ def tracking_create(payload: dict):
         if art is None:
             return {"status": "unavailable", "detail": "Artifact model mismatch"}
         created = t.create(art)
+        # persist to shared archive storage when available
+        try:
+            from models import PersistentArchive
+            pa = PersistentArchive(db_path=os.getenv("ARCHIVE_DB_PATH", "archive.db"))
+            if hasattr(pa, "store_artifact"):
+                pa.store_artifact(payload)
+        except Exception:
+            pass
         return {"artifact": created.__dict__ if hasattr(created, "__dict__") else str(created)}
     except Exception as e:
         return {"status": "unavailable", "detail": str(e)}
@@ -1362,4 +1395,3 @@ if __name__ == "__main__":
     import uvicorn
 
     uvicorn.run(app, host="0.0.0.0", port=8000)
-PY

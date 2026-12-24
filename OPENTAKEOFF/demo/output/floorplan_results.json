@@ -1,0 +1,92 @@
+[
+  {
+    "file": "Blueprints - Carriage House 1.pdf",
+    "page": 1,
+    "room_count": 14,
+    "detection_method": "cv_fallback",
+    "image_size": [
+      3300,
+      2550
+    ]
+  },
+  {
+    "file": "Blueprints - Carriage House 1.pdf",
+    "page": 2,
+    "room_count": 5,
+    "detection_method": "cv_fallback",
+    "image_size": [
+      3300,
+      2550
+    ]
+  },
+  {
+    "file": "Blueprints - Carriage House 1.pdf",
+    "page": 3,
+    "room_count": 2,
+    "detection_method": "cv_fallback",
+    "image_size": [
+      3300,
+      2550
+    ]
+  },
+  {
+    "file": "Blueprints - Carriage House 2.pdf",
+    "page": 1,
+    "room_count": 15,
+    "detection_method": "cv_fallback",
+    "image_size": [
+      3300,
+      2550
+    ]
+  },
+  {
+    "file": "Blueprints - Carriage House 2.pdf",
+    "page": 2,
+    "room_count": 7,
+    "detection_method": "cv_fallback",
+    "image_size": [
+      3300,
+      2550
+    ]
+  },
+  {
+    "file": "Blueprints - Carriage House 2.pdf",
+    "page": 3,
+    "room_count": 4,
+    "detection_method": "cv_fallback",
+    "image_size": [
+      3300,
+      2550
+    ]
+  },
+  {
+    "file": "Southern Farmhouse - Drawing Set - Jay Osborne 2023-02-01.pdf",
+    "page": 1,
+    "room_count": 12,
+    "detection_method": "cv_fallback",
+    "image_size": [
+      1650,
+      1275
+    ]
+  },
+  {
+    "file": "Southern Farmhouse - Drawing Set - Jay Osborne 2023-02-01.pdf",
+    "page": 2,
+    "room_count": 1,
+    "detection_method": "cv_fallback",
+    "image_size": [
+      1650,
+      1275
+    ]
+  },
+  {
+    "file": "Southern Farmhouse - Drawing Set - Jay Osborne 2023-02-01.pdf",
+    "page": 3,
+    "room_count": 0,
+    "detection_method": "cv_fallback",
+    "image_size": [
+      1650,
+      1275
+    ]
+  }
+]

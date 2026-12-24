@@ -51,10 +51,10 @@ OpenTakeoff Pro is a multi-package research shell. All package modules are now w
 
 ## 7. Observability
 
-- No metrics endpoint (Prometheus or similar).
-- No tracing.
-- logging_config exists but is not wired into api_server.py.
-- No alerting.
+- Metrics endpoint (/metrics) exists.
+- Request ID middleware added (X-Request-ID) with per-request logging.
+- logging_config wired into api_server.py.
+- No distributed tracing or alerting yet.
 - Result: Not production-ready.
 
 ## 8. Performance
@@ -105,6 +105,12 @@ Remaining gaps: HTTPS certificates must be provisioned; Docker daemon was not ru
 - Improve ONNX model or rely on CV fallback with documented accuracy.
 - Add rollback and versioning automation.
 - Document .env variables and setup steps.
+
+## 14. Gap Logic
+
+- Logic gaps and use-case gaps are documented in GAP_LOGIC.MD.
+- 66 of 79 frontend API methods are unused by any page.
+- Many package functions return placeholders or None.
 
 ## 13. What is ready
 

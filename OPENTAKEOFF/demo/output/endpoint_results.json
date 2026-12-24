@@ -1,0 +1,182 @@
+[
+  {
+    "method": "GET",
+    "path": "/health",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "GET",
+    "path": "/metrics",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "GET",
+    "path": "/logic-blocks",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "POST",
+    "path": "/logic-blocks/run",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "POST",
+    "path": "/hardware/select",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "POST",
+    "path": "/formula/evaluate",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "GET",
+    "path": "/bim/quantities",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "GET",
+    "path": "/artifacts",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "POST",
+    "path": "/swarm/allocate",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "POST",
+    "path": "/feedback/anomaly",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "POST",
+    "path": "/bot/takeoff",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "POST",
+    "path": "/bot/estimate",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "POST",
+    "path": "/swarm/consensus",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "POST",
+    "path": "/feedback/monitor",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "GET",
+    "path": "/marketplace/list",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "POST",
+    "path": "/memory/search",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "POST",
+    "path": "/evolution/step",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "POST",
+    "path": "/distillation/run",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "POST",
+    "path": "/human-loop/submit",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "GET",
+    "path": "/rust-abilities",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "POST",
+    "path": "/competition/run",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "POST",
+    "path": "/swarm-agent/send",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "GET",
+    "path": "/license/flags",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "GET",
+    "path": "/storage/status",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "POST",
+    "path": "/bot/rfi",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "POST",
+    "path": "/bot/scheduler",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "POST",
+    "path": "/rl/act",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "GET",
+    "path": "/auth/secret-key",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "POST",
+    "path": "/graphql/query",
+    "status": 200,
+    "ok": true
+  },
+  {
+    "method": "POST",
+    "path": "/kb/export",
+    "status": 200,
+    "ok": true
+  }
+]
