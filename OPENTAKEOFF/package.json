@@ -1,0 +1,11 @@
+{
+  "name": "opentakeoff-frontend",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node scripts/build-frontend.js",
+    "minify": "node scripts/build-frontend.js"
+  },
+  "devDependencies": {
+    "terser": "^5.51.4"
+  }
+}

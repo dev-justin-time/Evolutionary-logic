@@ -32,13 +32,15 @@ impl ComputeBackend for CpuBackend {
 
 pub struct Hal {
     pub gpu_available: bool,
+    pub tpu_available: bool,
 }
 
 impl Hal {
-    pub fn new(gpu_available: bool) -> Self { Self { gpu_available } }
+    pub fn new(gpu_available: bool) -> Self { Self { gpu_available, tpu_available: false } }
+    pub fn new_with(gpu_available: bool, tpu_available: bool) -> Self { Self { gpu_available, tpu_available } }
 
     pub fn select_target(&self, data_size: usize, is_ml: bool) -> HardwareTarget {
-        if is_ml { return HardwareTarget::Tpu; }
+        if is_ml && self.tpu_available { return HardwareTarget::Tpu; }
         if data_size > 10_000 && self.gpu_available { return HardwareTarget::Gpu; }
         HardwareTarget::Cpu
     }

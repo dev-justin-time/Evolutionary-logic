@@ -1,40 +1,14 @@
 name: OpenTakeoff Pro
-version: 0.1.0
+version: 1.0.0
 services:
-  - name: logic-blocks
-    type: rust
-    path: packages/logic-blocks
-    build: cargo build --release
-    artifact: target/release/liblogic_blocks.so
-  - name: formula-memory
-    type: rust
-    path: packages/formula-memory
-    build: cargo build --release
-  - name: hardware-optimizer
-    type: rust
-    path: packages/hardware-optimizer
-    build: cargo build --release
-  - name: ability-composition
-    type: rust
-    path: packages/ability-composition
-    build: cargo build --release
-  - name: bot-evolution
+  - name: api
     type: python
-    path: packages/bot-evolution
-    run: python -m src.service
-  - name: swarm-coordination
-    type: python
-    path: packages/swarm-coordination
-    run: python -m src.service
-  - name: master-archive
-    type: python
-    path: packages/master-archive
-    run: python -m src.service
-  - name: feedback-loop
-    type: python
-    path: packages/feedback-loop
-    run: python -m src.service
+    path: .
+    build: docker build -t opentakeoff .
+    run: uvicorn tools.api_server:app --host 0.0.0.0 --port 8000
+    health: /health
+    metrics: /metrics
 shared:
   database: OPENTAKEOFF_DB_PATH
-  secret_manager: env_or_vault
+  secret_manager: env
   reverse_proxy: nginx

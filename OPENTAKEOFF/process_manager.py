@@ -16,9 +16,11 @@ class ProcessManager:
     def start(self, name: str) -> None:
         if name in self.procs:
             return
-        path = os.path.join(ROOT, "packages", name)
-        cmd = [sys.executable, "-c", "import time; time.sleep(3600)"]
-        self.procs[name] = subprocess.Popen(cmd, cwd=path)
+        path = os.path.join(ROOT, "packages", name, "src")
+        cmd = [sys.executable, "-m", "service"]
+        env = dict(os.environ)
+        env["PYTHONPATH"] = os.pathsep.join([ROOT, path, env.get("PYTHONPATH", "")])
+        self.procs[name] = subprocess.Popen(cmd, cwd=path, env=env)
 
     def start_all(self) -> None:
         for name in PACKAGES:
@@ -28,10 +30,20 @@ class ProcessManager:
         p = self.procs.pop(name, None)
         if p:
             p.terminate()
+            try:
+                p.wait(timeout=5)
+            except Exception:
+                p.kill()
 
     def stop_all(self) -> None:
         for name in list(self.procs):
             self.stop(name)
 
     def status(self) -> List[str]:
-        return list(self.procs.keys())
+        alive = []
+        for name, p in list(self.procs.items()):
+            if p.poll() is None:
+                alive.append(name)
+            else:
+                self.procs.pop(name, None)
+        return alive

@@ -127,7 +127,13 @@ def _rooms_cv(img):
     return rooms
 
 
+_CACHE = {}
+_CACHE_MAX = 16
+
 def run_inference(image_bytes):
+    key = hash(image_bytes)
+    if key in _CACHE:
+        return _CACHE[key]
     if cv2 is None:
         raise RuntimeError("opencv (cv2) is required")
     arr = np.frombuffer(image_bytes, dtype=np.uint8)
@@ -153,7 +159,7 @@ def run_inference(image_bytes):
     unique, counts = np.unique(mask, return_counts=True)
     class_pixels = {CLASS_NAMES.get(int(u), str(int(u))): int(c) for u, c in zip(unique, counts)}
 
-    return {
+    result = {
         "image_size": [orig_w, orig_h],
         "model_input": [512, 512],
         "room_count": len(rooms),
@@ -161,3 +167,7 @@ def run_inference(image_bytes):
         "class_pixels": class_pixels,
         "detection_method": method,
     }
+    if len(_CACHE) >= _CACHE_MAX:
+        _CACHE.pop(next(iter(_CACHE)))
+    _CACHE[key] = result
+    return result

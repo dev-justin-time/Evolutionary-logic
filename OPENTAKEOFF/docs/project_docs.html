@@ -45,7 +45,7 @@ li { margin: 2px 0; }
 <h2 id="systems">2. Systems (Biological Levels)</h2>
 <table>
 <tr><th>Level</th><th>Package</th><th>Role</th><th>Status</th></tr>
-<tr><td>DNA block</td><td>logic-blocks</td><td>Atomic compute units, versioned, composable</td><td>Partial: ~15 blocks, placeholders in vision/spatial</td></tr>
+<tr><td>DNA block</td><td>logic-blocks</td><td>Atomic compute units, versioned, composable</td><td>16 blocks; PolygonIntersectionBlock returns real polygon; vision blocks still placeholders</td></tr>
 <tr><td>Cell</td><td>ability-composition</td><td>Stacked abilities with resource allocation</td><td>Partial: 19 abilities, mostly canned returns</td></tr>
 <tr><td>Tissue</td><td>bot-evolution</td><td>Specialized bots</td><td>Partial: bots are shells, ClashBot flags all pairs</td></tr>
 <tr><td>Organ</td><td>swarm-coordination</td><td>Decentralized multi-bot swarm</td><td>Partial: in-memory, simplified consensus</td></tr>
@@ -73,7 +73,7 @@ li { margin: 2px 0; }
 <p>Key types: LogicBlock trait, BlockRegistry, BlockChain, RecombinationTracker, Accelerator, HardwareTarget.</p>
 <p>Shortfalls:</p>
 <ul>
-<li>Only 15 blocks; prompt asks for 50+.</li>
+<li>16 blocks registered (added PolygonIntersectionBlock returning the intersection polygon).</li>
 <li>Vision blocks (EdgeDetect, Contour, OCR) are placeholders.</li>
 <li>IntersectionBlock always returns false.</li>
 <li>VertexSortBlock sorts by x then y, not counter-clockwise.</li>
@@ -287,19 +287,19 @@ li { margin: 2px 0; }
 <tr><td>Swarm and Compute</td><td>Hardware and AI monitoring.</td><td>Hardware telemetry, Leaderboard, Experiment Log.</td></tr>
 <tr><td>Websim API Manager</td><td>Manage and test Websim REST and client APIs.</td><td>Endpoint browser, request builder, response viewer, realtime comment tools.</td></tr>
 </table>
-<p>GUI is a planned layer; no frontend assets exist yet in the repository.</p>
+<p>Frontend assets now exist under frontend/ and frontend/pages/. All 16 pages use ot-core.js and api.js. Endpoints are served by tools/api_server.py.</p>
 
 <h2 id="gaps">10. Cross-Cutting Gaps and Shortfalls</h2>
 <ul>
 <li>No integration tests across packages.</li>
-<li>No frontend assets or end-to-end Rust/Python bridge.</li>
+<li>Frontend assets and an end-to-end Rust/Python bridge now exist (logic-blocks cdylib via ctypes; FastAPI wraps all packages).</li>
 <li>CI pipeline present at .github/workflows/ci.yml (Rust build/test + Python compile/test).</li>
 <li>Persistence: master-archive now has optional SQLite store (env ARCHIVE_DB_PATH); other Python packages still in-memory.</li>
 <li>Auth: master-archive secret now comes from env ARCHIVE_SECRET_KEY or a runtime random token (no hard-coded default).</li>
-<li>Many modules are stubs or placeholders.</li>
+<li>All package modules are now wired into FastAPI (UNWIRED.MD shows 0 unwired). Some modules remain simplified implementations.</li>
 <li>GPU/TPU/FPGA targets are minimal.</li>
-<li>Spatial/LiDAR/3D rendering algorithms exist only as ACG documents; no runtime implementation.</li>
-<li>GUI architecture (Golden Thread, 7 pages) is documented only; no frontend assets exist.</li>
+<li>Spatial/LiDAR/3D rendering algorithms exist as ACG documents; LiDAR processing and 2D-to-3D conversion are implemented in frontend JS (lidar-processing.js, spatial-conversion.js).</li>
+<li>GUI architecture implemented as 16 HTML pages under frontend/pages/ using ot-core.js and api.js.</li>
 <li>NLP is keyword-only, not semantic.</li>
 <li>Consensus and networking are simplified.</li>
 <li>Dashboard impact metrics are hardcoded.</li>

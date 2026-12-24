@@ -14,7 +14,7 @@ def _lib_path() -> Path | None:
     candidates = []
     for up in range(2, 8):
         root = here.parents[up]
-        for profile in ("debug", "release"):
+        for profile in ("release", "debug"):
             for name in ("logic_blocks.dll", "liblogic_blocks.so", "liblogic_blocks.dylib"):
                 candidates.append(root / "packages" / "logic-blocks" / "target" / profile / "deps" / name)
                 candidates.append(root / "packages" / "logic-blocks" / "target" / profile / name)

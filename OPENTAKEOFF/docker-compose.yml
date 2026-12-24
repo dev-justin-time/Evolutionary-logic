@@ -1,5 +1,22 @@
 version: "3.9"
 services:
+  api:
+    build: .
+    environment:
+      - OPENTAKEOFF_DB_PATH=/data/opentakeoff.db
+      - ARCHIVE_SECRET_KEY=${ARCHIVE_SECRET_KEY}
+      - OT_CORS_ORIGINS=${OT_CORS_ORIGINS:-http://localhost:8000}
+      - OT_ENV=production
+    volumes:
+      - shared-data:/data
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
   nginx:
     image: nginx:alpine
     ports:
@@ -7,32 +24,9 @@ services:
       - "443:443"
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./frontend:/usr/share/nginx/html:ro
     depends_on:
-      - master-archive
-  master-archive:
-    build: ./packages/master-archive
-    environment:
-      - OPENTAKEOFF_DB_PATH=/data/opentakeoff.db
-      - ARCHIVE_SECRET_KEY=${ARCHIVE_SECRET_KEY}
-    volumes:
-      - shared-data:/data
-  bot-evolution:
-    build: ./packages/bot-evolution
-    environment:
-      - OPENTAKEOFF_DB_PATH=/data/opentakeoff.db
-    volumes:
-      - shared-data:/data
-  swarm-coordination:
-    build: ./packages/swarm-coordination
-    environment:
-      - OPENTAKEOFF_DB_PATH=/data/opentakeoff.db
-    volumes:
-      - shared-data:/data
-  feedback-loop:
-    build: ./packages/feedback-loop
-    environment:
-      - OPENTAKEOFF_DB_PATH=/data/opentakeoff.db
-    volumes:
-      - shared-data:/data
+      - api
+
 volumes:
   shared-data:
