@@ -1,9 +1,0 @@
-# packages/ability-composition/configs/wrappers/resilience_wrapper.yaml
-# Meta-ability: CPU fallback on GPU OOM/panic.
-name: "ResilienceWrapperAbility"
-description: "Wraps a GPU-targeted ability; on OOM/panic retries on CPU impl."
-wraps: "*"
-params:
-  primary_target: "gpu"
-  fallback_target: "cpu"
-  log_to: "feedback-loop"

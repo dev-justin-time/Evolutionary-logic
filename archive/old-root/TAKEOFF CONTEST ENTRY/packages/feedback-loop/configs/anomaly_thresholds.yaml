@@ -1,8 +1,0 @@
-# feedback-loop anomaly thresholds (config-level)
-z_score_warning: 2.0
-z_score_critical: 3.0
-metric_window: 50
-min_samples: 10
-rollback_on_regression: true
-promotion_rating_threshold: 4.5
-promotion_usage_threshold: 100

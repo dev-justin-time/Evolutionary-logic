@@ -1,9 +1,0 @@
-# packages/ability-composition/configs/wrappers/cache_wrapper.yaml
-# Meta-ability: wraps any high-compute ability with read-through cache.
-name: "CacheWrapperAbility"
-description: "Hashes inputs; returns cached output on hit, else executes, caches, returns."
-wraps: "*"
-params:
-  cache_backend: "formula-memory"
-  ttl_seconds: 3600
-  key_hash: "sha256"
