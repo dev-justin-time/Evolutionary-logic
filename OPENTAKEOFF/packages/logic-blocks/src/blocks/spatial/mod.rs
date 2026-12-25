@@ -355,3 +355,258 @@ fn intersect_seg(p1: (f64, f64), p2: (f64, f64), p3: (f64, f64), p4: (f64, f64))
     let t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / denom;
     (x1 + t * (x2 - x1), y1 + t * (y2 - y1))
 }
+
+pub struct PerimeterBlock;
+impl LogicBlock for PerimeterBlock {
+    fn input_schema(&self) -> Schema {
+        Schema::new(vec![FieldSpec { name: "polygon".into(), ty: DataType::Polygon }])
+    }
+    fn output_schema(&self) -> Schema {
+        Schema::new(vec![FieldSpec { name: "perimeter".into(), ty: DataType::Number }])
+    }
+    fn compute(&self, input: &DataValue) -> Result<DataValue, BlockError> {
+        if let DataValue::Polygon(pts) = input {
+            let n = pts.len();
+            if n < 2 { return Ok(DataValue::Number(0.0)); }
+            let mut sum = 0.0;
+            for i in 0..n {
+                let (x1, y1) = pts[i];
+                let (x2, y2) = pts[(i + 1) % n];
+                sum += ((x2 - x1).powi(2) + (y2 - y1).powi(2)).sqrt();
+            }
+            return Ok(DataValue::Number(sum));
+        }
+        Err(BlockError::InvalidInput("expected polygon".into()))
+    }
+    fn metadata(&self) -> Metadata {
+        Metadata {
+            name: "PerimeterBlock".into(),
+            version: Version::new(1, 0, 0),
+            category: BlockCategory::Spatial,
+            description: "Polygon perimeter".into(),
+            author: "opentakeoff".into(),
+            tags: vec!["spatial".into(), "perimeter".into()],
+        }
+    }
+}
+
+pub struct CentroidBlock;
+impl LogicBlock for CentroidBlock {
+    fn input_schema(&self) -> Schema {
+        Schema::new(vec![FieldSpec { name: "polygon".into(), ty: DataType::Polygon }])
+    }
+    fn output_schema(&self) -> Schema {
+        Schema::new(vec![FieldSpec { name: "centroid".into(), ty: DataType::Point2D }])
+    }
+    fn compute(&self, input: &DataValue) -> Result<DataValue, BlockError> {
+        if let DataValue::Polygon(pts) = input {
+            let n = pts.len();
+            if n == 0 { return Ok(DataValue::Vector(vec![0.0, 0.0])); }
+            let cx = pts.iter().map(|p| p.0).sum::<f64>() / n as f64;
+            let cy = pts.iter().map(|p| p.1).sum::<f64>() / n as f64;
+            return Ok(DataValue::Vector(vec![cx, cy]));
+        }
+        Err(BlockError::InvalidInput("expected polygon".into()))
+    }
+    fn metadata(&self) -> Metadata {
+        Metadata {
+            name: "CentroidBlock".into(),
+            version: Version::new(1, 0, 0),
+            category: BlockCategory::Spatial,
+            description: "Polygon centroid".into(),
+            author: "opentakeoff".into(),
+            tags: vec!["spatial".into(), "centroid".into()],
+        }
+    }
+}
+
+pub struct BoundingBoxBlock;
+impl LogicBlock for BoundingBoxBlock {
+    fn input_schema(&self) -> Schema {
+        Schema::new(vec![FieldSpec { name: "polygon".into(), ty: DataType::Polygon }])
+    }
+    fn output_schema(&self) -> Schema {
+        Schema::new(vec![FieldSpec { name: "bbox".into(), ty: DataType::Vector }])
+    }
+    fn compute(&self, input: &DataValue) -> Result<DataValue, BlockError> {
+        if let DataValue::Polygon(pts) = input {
+            if pts.is_empty() { return Ok(DataValue::Vector(vec![0.0, 0.0, 0.0, 0.0])); }
+            let mut minx = f64::INFINITY;
+            let mut miny = f64::INFINITY;
+            let mut maxx = f64::NEG_INFINITY;
+            let mut maxy = f64::NEG_INFINITY;
+            for (x, y) in pts {
+                minx = minx.min(*x); miny = miny.min(*y);
+                maxx = maxx.max(*x); maxy = maxy.max(*y);
+            }
+            return Ok(DataValue::Vector(vec![minx, miny, maxx, maxy]));
+        }
+        Err(BlockError::InvalidInput("expected polygon".into()))
+    }
+    fn metadata(&self) -> Metadata {
+        Metadata {
+            name: "BoundingBoxBlock".into(),
+            version: Version::new(1, 0, 0),
+            category: BlockCategory::Spatial,
+            description: "Axis-aligned bounding box".into(),
+            author: "opentakeoff".into(),
+            tags: vec!["spatial".into(), "bbox".into()],
+        }
+    }
+}
+
+pub struct ScaleBlock;
+impl LogicBlock for ScaleBlock {
+    fn input_schema(&self) -> Schema {
+        Schema::new(vec![FieldSpec { name: "polygon".into(), ty: DataType::Polygon }])
+    }
+    fn output_schema(&self) -> Schema {
+        Schema::new(vec![FieldSpec { name: "polygon".into(), ty: DataType::Polygon }])
+    }
+    fn compute(&self, input: &DataValue) -> Result<DataValue, BlockError> {
+        if let DataValue::Vector(v) = input {
+            if v.len() >= 3 {
+                let factor = v[v.len() - 1];
+                let mut out: Vec<(f64, f64)> = Vec::new();
+                let mut i = 0;
+                while i + 1 < v.len() - 1 {
+                    out.push((v[i] * factor, v[i + 1] * factor));
+                    i += 2;
+                }
+                return Ok(DataValue::Polygon(out));
+            }
+        }
+        Err(BlockError::InvalidInput("expected flat coords + factor".into()))
+    }
+    fn metadata(&self) -> Metadata {
+        Metadata {
+            name: "ScaleBlock".into(),
+            version: Version::new(1, 0, 0),
+            category: BlockCategory::Spatial,
+            description: "Scales polygon coordinates".into(),
+            author: "opentakeoff".into(),
+            tags: vec!["spatial".into(), "scale".into()],
+        }
+    }
+}
+
+pub struct TranslateBlock;
+impl LogicBlock for TranslateBlock {
+    fn input_schema(&self) -> Schema {
+        Schema::new(vec![FieldSpec { name: "polygon".into(), ty: DataType::Polygon }])
+    }
+    fn output_schema(&self) -> Schema {
+        Schema::new(vec![FieldSpec { name: "polygon".into(), ty: DataType::Polygon }])
+    }
+    fn compute(&self, input: &DataValue) -> Result<DataValue, BlockError> {
+        if let DataValue::Vector(v) = input {
+            if v.len() >= 4 {
+                let dx = v[v.len() - 2];
+                let dy = v[v.len() - 1];
+                let mut out: Vec<(f64, f64)> = Vec::new();
+                let mut i = 0;
+                while i + 1 < v.len() - 2 {
+                    out.push((v[i] + dx, v[i + 1] + dy));
+                    i += 2;
+                }
+                return Ok(DataValue::Polygon(out));
+            }
+        }
+        Err(BlockError::InvalidInput("expected flat coords + dx,dy".into()))
+    }
+    fn metadata(&self) -> Metadata {
+        Metadata {
+            name: "TranslateBlock".into(),
+            version: Version::new(1, 0, 0),
+            category: BlockCategory::Spatial,
+            description: "Translates polygon coordinates".into(),
+            author: "opentakeoff".into(),
+            tags: vec!["spatial".into(), "translate".into()],
+        }
+    }
+}
+
+pub struct RotateBlock;
+impl LogicBlock for RotateBlock {
+    fn input_schema(&self) -> Schema {
+        Schema::new(vec![FieldSpec { name: "polygon".into(), ty: DataType::Polygon }])
+    }
+    fn output_schema(&self) -> Schema {
+        Schema::new(vec![FieldSpec { name: "polygon".into(), ty: DataType::Polygon }])
+    }
+    fn compute(&self, input: &DataValue) -> Result<DataValue, BlockError> {
+        if let DataValue::Vector(v) = input {
+            if v.len() >= 3 {
+                let angle = v[v.len() - 1];
+                let (sin, cos) = angle.sin_cos();
+                let mut out: Vec<(f64, f64)> = Vec::new();
+                let mut i = 0;
+                while i + 1 < v.len() - 1 {
+                    let x = v[i];
+                    let y = v[i + 1];
+                    out.push((x * cos - y * sin, x * sin + y * cos));
+                    i += 2;
+                }
+                return Ok(DataValue::Polygon(out));
+            }
+        }
+        Err(BlockError::InvalidInput("expected flat coords + angle".into()))
+    }
+    fn metadata(&self) -> Metadata {
+        Metadata {
+            name: "RotateBlock".into(),
+            version: Version::new(1, 0, 0),
+            category: BlockCategory::Spatial,
+            description: "Rotates polygon coordinates".into(),
+            author: "opentakeoff".into(),
+            tags: vec!["spatial".into(), "rotate".into()],
+        }
+    }
+}
+
+pub struct ContainsPointBlock;
+impl LogicBlock for ContainsPointBlock {
+    fn input_schema(&self) -> Schema {
+        Schema::new(vec![FieldSpec { name: "polygon".into(), ty: DataType::Polygon }])
+    }
+    fn output_schema(&self) -> Schema {
+        Schema::new(vec![FieldSpec { name: "contains".into(), ty: DataType::Boolean }])
+    }
+    fn compute(&self, input: &DataValue) -> Result<DataValue, BlockError> {
+        if let DataValue::Vector(v) = input {
+            if v.len() >= 4 {
+                let px = v[v.len() - 2];
+                let py = v[v.len() - 1];
+                let mut pts: Vec<(f64, f64)> = Vec::new();
+                let mut i = 0;
+                while i + 1 < v.len() - 2 {
+                    pts.push((v[i], v[i + 1]));
+                    i += 2;
+                }
+                let mut inside = false;
+                let n = pts.len();
+                let mut j = n.saturating_sub(1);
+                for i in 0..n {
+                    let (xi, yi) = pts[i];
+                    let (xj, yj) = pts[j];
+                    if ((yi > py) != (yj > py)) && (px < (xj - xi) * (py - yi) / (yj - yi) + xi) {
+                        inside = !inside;
+                    }
+                    j = i;
+                }
+                return Ok(DataValue::Boolean(inside));
+            }
+        }
+        Err(BlockError::InvalidInput("expected flat polygon + point".into()))
+    }
+    fn metadata(&self) -> Metadata {
+        Metadata {
+            name: "ContainsPointBlock".into(),
+            version: Version::new(1, 0, 0),
+            category: BlockCategory::Spatial,
+            description: "Point-in-polygon test".into(),
+            author: "opentakeoff".into(),
+            tags: vec!["spatial".into(), "contains".into()],
+        }
+    }
+}

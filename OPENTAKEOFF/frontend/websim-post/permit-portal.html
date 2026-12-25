@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>City Permit Portal — OpenTakeoff Websim</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #f8fafc; color: #0f172a; }
+    .serif { font-family: 'Merriweather', serif; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col" x-data="permitPortal()" x-init="init()">
+
+  <!-- Official Header -->
+  <header class="bg-slate-900 text-white px-8 py-4 border-b-4 border-blue-700">
+    <div class="max-w-5xl mx-auto flex items-center gap-4">
+      <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-slate-900 font-bold serif text-xl">C</div>
+      <div>
+        <h1 class="text-lg font-semibold tracking-wide uppercase">Department of Building & Safety</h1>
+        <p class="text-xs text-slate-400">Official Permit & RFI Review Portal · Jurisdiction: Metro-City</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl mx-auto w-full p-8 space-y-6">
+
+    <!-- Empty State -->
+    <div x-show="!application && !submitted" class="text-center py-20 bg-white rounded-lg border border-slate-200 shadow-sm">
+      <svg class="w-16 h-16 mx-auto text-slate-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      <h2 class="text-xl font-semibold text-slate-700">No Active Applications</h2>
+      <p class="text-slate-500 mt-2">Waiting for incoming RFI/Permit payload from OpenTakeoff Pro, or start a new application below.</p>
+    </div>
+
+    <!-- New Application Form -->
+    <div x-show="!application" class="bg-white rounded-lg border border-slate-200 shadow-sm p-6 space-y-4">
+      <h2 class="text-lg font-semibold text-slate-900">New Building Permit Application</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="text-xs font-semibold text-slate-500 uppercase">Permit type</label>
+          <select x-model="form.permitType" class="w-full mt-1 border border-slate-300 rounded px-3 py-2 text-sm">
+            <option value="building">Building</option>
+            <option value="electrical">Electrical</option>
+            <option value="plumbing">Plumbing</option>
+            <option value="mechanical">Mechanical</option>
+            <option value="demolition">Demolition</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-500 uppercase">Applicant name</label>
+          <input x-model="form.applicant" class="w-full mt-1 border border-slate-300 rounded px-3 py-2 text-sm">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-500 uppercase">Project address</label>
+          <input x-model="form.address" class="w-full mt-1 border border-slate-300 rounded px-3 py-2 text-sm">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-500 uppercase">Project value (USD)</label>
+          <input x-model.number="form.value" type="number" class="w-full mt-1 border border-slate-300 rounded px-3 py-2 text-sm">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-500 uppercase">Square footage</label>
+          <input x-model.number="form.sqft" type="number" class="w-full mt-1 border border-slate-300 rounded px-3 py-2 text-sm">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-slate-500 uppercase">Description</label>
+          <input x-model="form.description" class="w-full mt-1 border border-slate-300 rounded px-3 py-2 text-sm">
+        </div>
+      </div>
+
+      <div>
+        <label class="text-xs font-semibold text-slate-500 uppercase">Required documents</label>
+        <div class="mt-2 space-y-1">
+          <template x-for="doc in requiredDocs" :key="doc">
+            <label class="flex items-center gap-2 text-sm">
+              <input type="checkbox" :value="doc" x-model="form.docs" class="rounded border-slate-300">
+              <span x-text="doc"></span>
+            </label>
+          </template>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between">
+        <div class="text-sm text-slate-600">
+          Estimated fee: <span class="font-semibold" x-text="formatCurrency(estimatedFee())"></span>
+        </div>
+        <button @click="submitApplication()" class="px-6 py-3 bg-blue-700 hover:bg-blue-800 text-white rounded-lg font-semibold transition-colors">
+          Submit Application
+        </button>
+      </div>
+    </div>
+
+    <!-- Application Details -->
+    <div x-show="application" class="space-y-6">
+      <div class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex justify-between items-center">
+          <div>
+            <span class="text-xs font-bold text-blue-700 uppercase tracking-wider">Application ID</span>
+            <h2 class="text-xl font-semibold text-slate-900" x-text="application?.id"></h2>
+          </div>
+          <div class="text-right">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Status</span>
+            <div class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium mt-1" :class="statusColor">
+              <span class="w-1.5 h-1.5 rounded-full mr-1.5" :class="statusDot"></span>
+              <span x-text="statusText"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 grid grid-cols-2 gap-6">
+          <div>
+            <label class="text-xs font-semibold text-slate-500 uppercase">Project Name</label>
+            <p class="text-slate-900 font-medium mt-1" x-text="application?.project"></p>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-500 uppercase">Permit Type</label>
+            <p class="text-slate-900 font-medium mt-1 capitalize" x-text="application?.permitType"></p>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-500 uppercase">Applicant</label>
+            <p class="text-slate-900 font-medium mt-1" x-text="application?.applicant"></p>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-500 uppercase">Address</label>
+            <p class="text-slate-900 font-medium mt-1" x-text="application?.address"></p>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-500 uppercase">Project Value</label>
+            <p class="text-slate-900 font-medium mt-1" x-text="formatCurrency(application?.value || 0)"></p>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-500 uppercase">Square Footage</label>
+            <p class="text-slate-900 font-medium mt-1" x-text="application?.sqft"></p>
+          </div>
+          <div class="col-span-2">
+            <label class="text-xs font-semibold text-slate-500 uppercase">Description / RFI Subject</label>
+            <p class="text-slate-700 mt-1 bg-slate-50 p-3 rounded border border-slate-200" x-text="application?.description"></p>
+          </div>
+          <div class="col-span-2">
+            <label class="text-xs font-semibold text-slate-500 uppercase">Attached plans / product files</label>
+            <ul class="mt-1 space-y-1 text-sm">
+              <template x-for="f in (application?.files || [])" :key="f.name + f.url">
+                <li class="flex items-center gap-2 bg-slate-50 p-2 rounded border border-slate-200">
+                  <span class="font-mono text-xs text-blue-700" x-text="f.type || 'plan'"></span>
+                  <span class="truncate" x-text="f.name"></span>
+                  <a x-show="f.url" :href="f.url" target="_blank" class="ml-auto text-xs text-blue-700 hover:underline">open</a>
+                </li>
+              </template>
+              <li x-show="!(application?.files && application.files.length)" class="text-slate-400 text-xs">No plans attached yet.</li>
+            </ul>
+            <button @click="requestPlans()" class="mt-2 text-xs px-3 py-1.5 border border-slate-300 rounded hover:bg-slate-100">Request product files from OpenTakeoff</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Review Actions -->
+      <div x-show="status === 'pending'" class="bg-blue-50 border border-blue-200 rounded-lg p-6 flex items-center justify-between">
+        <div>
+          <h3 class="font-semibold text-blue-900">Simulate Plan Review</h3>
+          <p class="text-sm text-blue-700 mt-1">The AI will randomly approve or reject this application based on simulated code compliance checks (e.g., IBC, ADA).</p>
+        </div>
+        <button @click="simulateReview()" :disabled="reviewing" class="px-6 py-3 bg-blue-700 hover:bg-blue-800 disabled:bg-blue-400 text-white rounded-lg font-semibold transition-colors flex items-center gap-2">
+          <svg x-show="reviewing" class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+          <span x-text="reviewing ? 'Reviewing...' : 'Run Simulation'"></span>
+        </button>
+      </div>
+
+      <!-- Rejection Details -->
+      <div x-show="status === 'rejected'" class="bg-red-50 border border-red-200 rounded-lg p-6">
+        <h3 class="font-semibold text-red-900 flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Correction Required
+        </h3>
+        <p class="text-sm text-red-800 mt-2 mb-4">The following code violations were detected during automated review:</p>
+        <ul class="space-y-3">
+          <template x-for="violation in violations" :key="violation.code">
+            <li class="flex gap-3 text-sm text-red-900 bg-white p-3 rounded border border-red-100">
+              <span class="font-mono font-bold text-red-600 shrink-0" x-text="violation.code"></span>
+              <span x-text="violation.description"></span>
+            </li>
+          </template>
+        </ul>
+      </div>
+
+      <!-- Approved Actions -->
+      <div x-show="status === 'approved'" class="bg-green-50 border border-green-200 rounded-lg p-6 space-y-4">
+        <h3 class="font-semibold text-green-900">Permit Approved</h3>
+        <p class="text-sm text-green-800">You may now pull the permit. Fees and conditions apply.</p>
+        <div class="flex flex-wrap gap-3">
+          <button @click="pullPermit()" class="px-6 py-3 bg-green-700 hover:bg-green-800 text-white rounded-lg font-semibold transition-colors">
+            Pull Permit
+          </button>
+          <button @click="requestInspection()" class="px-6 py-3 border border-green-700 text-green-800 rounded-lg font-semibold hover:bg-green-100 transition-colors">
+            Request Inspection
+          </button>
+        </div>
+        <div x-show="pulled" class="text-sm text-green-900 font-mono bg-white border border-green-200 rounded p-3">
+          Permit issued: <span x-text="permitNumber"></span> · Valid for 180 days.
+        </div>
+      </div>
+
+      <!-- Timeline -->
+      <div class="bg-white rounded-lg border border-slate-200 shadow-sm p-6">
+        <h3 class="font-semibold text-slate-900 mb-3">Application Timeline</h3>
+        <ul class="space-y-2 text-sm">
+          <template x-for="t in timeline" :key="t.id">
+            <li class="flex items-start gap-3">
+              <span class="mt-1 w-2 h-2 rounded-full bg-blue-600"></span>
+              <div>
+                <div class="font-medium text-slate-900" x-text="t.label"></div>
+                <div class="text-xs text-slate-500" x-text="t.time"></div>
+              </div>
+            </li>
+          </template>
+        </ul>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function permitPortal() {
+      return {
+        application: null,
+        submitted: false,
+        status: 'pending',
+        reviewing: false,
+        violations: [],
+        pulled: false,
+        permitNumber: '',
+        timeline: [],
+        form: {
+          permitType: 'building',
+          applicant: '',
+          address: '',
+          value: 0,
+          sqft: 0,
+          description: '',
+          docs: []
+        },
+        requiredDocs: ['Site plan', 'Construction drawings', 'Structural calcs', 'Energy report'],
+
+        get statusText() {
+          return this.status === 'pending' ? 'Under Review' : (this.status === 'approved' ? 'Approved' : (this.status === 'rejected' ? 'Correction Required' : 'Not Submitted'));
+        },
+        get statusColor() {
+          return this.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : (this.status === 'approved' ? 'bg-green-100 text-green-800' : (this.status === 'rejected' ? 'bg-red-100 text-red-800' : 'bg-slate-100 text-slate-700'));
+        },
+        get statusDot() {
+          return this.status === 'pending' ? 'bg-yellow-500' : (this.status === 'approved' ? 'bg-green-500' : (this.status === 'rejected' ? 'bg-red-500' : 'bg-slate-400'));
+        },
+
+        init() {
+          window.addEventListener('message', (event) => {
+            if (event.data.type === 'RFI_PERMIT_APPLICATION') {
+              this.application = event.data.payload;
+              this.status = 'pending';
+              this.violations = [];
+              this.addTimeline('Application received from OpenTakeoff Pro');
+            }
+            if (event.data.type === 'LOAD_PLANS' || event.data.type === 'LOAD_PRODUCT_FILES') {
+              if (this.application) {
+                this.application.files = [...(this.application.files || []), ...(event.data.payload?.files || [])];
+                this.addTimeline('Plans/product files loaded');
+                window.parent.postMessage({ type: 'PERMIT_PLANS_LOADED', payload: { id: this.application.id, count: this.application.files.length } }, '*');
+              }
+            }
+            if (event.data.type === 'PRODUCT_FILES') {
+              if (this.application) {
+                this.application.files = [...(this.application.files || []), ...(event.data.payload?.files || [])];
+                this.addTimeline('Product files received');
+              }
+            }
+          });
+          window.parent.postMessage({ type: 'PORTAL_READY' }, '*');
+        },
+
+        estimatedFee() {
+          const base = 150;
+          const valueFee = (this.form.value || 0) * 0.005;
+          const sqftFee = (this.form.sqft || 0) * 0.12;
+          return base + valueFee + sqftFee;
+        },
+
+        formatCurrency(val) {
+          return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(val);
+        },
+
+        submitApplication() {
+          if (!this.form.applicant || !this.form.address) return;
+          const id = 'PERMIT-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+          this.application = {
+            id,
+            project: this.form.description || 'Untitled Project',
+            permitType: this.form.permitType,
+            applicant: this.form.applicant,
+            address: this.form.address,
+            value: this.form.value,
+            sqft: this.form.sqft,
+            description: this.form.description,
+            docs: [...this.form.docs]
+          };
+          this.status = 'pending';
+          this.submitted = true;
+          this.addTimeline('Application submitted');
+          window.parent.postMessage({ type: 'PERMIT_APPLICATION_SUBMITTED', payload: this.application }, '*');
+        },
+
+        simulateReview() {
+          this.reviewing = true;
+          setTimeout(() => {
+            const isRejected = Math.random() > 0.4;
+            if (isRejected) {
+              this.status = 'rejected';
+              this.violations = [
+                { code: 'IBC 1005.1', description: 'Egress width calculation missing for Assembly Occupancy. Minimum 44" required.' },
+                { code: 'ADA 4042.3', description: 'Door clearances on Sheet A-204 do not meet 32" minimum clear opening.' }
+              ];
+              this.addTimeline('Review completed: corrections required');
+            } else {
+              this.status = 'approved';
+              this.addTimeline('Review completed: approved');
+            }
+            this.reviewing = false;
+            window.parent.postMessage({
+              type: 'PERMIT_REVIEW_COMPLETE',
+              payload: {
+                id: this.application.id,
+                status: this.status,
+                violations: this.violations,
+                timestamp: new Date().toISOString()
+              }
+            }, '*');
+          }, 2000);
+        },
+
+        pullPermit() {
+          this.pulled = true;
+          this.permitNumber = 'BP-' + Math.random().toString(36).substring(2, 10).toUpperCase();
+          this.addTimeline('Permit pulled: ' + this.permitNumber);
+          window.parent.postMessage({
+            type: 'PERMIT_PULLED',
+            payload: { id: this.application.id, permitNumber: this.permitNumber, files: this.application?.files || [], timestamp: new Date().toISOString() }
+          }, '*');
+        },
+
+        requestPlans() {
+          window.parent.postMessage({ type: 'REQUEST_PRODUCT_FILES', payload: { id: this.application?.id } }, '*');
+          this.addTimeline('Requested product files from OpenTakeoff');
+        },
+
+        requestInspection() {
+          this.addTimeline('Inspection requested');
+          window.parent.postMessage({
+            type: 'INSPECTION_REQUESTED',
+            payload: { id: this.application.id, timestamp: new Date().toISOString() }
+          }, '*');
+        },
+
+        addTimeline(label) {
+          this.timeline.unshift({ id: Date.now() + Math.random(), label, time: new Date().toLocaleString() });
+        }
+      }
+    }
+  </script>
+</body>
+</html>

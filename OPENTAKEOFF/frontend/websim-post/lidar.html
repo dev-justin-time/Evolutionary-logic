@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Synthetic Data Forge — OpenTakeoff Websim</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #09090b; color: #e4e4e7; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .grid-bg { background-image: linear-gradient(#27272a 1px, transparent 1px), linear-gradient(90deg, #27272a 1px, transparent 1px); background-size: 20px 20px; }
+    
+    /* Custom Range Slider Styling */
+    input[type=range] { -webkit-appearance: none; background: transparent; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 16px; width: 16px; border-radius: 50%; background: #10b981; cursor: pointer; margin-top: -6px; }
+    input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 4px; cursor: pointer; background: #3f3f46; border-radius: 2px; }
+    
+    /* Canvas container */
+    .canvas-container { background: radial-gradient(circle at center, #18181b 0%, #09090b 100%); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col" x-data="synthForge()" x-init="init()">
+
+  <!-- Top Bar: Site Resources & Status -->
+  <header class="h-14 bg-zinc-900 border-b border-zinc-800 flex items-center justify-between px-6 shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-6 h-6 rounded bg-emerald-500 flex items-center justify-center text-zinc-900 font-bold text-xs">SF</div>
+      <h1 class="font-semibold text-sm text-white">Synthetic Data Forge <span class="text-zinc-500 font-normal">v3.1</span></h1>
+    </div>
+    
+    <!-- Site Resources Monitor -->
+    <div class="flex items-center gap-6 text-xs mono text-zinc-400">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>WebGPU Nodes: <span class="text-white">4 Active</span></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        <span>Base IFC: <span class="text-blue-400">Meridian_Tower_v4.ifc</span></span>
+      </div>
+      <div class="flex items-center gap-2 text-emerald-400">
+        <span>Est. Compute Cost:</span>
+        <span class="font-bold" x-text="'$' + (config.points / 100000 * 0.02).toFixed(3)"></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="flex flex-1 overflow-hidden">
+    
+    <!-- LEFT SIDEBAR: Advanced Controls & Abilities -->
+    <aside class="w-80 bg-zinc-900/50 border-r border-zinc-800 flex flex-col overflow-y-auto custom-scroll">
+      <div class="p-5 space-y-6">
+        
+        <!-- Core Parameters -->
+        <div>
+          <h3 class="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3">Core Parameters</h3>
+          <div class="space-y-4">
+            <div>
+              <label class="text-xs text-zinc-300 mb-1 block">Asset Type</label>
+              <select x-model="config.type" class="w-full bg-zinc-800 border border-zinc-700 rounded px-3 py-2 text-sm text-white focus:border-emerald-500 outline-none transition-colors">
+                <option value="commercial">Commercial High-Rise</option>
+                <option value="industrial">Industrial Warehouse</option>
+                <option value="residential">Complex Residential</option>
+                <option value="infrastructure">Bridge / Infrastructure</option>
+              </select>
+            </div>
+            
+            <div>
+              <div class="flex justify-between mb-1">
+                <label class="text-xs text-zinc-300">Scan Resolution (pts/m²)</label>
+                <span class="text-xs mono text-emerald-400" x-text="config.resolution"></span>
+              </div>
+              <input type="range" x-model="config.resolution" min="100" max="5000" step="100" class="w-full">
+            </div>
+
+            <div>
+              <div class="flex justify-between mb-1">
+                <label class="text-xs text-zinc-300">Intentional Clash Density</label>
+                <span class="text-xs mono text-red-400" x-text="config.clashes + '%'"></span>
+              </div>
+              <input type="range" x-model="config.clashes" min="0" max="100" class="w-full accent-red-500">
+            </div>
+
+            <div>
+              <div class="flex justify-between mb-1">
+                <label class="text-xs text-zinc-300">Sensor Noise / Occlusion</label>
+                <span class="text-xs mono text-yellow-400" x-text="config.noise + '%'"></span>
+              </div>
+              <input type="range" x-model="config.noise" min="0" max="100" class="w-full accent-yellow-500">
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 High-Value Abilities -->
+        <div>
+          <h3 class="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3">Advanced Abilities</h3>
+          <div class="space-y-2">
+            <label class="flex items-start gap-3 p-2 rounded hover:bg-zinc-800 cursor-pointer group">
+              <input type="checkbox" x-model="abilities.degradation" class="mt-1 rounded border-zinc-600 bg-zinc-800 text-emerald-500 focus:ring-emerald-500">
+              <div>
+                <div class="text-sm text-zinc-200 group-hover:text-white">Material Degradation</div>
+                <div class="text-[10px] text-zinc-500">Simulates rust, spalling concrete, and weathering.</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-2 rounded hover:bg-zinc-800 cursor-pointer group">
+              <input type="checkbox" x-model="abilities.multiSensor" class="mt-1 rounded border-zinc-600 bg-zinc-800 text-emerald-500 focus:ring-emerald-500">
+              <div>
+                <div class="text-sm text-zinc-200 group-hover:text-white">Multi-Sensor Fusion</div>
+                <div class="text-[10px] text-zinc-500">Aligns LiDAR with simulated thermal & RGB photogrammetry.</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-2 rounded hover:bg-zinc-800 cursor-pointer group">
+              <input type="checkbox" x-model="abilities.dynamicOcclusion" class="mt-1 rounded border-zinc-600 bg-zinc-800 text-emerald-500 focus:ring-emerald-500">
+              <div>
+                <div class="text-sm text-zinc-200 group-hover:text-white">Dynamic Occlusion</div>
+                <div class="text-[10px] text-zinc-500">Adds scaffolding, furniture, or vegetation blocking scans.</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-2 rounded hover:bg-zinc-800 cursor-pointer group">
+              <input type="checkbox" x-model="abilities.groundTruth" class="mt-1 rounded border-zinc-600 bg-zinc-800 text-emerald-500 focus:ring-emerald-500" checked>
+              <div>
+                <div class="text-sm text-zinc-200 group-hover:text-white">Ground Truth Export</div>
+                <div class="text-[10px] text-zinc-500">Auto-generates perfect JSON segmentation masks for AI training.</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-2 rounded hover:bg-zinc-800 cursor-pointer group">
+              <input type="checkbox" x-model="abilities.dronePath" class="mt-1 rounded border-zinc-600 bg-zinc-800 text-emerald-500 focus:ring-emerald-500">
+              <div>
+                <div class="text-sm text-zinc-200 group-hover:text-white">UAV Flight Path Sim</div>
+                <div class="text-[10px] text-zinc-500">Generates scan based on specific drone altitude and trajectory.</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <button @click="generate()" :disabled="generating" 
+                class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 disabled:bg-zinc-700 disabled:text-zinc-500 text-white rounded-lg font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-900/20">
+          <svg x-show="generating" class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+          <span x-text="generating ? 'Synthesizing...' : 'Generate Synthetic Asset'"></span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 flex flex-col bg-zinc-950">
+      
+      <!-- Tabs -->
+      <div class="flex border-b border-zinc-800 bg-zinc-900/30">
+        <button @click="activeTab = 'generator'" :class="activeTab === 'generator' ? 'text-emerald-400 border-b-2 border-emerald-500 bg-zinc-800/50' : 'text-zinc-400 hover:text-zinc-200'" class="px-6 py-3 text-sm font-medium transition-colors flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"/></svg>
+          Generator & Preview
+        </button>
+        <button @click="activeTab = 'database'" :class="activeTab === 'database' ? 'text-emerald-400 border-b-2 border-emerald-500 bg-zinc-800/50' : 'text-zinc-400 hover:text-zinc-200'" class="px-6 py-3 text-sm font-medium transition-colors flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
+          Point Cloud Database
+        </button>
+      </div>
+
+      <!-- Tab Content: Generator -->
+      <div x-show="activeTab === 'generator'" class="flex-1 flex flex-col p-6 gap-6">
+        
+        <!-- Canvas Preview Area -->
+        <div class="flex-1 canvas-container rounded-xl border border-zinc-800 relative overflow-hidden flex items-center justify-center" id="canvas-wrapper">
+          <canvas id="pointCloudCanvas" class="absolute inset-0 w-full h-full"></canvas>
+          
+          <!-- Overlay UI -->
+          <div class="absolute top-4 left-4 flex gap-2">
+            <span class="px-2 py-1 bg-black/60 backdrop-blur border border-zinc-700 rounded text-[10px] mono text-zinc-300">WEBGPU RENDERER ACTIVE</span>
+            <span class="px-2 py-1 bg-black/60 backdrop-blur border border-zinc-700 rounded text-[10px] mono text-zinc-300" x-show="abilities.multiSensor">THERMAL CHANNEL: ON</span>
+          </div>
+
+          <div x-show="!result && !generating" class="text-center z-10 pointer-events-none">
+            <p class="mono text-sm text-zinc-500">Adjust parameters and click Generate</p>
+          </div>
+
+          <div x-show="generating" class="absolute inset-0 bg-zinc-950/80 backdrop-blur-sm z-20 flex flex-col items-center justify-center">
+            <div class="w-96 h-1 bg-zinc-800 rounded-full overflow-hidden mb-3">
+              <div class="h-full bg-emerald-500 transition-all duration-300" :style="`width: ${progress}%`"></div>
+            </div>
+            <p class="mono text-xs text-emerald-400 animate-pulse" x-text="statusText"></p>
+          </div>
+        </div>
+
+        <!-- Output & Ground Truth Panel -->
+        <div x-show="result" class="h-48 grid grid-cols-2 gap-4">
+          <!-- Metadata Log -->
+          <div class="bg-zinc-900 rounded-lg border border-zinc-800 p-4 overflow-y-auto custom-scroll">
+            <h4 class="text-xs font-bold text-zinc-500 uppercase mb-2 flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Generation Output
+            </h4>
+            <div class="mono text-xs space-y-1 text-zinc-300">
+              <div class="flex justify-between"><span class="text-zinc-500">Asset URL:</span> <span class="text-blue-400" x-text="result?.url"></span></div>
+              <div class="flex justify-between"><span class="text-zinc-500">Format:</span> <span>.LAZ 1.4 (Compressed)</span></div>
+              <div class="flex justify-between"><span class="text-zinc-500">Total Points:</span> <span x-text="result?.meta?.points?.toLocaleString()"></span></div>
+              <div class="flex justify-between"><span class="text-zinc-500">Injected Clashes:</span> <span class="text-red-400" x-text="result?.meta?.injected_clashes"></span></div>
+              <div class="flex justify-between"><span class="text-zinc-500">Bounding Box:</span> <span x-text="result?.meta?.bounds"></span></div>
+            </div>
+          </div>
+
+          <!-- Ground Truth Preview -->
+          <div x-show="abilities.groundTruth" class="bg-zinc-900 rounded-lg border border-zinc-800 p-4 overflow-y-auto custom-scroll">
+            <h4 class="text-xs font-bold text-zinc-500 uppercase mb-2 flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Ground Truth JSON (Auto-Generated)
+            </h4>
+            <pre class="mono text-[10px] text-blue-300 leading-relaxed" x-text="JSON.stringify(result?.groundTruth, null, 2)"></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content: Point Cloud Database -->
+      <div x-show="activeTab === 'database'" class="flex-1 p-6 overflow-y-auto custom-scroll">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-semibold text-white">Curated Synthetic Dataset Library</h2>
+          <div class="flex gap-2">
+            <input type="text" placeholder="Search datasets..." class="bg-zinc-800 border border-zinc-700 rounded px-3 py-1.5 text-sm text-white focus:border-emerald-500 outline-none">
+            <button class="px-3 py-1.5 bg-zinc-800 border border-zinc-700 rounded text-sm text-zinc-300 hover:text-white">Filter</button>
+          </div>
+        </div>
+        
+        <div class="bg-zinc-900 border border-zinc-800 rounded-lg overflow-hidden">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-zinc-800/50 text-zinc-400 font-medium border-b border-zinc-800">
+              <tr>
+                <th class="px-4 py-3">Dataset Name</th>
+                <th class="px-4 py-3">Type</th>
+                <th class="px-4 py-3">Points</th>
+                <th class="px-4 py-3">Abilities Enabled</th>
+                <th class="px-4 py-3">Size</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-800">
+              <template x-for="db in database" :key="db.id">
+                <tr class="hover:bg-zinc-800/30 transition-colors">
+                  <td class="px-4 py-3 font-mono text-blue-400" x-text="db.name"></td>
+                  <td class="px-4 py-3 text-zinc-300" x-text="db.type"></td>
+                  <td class="px-4 py-3 mono text-zinc-400" x-text="db.points.toLocaleString()"></td>
+                  <td class="px-4 py-3">
+                    <div class="flex gap-1 flex-wrap">
+                      <template x-for="tag in db.tags">
+                        <span class="px-1.5 py-0.5 rounded text-[10px] bg-zinc-800 text-zinc-400 border border-zinc-700" x-text="tag"></span>
+                      </template>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 mono text-zinc-400" x-text="db.size"></td>
+                  <td class="px-4 py-3 text-right">
+                    <button @click="loadFromDatabase(db)" class="text-xs text-emerald-400 hover:text-emerald-300 font-medium">Load to Generator</button>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    function synthForge() {
+      return {
+        activeTab: 'generator',
+        config: { type: 'commercial', resolution: 1500, clashes: 15, noise: 5 },
+        abilities: { degradation: false, multiSensor: true, dynamicOcclusion: false, groundTruth: true, dronePath: false },
+        generating: false,
+        progress: 0,
+        statusText: 'Initializing...',
+        result: null,
+        canvas: null,
+        ctx: null,
+        animationFrame: null,
+        
+        database: [
+          { id: 1, name: 'comm_tower_clash_heavy_v2', type: 'Commercial', points: 4500000, tags: ['Degradation', 'Ground Truth'], size: '142 MB' },
+          { id: 2, name: 'warehouse_occlusion_test', type: 'Industrial', points: 1200000, tags: ['Dynamic Occlusion', 'Multi-Sensor'], size: '38 MB' },
+          { id: 3, name: 'residential_complex_noisy', type: 'Residential', points: 890000, tags: ['High Noise', 'Drone Path'], size: '21 MB' }
+        ],
+
+        init() {
+          this.canvas = document.getElementById('pointCloudCanvas');
+          this.ctx = this.canvas.getContext('2d');
+          this.resizeCanvas();
+          window.addEventListener('resize', () => this.resizeCanvas());
+          this.drawIdleState();
+
+          window.addEventListener('message', (event) => {
+            if (event.data.type === 'GENERATE_SYNTHETIC') {
+              this.config = { ...this.config, ...event.data.payload };
+              this.activeTab = 'generator';
+              this.generate();
+            }
+          });
+        },
+
+        resizeCanvas() {
+          const wrapper = document.getElementById('canvas-wrapper');
+          if (this.canvas && wrapper) {
+            this.canvas.width = wrapper.clientWidth;
+            this.canvas.height = wrapper.clientHeight;
+            if (!this.generating && !this.result) this.drawIdleState();
+          }
+        },
+
+        drawIdleState() {
+          if (!this.ctx) return;
+          this.ctx.fillStyle = '#09090b';
+          this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+          // Draw subtle grid
+          this.ctx.strokeStyle = '#27272a';
+          this.ctx.lineWidth = 1;
+          for (let x = 0; x < this.canvas.width; x += 40) {
+            this.ctx.beginPath(); this.ctx.moveTo(x, 0); this.ctx.lineTo(x, this.canvas.height); this.ctx.stroke();
+          }
+          for (let y = 0; y < this.canvas.height; y += 40) {
+            this.ctx.beginPath(); this.ctx.moveTo(0, y); this.ctx.lineTo(this.canvas.width, y); this.ctx.stroke();
+          }
+        },
+
+        async generate() {
+          this.generating = true;
+          this.result = null;
+          const steps = [
+            'Parsing base IFC geometry...',
+            `Voxelizing at ${this.config.resolution} pts/m²...`,
+            this.abilities.degradation ? 'Applying material degradation shaders...' : 'Generating base point distribution...',
+            this.abilities.dynamicOcclusion ? 'Computing dynamic occlusion masks...' : 'Calculating spatial bounds...',
+            `Injecting ${this.config.clashes}% structural/MEP anomalies...`,
+            'Compressing to LAZ 1.4 format...'
+          ];
+          
+          for (let i = 0; i < steps.length; i++) {
+            this.statusText = steps[i];
+            this.progress = ((i + 1) / steps.length) * 100;
+            await new Promise(r => setTimeout(r, 500));
+          }
+
+          const mockId = Math.random().toString(36).substring(2, 8);
+          const totalPoints = Math.floor((this.config.resolution / 100) * 85000);
+          
+          this.result = {
+            url: `wsim://assets/synthetic/${this.config.type}_clash_${this.config.clashes}_${mockId}.laz`,
+            meta: {
+              points: totalPoints,
+              bounds: `[0,0,0] to [45, 30, 12]`,
+              injected_clashes: Math.floor(this.config.clashes * 1.2),
+              format: 'LAZ 1.4'
+            },
+            groundTruth: this.abilities.groundTruth ? {
+              format: "COCO-Segmentation",
+              classes: ["structural_wall", "mep_duct", "clash_anomaly", "occlusion"],
+              total_annotations: Math.floor(this.config.clashes * 3.5),
+              confidence_threshold: 0.95
+            } : null
+          };
+          
+          this.generating = false;
+          this.drawPointCloud();
+
+          window.parent.postMessage({ type: 'SYNTHETIC_READY', payload: this.result }, '*');
+        },
+
+        drawPointCloud() {
+          if (!this.ctx) return;
+          this.ctx.fillStyle = '#09090b';
+          this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+          
+          const cx = this.canvas.width / 2;
+          const cy = this.canvas.height / 2;
+          const pointsToDraw = Math.min(8000, (this.config.resolution / 100) * 400); // Limit for canvas performance
+
+          // Draw "Building" points (Blue/White)
+          for (let i = 0; i < pointsToDraw * 0.7; i++) {
+            const x = cx + (Math.random() - 0.5) * 300;
+            const y = cy + (Math.random() - 0.5) * 200;
+            this.ctx.fillStyle = this.abilities.multiSensor ? `hsl(${Math.random()*60 + 180}, 70%, 60%)` : '#3b82f6';
+            this.ctx.fillRect(x, y, 1.5, 1.5);
+          }
+
+          // Draw "Clash" points (Red)
+          const clashPoints = Math.floor(pointsToDraw * (this.config.clashes / 100));
+          for (let i = 0; i < clashPoints; i++) {
+            const x = cx + (Math.random() - 0.5) * 200;
+            const y = cy + (Math.random() - 0.5) * 150;
+            this.ctx.fillStyle = '#ef4444';
+            this.ctx.fillRect(x, y, 2, 2);
+          }
+
+          // Draw "Noise/Occlusion" points (Gray/Yellow)
+          const noisePoints = Math.floor(pointsToDraw * (this.config.noise / 100));
+          for (let i = 0; i < noisePoints; i++) {
+            const x = cx + (Math.random() - 0.5) * 400;
+            const y = cy + (Math.random() - 0.5) * 300;
+            this.ctx.fillStyle = this.abilities.dynamicOcclusion ? '#eab308' : '#52525b';
+            this.ctx.fillRect(x, y, 1, 1);
+          }
+
+          // Draw Drone Path if enabled
+          if (this.abilities.dronePath) {
+            this.ctx.strokeStyle = '#10b981';
+            this.ctx.lineWidth = 2;
+            this.ctx.setLineDash([5, 5]);
+            this.ctx.beginPath();
+            this.ctx.moveTo(cx - 150, cy - 100);
+            this.ctx.bezierCurveTo(cx, cy - 150, cx + 100, cy + 100, cx + 150, cy - 50);
+            this.ctx.stroke();
+            this.ctx.setLineDash([]);
+            
+            // Drone icon
+            this.ctx.fillStyle = '#10b981';
+            this.ctx.beginPath();
+            this.ctx.arc(cx + 150, cy - 50, 4, 0, Math.PI * 2);
+            this.ctx.fill();
+          }
+        },
+
+        loadFromDatabase(db) {
+          this.activeTab = 'generator';
+          this.config.type = db.type.toLowerCase();
+          this.config.clashes = db.tags.includes('Degradation') ? 45 : 15;
+          this.abilities.degradation = db.tags.includes('Degradation');
+          this.abilities.dynamicOcclusion = db.tags.includes('Dynamic Occlusion');
+          this.abilities.multiSensor = db.tags.includes('Multi-Sensor');
+          this.abilities.dronePath = db.tags.includes('Drone Path');
+          this.result = null;
+          this.drawIdleState();
+        }
+      }
+    }
+  </script>
+</body>
+</html>

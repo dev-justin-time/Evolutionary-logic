@@ -24,6 +24,18 @@ class AnomalyDetector:
         return f"Anomaly in {metric_name}={value}; context={context}"
 
     def is_anomaly(self, values: List[float], latest: float) -> bool:
+        if not values:
+            return False
         allv = values + [latest]
         zs = self.z_scores(allv)
+        if not zs:
+            return False
         return abs(zs[-1]) > self.z_threshold
+
+    def detect_with_scores(self, values: List[float]) -> List[dict]:
+        zs = self.z_scores(values)
+        out = []
+        for i, (v, z) in enumerate(zip(values, zs)):
+            if abs(z) > self.z_threshold:
+                out.append({"index": i, "value": v, "z_score": z})
+        return out

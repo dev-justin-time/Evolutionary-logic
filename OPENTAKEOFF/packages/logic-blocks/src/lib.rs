@@ -8,10 +8,10 @@ pub mod optimizer;
 pub mod registry;
 pub mod traits;
 
-use crate::blocks::data::{AggregateBlock, FilterBlock, SortBlock};
-use crate::blocks::math::{AddBlock, MatrixBlock, MultiplyBlock};
-use crate::blocks::spatial::{AbsBlock, DistanceBlock, IntersectionBlock, PolygonAreaBlock, PolygonIntersectionBlock, ShoelaceBlock, VertexSortBlock};
-use crate::blocks::vision::{ContourBlock, EdgeDetectBlock, OCRBlock};
+use crate::blocks::data::{AggregateBlock, CountBlock, FilterBlock, FlattenBlock, MaxBlock, MeanBlock, MinBlock, ReverseBlock, SortBlock, UniqueBlock};
+use crate::blocks::math::{AddBlock, ClampBlock, DivideBlock, MatrixBlock, ModuloBlock, MultiplyBlock, PowerBlock, RoundBlock, SqrtBlock, SubtractBlock};
+use crate::blocks::spatial::{AbsBlock, BoundingBoxBlock, CentroidBlock, ContainsPointBlock, DistanceBlock, IntersectionBlock, PerimeterBlock, PolygonAreaBlock, PolygonIntersectionBlock, RotateBlock, ScaleBlock, ShoelaceBlock, TranslateBlock, VertexSortBlock};
+use crate::blocks::vision::{BlurBlock, ContourBlock, DilateBlock, EdgeDetectBlock, InvertBlock, OCRBlock, ThresholdBlock};
 use crate::traits::LogicBlock;
 
 /// All available system logic blocks (cross-referenced catalog).
@@ -20,9 +20,23 @@ pub fn system_blocks() -> Vec<Box<dyn LogicBlock>> {
         Box::new(AddBlock),
         Box::new(MultiplyBlock),
         Box::new(MatrixBlock),
+        Box::new(SubtractBlock),
+        Box::new(DivideBlock),
+        Box::new(PowerBlock),
+        Box::new(SqrtBlock),
+        Box::new(ClampBlock),
+        Box::new(ModuloBlock),
+        Box::new(RoundBlock),
         Box::new(FilterBlock),
         Box::new(SortBlock),
         Box::new(AggregateBlock),
+        Box::new(MeanBlock),
+        Box::new(MinBlock),
+        Box::new(MaxBlock),
+        Box::new(UniqueBlock),
+        Box::new(CountBlock),
+        Box::new(ReverseBlock),
+        Box::new(FlattenBlock),
         Box::new(VertexSortBlock),
         Box::new(ShoelaceBlock),
         Box::new(AbsBlock),
@@ -30,9 +44,20 @@ pub fn system_blocks() -> Vec<Box<dyn LogicBlock>> {
         Box::new(IntersectionBlock),
         Box::new(PolygonIntersectionBlock),
         Box::new(DistanceBlock),
+        Box::new(PerimeterBlock),
+        Box::new(CentroidBlock),
+        Box::new(BoundingBoxBlock),
+        Box::new(ScaleBlock),
+        Box::new(TranslateBlock),
+        Box::new(RotateBlock),
+        Box::new(ContainsPointBlock),
         Box::new(EdgeDetectBlock),
         Box::new(ContourBlock),
         Box::new(OCRBlock),
+        Box::new(ThresholdBlock),
+        Box::new(InvertBlock),
+        Box::new(BlurBlock),
+        Box::new(DilateBlock),
     ]
 }
 

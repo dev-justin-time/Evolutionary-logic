@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent — OpenTakeoff Pro</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'dark-primary': '#A5D0B9',
+            'dark-on-primary': '#0E3727',
+            'dark-primary-container': '#1B4332',
+            'dark-surface': '#121412',
+            'dark-surface-container': '#1E201E',
+            'dark-surface-container-low': '#1A1C1A',
+            'dark-surface-container-lowest': '#0C0F0D',
+            'dark-surface-container-high': '#282A29',
+            'dark-on-surface': '#E2E3E0',
+            'dark-on-surface-variant': '#C1C8C2',
+            'dark-outline': '#8B938D',
+            'dark-outline-variant': '#414844',
+            'dark-error': '#FFB4AB',
+            'dark-error-container': '#93000A',
+            'dark-success': '#15803D',
+            'dark-success-container': '#DCFCE7',
+          },
+          fontFamily: {
+            'body': ['Inter', 'sans-serif'],
+            'mono': ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <style>
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #121412; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #414844; border-radius: 3px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #8B938D; }
+  </style>
+</head>
+
+<body class="bg-dark-surface text-dark-on-surface font-body min-h-screen flex flex-col" x-data="agentApp()" x-init="init()">
+
+  <header class="border-b border-dark-outline-variant bg-dark-surface-container-low px-6 py-3 flex items-center justify-between sticky top-0 z-20">
+    <div class="flex items-center gap-3">
+      <span class="w-8 h-8 rounded bg-dark-primary-container text-dark-primary flex items-center justify-center">
+        <span class="material-symbols-outlined">smart_toy</span>
+      </span>
+      <div>
+        <h1 class="font-semibold text-dark-on-surface">Agent</h1>
+        <p class="text-xs text-dark-on-surface-variant">Research methods · AI model connectors</p>
+      </div>
+    </div>
+    <nav class="hidden md:flex gap-1 text-xs">
+      <a href="model.html" class="px-3 py-1.5 rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface transition-colors">AI Model</a>
+      <a href="api-explorer.html" class="px-3 py-1.5 rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface transition-colors">API Explorer</a>
+    </nav>
+  </header>
+
+  <main class="flex-1 p-6 max-w-[1200px] mx-auto w-full space-y-6">
+
+    <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 space-y-4">
+      <h2 class="text-sm font-semibold text-dark-on-surface uppercase tracking-wider">Auto setup research method</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="text-xs text-dark-on-surface-variant">Name</label>
+          <input x-model="form.name" class="w-full bg-dark-surface-container-lowest border border-dark-outline-variant rounded-md px-3 py-1.5 text-sm text-dark-on-surface focus:border-dark-primary focus:outline-none">
+        </div>
+        <div>
+          <label class="text-xs text-dark-on-surface-variant">URL</label>
+          <input x-model="form.url" placeholder="https://api.example.com/v1/chat" class="w-full bg-dark-surface-container-lowest border border-dark-outline-variant rounded-md px-3 py-1.5 text-sm text-dark-on-surface focus:border-dark-primary focus:outline-none">
+        </div>
+        <div>
+          <label class="text-xs text-dark-on-surface-variant">Method</label>
+          <select x-model="form.method" class="w-full bg-dark-surface-container-lowest border border-dark-outline-variant rounded-md px-3 py-1.5 text-sm text-dark-on-surface focus:border-dark-primary focus:outline-none">
+            <option>GET</option>
+            <option>POST</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-dark-on-surface-variant">Headers (JSON)</label>
+          <input x-model="form.headers" placeholder='{"Authorization":"Bearer ..."}' class="w-full bg-dark-surface-container-lowest border border-dark-outline-variant rounded-md px-3 py-1.5 text-sm text-dark-on-surface focus:border-dark-primary focus:outline-none">
+        </div>
+      </div>
+      <div>
+        <label class="text-xs text-dark-on-surface-variant">Body (JSON)</label>
+        <textarea x-model="form.body" rows="3" class="w-full bg-dark-surface-container-lowest border border-dark-outline-variant rounded-md px-3 py-1.5 text-sm text-dark-on-surface font-mono focus:border-dark-primary focus:outline-none"></textarea>
+      </div>
+      <div class="flex gap-2">
+        <button @click="addMethod()" class="px-4 py-2 bg-dark-primary text-dark-on-primary rounded-md hover:opacity-90 text-xs font-semibold">Save method</button>
+        <button @click="testMethod()" :disabled="testing" class="px-4 py-2 border border-dark-outline-variant text-dark-on-surface rounded-md hover:bg-dark-surface-container-high text-xs font-semibold flex items-center gap-2">
+          <span class="material-symbols-outlined text-sm" x-text="testing ? 'progress_activity' : 'play_arrow'"></span>
+          <span x-text="testing ? 'Testing...' : 'Test now'"></span>
+        </button>
+      </div>
+      <p x-show="testResult" class="text-xs font-mono text-dark-on-surface-variant" x-text="testResult"></p>
+    </div>
+
+    <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 space-y-3">
+      <h2 class="text-sm font-semibold text-dark-on-surface uppercase tracking-wider">Saved research methods</h2>
+      <div x-show="methods.length === 0" class="text-xs text-dark-on-surface-variant">No methods saved yet.</div>
+      <template x-for="(m, idx) in methods" :key="idx">
+        <div class="bg-dark-surface-container-lowest border border-dark-outline-variant rounded-md p-3 flex flex-col gap-1">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-semibold text-dark-on-surface" x-text="m.name || m.url"></span>
+            <button @click="removeMethod(idx)" class="text-xs text-dark-error hover:underline">Remove</button>
+          </div>
+          <div class="text-xs font-mono text-dark-on-surface-variant" x-text="m.method + ' ' + m.url"></div>
+        </div>
+      </template>
+    </div>
+
+    <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 space-y-3">
+      <h2 class="text-sm font-semibold text-dark-on-surface uppercase tracking-wider">Free public AI endpoints</h2>
+      <div class="text-xs text-dark-on-surface-variant space-y-1">
+        <div>• Hugging Face Inference API — https://api-inference.huggingface.co/models/...</div>
+        <div>• OpenAI-compatible public proxies — configure URL above</div>
+        <div>• Local Ollama — http://localhost:11434/api/generate</div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../ot-core.js"></script>
+  <script src="../api.js"></script>
+  <script src="../usecases.js"></script>
+
+  <script>
+    function agentApp() {
+      return {
+        form: { name: '', url: '', method: 'GET', headers: '', body: '' },
+        methods: [],
+        testing: false,
+        testResult: '',
+        init() {
+          try { this.methods = JSON.parse(localStorage.getItem('ot_agent_methods') || '[]'); } catch (e) { this.methods = []; }
+        },
+        persist() { localStorage.setItem('ot_agent_methods', JSON.stringify(this.methods)); },
+        addMethod() {
+          if (!this.form.url) return;
+          let headers = {};
+          try { if (this.form.headers.trim()) headers = JSON.parse(this.form.headers); } catch (e) { headers = {}; }
+          let body = null;
+          try { if (this.form.body.trim()) body = JSON.parse(this.form.body); } catch (e) { body = this.form.body; }
+          this.methods.push({ name: this.form.name || this.form.url, url: this.form.url, method: this.form.method, headers, body });
+          this.persist();
+          this.form = { name: '', url: '', method: 'GET', headers: '', body: '' };
+        },
+        removeMethod(idx) { this.methods.splice(idx, 1); this.persist(); },
+        async testMethod() {
+          if (!this.form.url) return;
+          this.testing = true;
+          this.testResult = '';
+          try {
+            let headers = {};
+            try { if (this.form.headers.trim()) headers = JSON.parse(this.form.headers); } catch (e) {}
+            let body = null;
+            try { if (this.form.body.trim()) body = JSON.parse(this.form.body); } catch (e) { body = this.form.body; }
+            const res = await fetch(this.form.url, {
+              method: this.form.method,
+              headers: { 'Content-Type': 'application/json', ...headers },
+              body: this.form.method === 'GET' ? undefined : (body ? JSON.stringify(body) : undefined)
+            });
+            const text = await res.text();
+            this.testResult = res.status + ' ' + res.statusText + ' — ' + text.slice(0, 200);
+          } catch (e) {
+            this.testResult = 'Error: ' + (e && e.message ? e.message : e);
+          } finally {
+            this.testing = false;
+          }
+        }
+      };
+    }
+  </script>
+</body>
+</html>

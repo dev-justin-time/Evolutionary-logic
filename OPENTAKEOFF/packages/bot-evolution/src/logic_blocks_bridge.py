@@ -19,7 +19,7 @@ def _lib_path() -> Path | None:
                 candidates.append(root / "packages" / "logic-blocks" / "target" / profile / "deps" / name)
                 candidates.append(root / "packages" / "logic-blocks" / "target" / profile / name)
     cwd = Path.cwd()
-    for profile in ("debug", "release"):
+    for profile in ("release", "debug"):
         for name in ("logic_blocks.dll", "liblogic_blocks.so", "liblogic_blocks.dylib"):
             candidates.append(cwd / "packages" / "logic-blocks" / "target" / profile / name)
             candidates.append(cwd / "target" / profile / name)

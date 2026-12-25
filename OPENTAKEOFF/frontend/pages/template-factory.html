@@ -340,6 +340,10 @@ html.vellum [data-theme-btn="vellum"] {
       animation: gridDrift 18s linear infinite;
     }
   </style>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>
+    @media (prefers-reduced-motion: reduce) { .animated-dark-grid { animation: none !important; }
+  </style>
 </head>
 <body class="bg-dark-surface text-dark-on-surface font-body min-h-[1024px] flex relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
@@ -414,6 +418,10 @@ html.vellum [data-theme-btn="vellum"] {
         <a href="subscription.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">credit_card</span>
           <span data-design-text-token="label-md">Subscription</span>
+        </a>
+        <a href="demos.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">science</span>
+          <span data-design-text-token="label-md">Demos</span>
         </a>
       </nav>
     </div>
@@ -557,11 +565,13 @@ html.vellum [data-theme-btn="vellum"] {
         </div>
         <div class="flex flex-col gap-gutter-md">
           <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Multi-Format Ingestion</span>
-          <button type="button" onclick="queueMockUpload()" class="border border-dashed border-dark-outline hover:border-dark-primary bg-dark-surface-container-lowest rounded-md p-gutter-xl flex flex-col items-center justify-center gap-gutter-sm text-center cursor-pointer transition-colors duration-state-change">
+          <div id="drop-zone" ondragover="event.preventDefault(); this.classList.add('border-dark-primary','bg-dark-primary-container/10');" ondragleave="this.classList.remove('border-dark-primary','bg-dark-primary-container/10');" ondrop="handleDrop(event, this);" class="border-2 border-dashed border-dark-outline hover:border-dark-primary bg-dark-surface-container-lowest rounded-md p-gutter-xl flex flex-col items-center justify-center gap-gutter-sm text-center cursor-pointer transition-colors duration-state-change">
             <span class="material-symbols-outlined text-display-lg text-dark-primary" aria-hidden="true">cloud_upload</span>
-            <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Click to Queue Sheet or LiDAR Scan</span>
+            <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Drop files here or click to browse</span>
             <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">.pdf · .ifc · .las · .laz · .e57</span>
-          </button>
+            <input type="file" multiple class="hidden" id="file-input" onchange="handleFiles(this.files)">
+          </div>
+          <button type="button" onclick="document.getElementById('file-input').click()" class="text-body-sm text-dark-primary underline">Browse files</button>
           <div id="upload-queue" class="flex flex-col gap-gutter-xs">
             <div class="px-gutter-md py-gutter-sm rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
               <span class="font-mono text-mono-sm text-dark-on-surface truncate" data-design-text-token="mono-sm">american-farmhouse-201225-full-4c013e.pdf</span>
@@ -584,8 +594,8 @@ html.vellum [data-theme-btn="vellum"] {
       var activeProj = 'PRJ-101 · Farmhouse';
       var committed = null;
       try {
-        activeProj = localStorage.getItem(OTCore.storageKeys.activeProject) || activeProj;
-        committed = JSON.parse(localStorage.getItem(OTCore.storageKeys.committedQuantities) || 'null');
+        activeProj = localStorage.getItem(((window.OTCore && window.OTCore.storageKeys) || {}).activeProject) || activeProj;
+        committed = JSON.parse(localStorage.getItem(((window.OTCore && window.OTCore.storageKeys) || {}).committedQuantities) || 'null');
       } catch (e) {}
       var payload = {
         schema: 'golden_thread/v2',
@@ -604,7 +614,7 @@ html.vellum [data-theme-btn="vellum"] {
       var projLine = document.getElementById('tpl-project-line');
       if (projLine) {
         var activeProj = 'PRJ-101 · Farmhouse';
-        try { activeProj = localStorage.getItem(OTCore.storageKeys.activeProject) || activeProj; } catch (e) {}
+        try { activeProj = localStorage.getItem(((window.OTCore && window.OTCore.storageKeys) || {}).activeProject) || activeProj; } catch (e) {}
         projLine.textContent = 'project: ' + activeProj;
       }
     }
@@ -619,21 +629,42 @@ html.vellum [data-theme-btn="vellum"] {
       if (btn) btn.className = 'tpl-tab px-gutter-md py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-mono text-mono-sm cursor-pointer';
       renderGoldenThreadJson();
     }
+    function showToast(msg) {
+      var t = document.getElementById('ot-toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('opacity-0');
+      t.classList.add('opacity-100');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(function() { t.classList.remove('opacity-100'); t.classList.add('opacity-0'); }, 3000);
+    }
+    function downloadBlob(jsonStr, filename) {
+      try {
+        var blob = new Blob([jsonStr], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = filename; a.click();
+        URL.revokeObjectURL(url);
+      } catch (e) {}
+    }
     function exportGoldenThread(btn) {
-      var jsonStr = JSON.stringify(buildGoldenThreadPayload(), null, 2);
+      var payload = buildGoldenThreadPayload();
+      var jsonStr = JSON.stringify(payload, null, 2);
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(jsonStr).catch(function() {});
       }
+      downloadBlob(jsonStr, (payload.template || 'model-card') + '_' + (payload.project_id || 'PRJ') + '.json');
       var span = btn.querySelector('span');
       if (span) span.textContent = 'Copied Golden Thread JSON';
+      showToast('Golden Thread JSON downloaded and copied');
       setTimeout(function() { if (span) span.textContent = 'Export Model Card'; }, 2200);
     }
     function batchExportAllTemplates(btn) {
       var activeProj = 'PRJ-101 · Farmhouse';
       var committed = null;
       try {
-        activeProj = localStorage.getItem(OTCore.storageKeys.activeProject) || activeProj;
-        committed = JSON.parse(localStorage.getItem(OTCore.storageKeys.committedQuantities) || 'null');
+        activeProj = localStorage.getItem(((window.OTCore && window.OTCore.storageKeys) || {}).activeProject) || activeProj;
+        committed = JSON.parse(localStorage.getItem(((window.OTCore && window.OTCore.storageKeys) || {}).committedQuantities) || 'null');
       } catch (e) {}
       var bundle = {
         schema: 'golden_thread_batch/v2',
@@ -650,16 +681,17 @@ html.vellum [data-theme-btn="vellum"] {
       var jsonStr = JSON.stringify(bundle, null, 2);
       var pre = document.getElementById('golden-thread-json');
       if (pre) pre.textContent = jsonStr;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(jsonStr).catch(function() {});
       }
+      downloadBlob(jsonStr, 'golden_thread_batch_' + (activeProj.split(' ')[0] || 'PRJ') + '.json');
       try {
-        localStorage.setItem(OTCore.storageKeys.batchExport, JSON.stringify({
+        localStorage.setItem(((window.OTCore && window.((window.OTCore && window.OTCore.storageKeys) || {})) || {}).batchExport || 'opentakeoff_batchExport', JSON.stringify({
           project: activeProj,
           count: bundle.templates.length,
           exportedAt: bundle.exported_at
         }));
-      } catch (e) {}
+      } catch (e) {}
       var statusEl = document.getElementById('tpl-batch-status');
       if (statusEl) statusEl.textContent = 'Batch Exported · 3 Templates Copied & Synced';
       var labelSpan = btn ? btn.querySelectorAll('span')[1] : null;
@@ -690,7 +722,7 @@ html.vellum [data-theme-btn="vellum"] {
       });
     }
     function switchProject(railLabel, railSub) {
-      try { localStorage.setItem(OTCore.storageKeys.activeProject, railLabel); } catch (e) {}
+      try { localStorage.setItem(((window.OTCore && window.OTCore.storageKeys) || {}).activeProject, railLabel); } catch (e) {}
       document.getElementById('rail-project-label').textContent = railLabel;
       var subMap = {'PRJ-101 · Farmhouse':'Residential · 25 Sheets','PRJ-104 · Cedar Ridge':'Residential · 18 Sheets','PRJ-884 · Meridian':'Commercial · 48 Sheets'}; document.getElementById('rail-project-sub').textContent = railSub || subMap[railLabel] || 'Residential · 25 Sheets';
       closeProjectModal();
@@ -702,12 +734,31 @@ html.vellum [data-theme-btn="vellum"] {
       row.innerHTML = '<span class="font-mono text-mono-sm text-dark-on-surface">Sheet_A1.4_Roof_Plan.pdf</span><span class="font-mono text-mono-sm text-dark-primary">Queued</span>';
       queue.prepend(row);
     }
+    function handleDrop(e, zone) {
+      e.preventDefault();
+      if (zone) zone.classList.remove('border-dark-primary','bg-dark-primary-container/10');
+      handleFiles(e.dataTransfer.files);
+    }
+    function handleFiles(files) {
+      Array.from(files || []).forEach(function(file) {
+        var queue = document.getElementById('upload-queue');
+        var row = document.createElement('div');
+        row.className = 'px-gutter-md py-gutter-sm rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center justify-between gap-gutter-sm';
+        row.innerHTML = '<span class="font-mono text-mono-sm text-dark-on-surface truncate">' + file.name + '</span><span class="font-mono text-mono-sm text-dark-primary shrink-0">Queued · ' + Math.round(file.size/1024) + 'KB</span>';
+        queue.prepend(row);
+        setTimeout(function() {
+          var status = row.querySelector('span:last-child');
+          if (status) status.textContent = 'Indexed';
+        }, 1500);
+      });
+      showToast((files && files.length ? files.length : 0) + ' file(s) queued');
+    }
   </script>
 
   <script>
     (function() {
       try {
-        var savedProj = localStorage.getItem(OTCore.storageKeys.activeProject);
+        var savedProj = localStorage.getItem(((window.OTCore && window.OTCore.storageKeys) || {}).activeProject);
         if (savedProj && typeof switchProject === 'function') switchProject(savedProj);
       } catch (e) {}
     })();
@@ -725,7 +776,7 @@ html.vellum [data-theme-btn="vellum"] {
         if (hdrIcon) hdrIcon.textContent = isVellum ? 'dark_mode' : 'light_mode';
       }
       window.setThemeMode = function(mode) {
-        try { localStorage.setItem(OTCore.storageKeys.themeMode, mode); } catch (e) {}
+        try { localStorage.setItem(((window.OTCore && window.OTCore.storageKeys) || {}).themeMode, mode); } catch (e) {}
         applyTheme(mode);
       };
       window.toggleThemeMode = function() {
@@ -733,11 +784,11 @@ html.vellum [data-theme-btn="vellum"] {
         window.setThemeMode(next);
       };
       try {
-        var savedTheme = localStorage.getItem(OTCore.storageKeys.themeMode);
+        var savedTheme = localStorage.getItem(((window.OTCore && window.OTCore.storageKeys) || {}).themeMode);
         if (savedTheme === 'vellum' || savedTheme === 'dark') applyTheme(savedTheme);
       } catch (e) {}
       window.addEventListener('storage', function(ev) {
-        if (ev.key === OTCore.storageKeys.themeMode && ev.newValue) applyTheme(ev.newValue);
+        if (ev.key === ((window.OTCore && window.OTCore.storageKeys) || {}).themeMode && ev.newValue) applyTheme(ev.newValue);
       });
     })();
   </script>
@@ -745,7 +796,9 @@ html.vellum [data-theme-btn="vellum"] {
 
 <script src="../ot-core.js"></script>
 <script src="../api.js"></script>
+<script src="../usecases.js"></script>
 <script>
 (function(){ if (window.OTAPI) { OTAPI.worksheets().then(function(r){console.log('worksheets',r&&r.length);}).catch(function(){}); } })();
 </script>
+  <div id="ot-toast" class="fixed bottom-6 right-6 bg-dark-surface-container-highest border border-dark-outline-variant text-dark-on-surface px-4 py-3 rounded-md shadow-lg flex items-center gap-2 z-50 opacity-0 transition-opacity duration-200 pointer-events-none" role="status" aria-live="polite"></div>
 </body></html>

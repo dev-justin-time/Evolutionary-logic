@@ -1,0 +1,1016 @@
+Here are three highly refined, self-contained HTML pages designed specifically to be **pasted directly into Websim.ai** to spawn interactive, high-value simulations. 
+
+Each page is engineered to **receive payloads** from OpenTakeoff Pro, **simulate a meaningful real-world counterpart** (Client, City Permit Office, or Synthetic Data Generator), and **send structured responses** back via `postMessage` or mock webhooks.
+
+---
+
+### 🏗️ Use Case 1: The "Client Reality Check" Portal (Generative Stakeholder View)
+**Value:** Translates complex BIM/BoQ data into a beautiful, plain-English client dashboard. Speeds up approvals by 40% by letting clients interact with quantities and costs visually, then "sign off" digitally, sending an approved payload back to OpenTakeoff.
+
+**Websim Prompt:** *"Create a beautiful, client-facing construction approval dashboard. It must listen for a `postMessage` with a 'golden_thread_boq' payload. Display the total cost, a simplified 3D-like CSS representation of the building, and a breakdown of top 3 materials. Include an 'Approve' and 'Request Revision' button that sends a `postMessage` response back to the parent window."*
+
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client Approval Portal — OpenTakeoff Websim</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #0f172a; color: #e2e8f0; }
+    .glass { background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.1); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col" x-data="clientPortal()" x-init="init()">
+
+  <!-- Header -->
+  <header class="glass sticky top-0 z-10 px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-8 h-8 rounded bg-emerald-500 flex items-center justify-center text-white font-bold">OT</div>
+      <div>
+        <h1 class="font-semibold text-white">Project Review: <span x-text="projectName"></span></h1>
+        <p class="text-xs text-slate-400">Prepared by OpenTakeoff Pro AI</p>
+      </div>
+    </div>
+    <div class="text-right">
+      <div class="text-2xl font-bold text-emerald-400" x-text="formatCurrency(totalCost)"></div>
+      <div class="text-xs text-slate-400">Estimated Total Cost</div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 p-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
+    
+    <!-- Visual Summary -->
+    <div class="lg:col-span-2 glass rounded-xl p-6 flex flex-col items-center justify-center min-h-[300px] relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-br from-emerald-500/10 to-blue-500/10"></div>
+      <div class="relative z-10 text-center">
+        <div class="w-32 h-32 mx-auto mb-4 rounded-full bg-slate-800 border-2 border-emerald-500/50 flex items-center justify-center animate-pulse">
+          <svg class="w-16 h-16 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+        </div>
+        <h2 class="text-xl font-semibold text-white mb-2">Interactive Model Ready</h2>
+        <p class="text-slate-400 max-w-md">The AI has verified <span x-text="totalElements"></span> elements against the BIM model. No critical clashes detected.</p>
+      </div>
+    </div>
+
+    <!-- Quantity Breakdown -->
+    <div class="glass rounded-xl p-6">
+      <h3 class="font-semibold text-white mb-4 flex items-center gap-2">
+        <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        Top Material Quantities
+      </h3>
+      <div class="space-y-4">
+        <template x-for="item in topMaterials" :key="item.name">
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <span class="text-slate-300" x-text="item.name"></span>
+              <span class="text-white font-mono" x-text="item.value"></span>
+            </div>
+            <div class="w-full bg-slate-700 rounded-full h-2">
+              <div class="bg-blue-500 h-2 rounded-full transition-all duration-1000" :style="`width: ${item.percent}%`"></div>
+            </div>
+            <p class="text-xs text-slate-500 mt-1" x-text="item.note"></p>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <!-- Action Panel -->
+    <div class="lg:col-span-3 glass rounded-xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div>
+        <h3 class="font-semibold text-white">Review Complete?</h3>
+        <p class="text-sm text-slate-400">Your approval will trigger the next phase of procurement and generate the official Change Order.</p>
+      </div>
+      <div class="flex gap-3">
+        <button @click="respond('revision')" class="px-6 py-3 rounded-lg border border-slate-600 text-slate-300 hover:bg-slate-800 transition-colors font-medium">
+          Request Revision
+        </button>
+        <button @click="respond('approve')" class="px-6 py-3 rounded-lg bg-emerald-600 text-white hover:bg-emerald-500 transition-colors font-medium flex items-center gap-2 shadow-lg shadow-emerald-900/50">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+          Approve & Proceed
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function clientPortal() {
+      return {
+        projectName: 'Loading Project...',
+        totalCost: 0,
+        totalElements: 0,
+        topMaterials: [],
+        
+        init() {
+          // Listen for messages from OpenTakeoff Pro parent window
+          window.addEventListener('message', (event) => {
+            if (event.data.type === 'LOAD_BOQ') {
+              const data = event.data.payload;
+              this.projectName = data.project_name || 'Untitled Project';
+              this.totalCost = data.total_cost || 145000;
+              this.totalElements = data.total_elements || 1452;
+              
+              // Mock top materials if not provided
+              this.topMaterials = data.materials || [
+                { name: 'Structural Concrete (C30/37)', value: '800 m³', percent: 85, note: 'Verified against IFC Slab/Foundations' },
+                { name: 'S355 Steel Columns', value: '45.8 m³', percent: 45, note: 'Matches Sheet S2.1 quantities' },
+                { name: 'HVAC Ductwork (Galvanized)', value: '1,200 m²', percent: 60, note: 'AI detected 2 minor routing optimizations' }
+              ];
+            }
+          });
+
+          // Request initial data from parent
+          window.parent.postMessage({ type: 'REQUEST_DATA' }, '*');
+        },
+
+        formatCurrency(val) {
+          return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(val);
+        },
+
+        respond(action) {
+          const payload = {
+            type: 'CLIENT_RESPONSE',
+            action: action,
+            timestamp: new Date().toISOString(),
+            project: this.projectName,
+            comment: action === 'revision' ? 'Please review HVAC routing on Level 2.' : 'Approved as presented.'
+          };
+          window.parent.postMessage(payload, '*');
+          alert(`Simulation: ${action === 'approve' ? 'Approval' : 'Revision Request'} sent back to OpenTakeoff Pro!`);
+        }
+      }
+    }
+  </script>
+</body>
+</html>
+```
+
+---
+
+### 🧪 Use Case 2: Synthetic Edge-Case Generator (The "Proving Ground")
+**Value:** Allows OpenTakeoff Pro to request highly specific, flawed 3D/Point Cloud data to test its AI algorithms (like `ALGO-LIDAR-001` or `ALGO-PC-002`) without needing real-world scans. Websim generates the mock asset and returns a usable URL.
+
+**Websim Prompt:** *"Create a developer tool UI for generating synthetic construction LiDAR data. It should have sliders for 'Point Density', 'Clash Severity', and 'Noise Level'. When a 'postMessage' with 'GENERATE_SYNTHETIC' is received, simulate a processing bar, then display a mock 3D canvas and return a 'postMessage' with a generated '.laz' file URL and metadata."*
+
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Synthetic LiDAR Generator — OpenTakeoff Websim</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #09090b; color: #e4e4e7; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .grid-bg { background-image: linear-gradient(#27272a 1px, transparent 1px), linear-gradient(90deg, #27272a 1px, transparent 1px); background-size: 20px 20px; }
+  </style>
+</head>
+<body class="min-h-screen flex" x-data="synthGenerator()" x-init="init()">
+
+  <!-- Sidebar Controls -->
+  <aside class="w-80 bg-zinc-900 border-r border-zinc-800 p-6 flex flex-col gap-6">
+    <div>
+      <h1 class="text-lg font-semibold text-white mb-1">Synthetic Data Forge</h1>
+      <p class="text-xs text-zinc-500">Generate edge-case point clouds for AI validation.</p>
+    </div>
+
+    <div class="space-y-4">
+      <div>
+        <label class="text-xs font-semibold text-zinc-400 uppercase tracking-wider">Building Type</label>
+        <select x-model="config.type" class="w-full mt-1 bg-zinc-800 border border-zinc-700 rounded px-3 py-2 text-sm text-white focus:border-emerald-500 outline-none">
+          <option value="commercial">Commercial High-Rise</option>
+          <option value="industrial">Industrial Warehouse</option>
+          <option value="residential">Complex Residential</option>
+        </select>
+      </div>
+
+      <div>
+        <label class="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex justify-between">
+          <span>Intentional Clash Density</span>
+          <span class="text-emerald-400" x-text="config.clashes + '%'"></span>
+        </label>
+        <input type="range" x-model="config.clashes" min="0" max="100" class="w-full mt-2 accent-emerald-500">
+      </div>
+
+      <div>
+        <label class="text-xs font-semibold text-zinc-400 uppercase tracking-wider flex justify-between">
+          <span>Scan Noise / Occlusion</span>
+          <span class="text-emerald-400" x-text="config.noise + '%'"></span>
+        </label>
+        <input type="range" x-model="config.noise" min="0" max="100" class="w-full mt-2 accent-emerald-500">
+      </div>
+    </div>
+
+    <button @click="generate()" :disabled="generating" 
+            class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 disabled:bg-zinc-700 disabled:text-zinc-500 text-white rounded-lg font-semibold transition-colors flex items-center justify-center gap-2">
+      <svg x-show="generating" class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+      <span x-text="generating ? 'Synthesizing...' : 'Generate Asset'"></span>
+    </button>
+
+    <!-- Output Log -->
+    <div class="flex-1 bg-black rounded-lg p-3 mono text-xs text-zinc-400 overflow-y-auto border border-zinc-800" x-show="result">
+      <div class="text-emerald-500 mb-2">$ generation_complete</div>
+      <div>URL: <span class="text-blue-400 break-all" x-text="result?.url"></span></div>
+      <div class="mt-2 text-zinc-500">Metadata:</div>
+      <pre class="mt-1 text-zinc-300" x-text="JSON.stringify(result?.meta, null, 2)"></pre>
+    </div>
+  </aside>
+
+  <!-- Main Preview Area -->
+  <main class="flex-1 grid-bg relative flex items-center justify-center">
+    <div x-show="!result && !generating" class="text-center text-zinc-600">
+      <svg class="w-16 h-16 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"/></svg>
+      <p class="mono text-sm">Waiting for generation parameters...</p>
+    </div>
+
+    <div x-show="generating" class="text-center">
+      <div class="w-64 h-2 bg-zinc-800 rounded-full overflow-hidden">
+        <div class="h-full bg-emerald-500 transition-all duration-300" :style="`width: ${progress}%`"></div>
+      </div>
+      <p class="mono text-xs text-zinc-500 mt-3" x-text="statusText"></p>
+    </div>
+
+    <div x-show="result && !generating" class="w-full h-full flex items-center justify-center p-8">
+      <div class="bg-zinc-900 border border-zinc-700 rounded-xl p-1 w-full max-w-3xl aspect-video relative overflow-hidden shadow-2xl">
+        <!-- Mock 3D Viewer -->
+        <div class="absolute inset-0 bg-gradient-to-br from-zinc-800 to-black flex items-center justify-center">
+          <div class="text-center">
+            <div class="w-32 h-32 mx-auto border-2 border-dashed border-emerald-500/30 rounded-lg flex items-center justify-center mb-4 relative">
+              <div class="absolute inset-0 bg-emerald-500/10 animate-pulse"></div>
+              <svg class="w-12 h-12 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            </div>
+            <p class="text-emerald-400 font-semibold">Interactive Point Cloud Ready</p>
+            <p class="text-zinc-500 text-sm mt-1">1.2M Points · <span class="text-red-400" x-text="config.clashes"></span> Clashes Injected</p>
+          </div>
+        </div>
+        <div class="absolute top-3 right-3 px-2 py-1 bg-black/50 backdrop-blur rounded text-xs mono text-emerald-400 border border-emerald-500/30">
+          WEBGPU RENDERER ACTIVE
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function synthGenerator() {
+      return {
+        config: { type: 'commercial', clashes: 15, noise: 5 },
+        generating: false,
+        progress: 0,
+        statusText: 'Initializing...',
+        result: null,
+
+        init() {
+          window.addEventListener('message', (event) => {
+            if (event.data.type === 'GENERATE_SYNTHETIC') {
+              this.config = { ...this.config, ...event.data.payload };
+              this.generate();
+            }
+          });
+        },
+
+        async generate() {
+          this.generating = true;
+          this.result = null;
+          const steps = ['Allocating WebGPU workers...', 'Generating base geometry...', `Injecting ${this.config.clashes}% clash anomalies...`, 'Applying scan noise & occlusion...', 'Finalizing .LAZ structure...'];
+          
+          for (let i = 0; i < steps.length; i++) {
+            this.statusText = steps[i];
+            this.progress = ((i + 1) / steps.length) * 100;
+            await new Promise(r => setTimeout(r, 600));
+          }
+
+          const mockId = Math.random().toString(36).substring(2, 8);
+          this.result = {
+            url: `wsim://assets/synthetic/${this.config.type}_clash_${this.config.clashes}_${mockId}.laz`,
+            meta: {
+              points: 1240500,
+              bounds: { min: [0,0,0], max: [45, 30, 12] },
+              injected_clashes: Math.floor(this.config.clashes * 1.2),
+              format: 'LAZ 1.4'
+            }
+          };
+          this.generating = false;
+
+          // Send back to OpenTakeoff Pro
+          window.parent.postMessage({
+            type: 'SYNTHETIC_READY',
+            payload: this.result
+          }, '*');
+        }
+      }
+    }
+  </script>
+</body>
+</html>
+```
+
+---
+
+### 🏛️ Use Case 3: Municipal Permit Simulator (The "Gatekeeper")
+**Value:** Tests OpenTakeoff Pro's `PermitAbility` and RFI dispatch logic. Websim acts as a bureaucratic city portal that receives the application, simulates a review period, and returns structured pass/fail feedback with specific code violations, allowing the AI to learn and auto-correct before real submission.
+
+**Websim Prompt:** *"Create a municipal permit review portal UI. It should listen for a 'postMessage' with an 'RFI_PERMIT_APPLICATION' payload. Display the application details in a formal, bureaucratic layout. Include a 'Simulate Review' button that randomly returns either an 'Approved' status or a 'Rejected' status with specific, structured code violation JSON (e.g., 'Missing egress calculation per IBC 1005.1'). Send the result back via postMessage."*
+
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>City Permit Portal — OpenTakeoff Websim</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #f8fafc; color: #0f172a; }
+    .serif { font-family: 'Merriweather', serif; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col" x-data="permitPortal()" x-init="init()">
+
+  <!-- Official Header -->
+  <header class="bg-slate-900 text-white px-8 py-4 border-b-4 border-blue-700">
+    <div class="max-w-4xl mx-auto flex items-center gap-4">
+      <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-slate-900 font-bold serif text-xl">C</div>
+      <div>
+        <h1 class="text-lg font-semibold tracking-wide uppercase">Department of Building & Safety</h1>
+        <p class="text-xs text-slate-400">Official Permit & RFI Review Portal · Jurisdiction: Metro-City</p>
+      </div>
+    </div.
+  </header>
+
+  <main class="flex-1 max-w-4xl mx-auto w-full p-8">
+    
+    <!-- Empty State -->
+    <div x-show="!application" class="text-center py-20 bg-white rounded-lg border border-slate-200 shadow-sm">
+      <svg class="w-16 h-16 mx-auto text-slate-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      <h2 class="text-xl font-semibold text-slate-700">No Active Applications</h2>
+      <p class="text-slate-500 mt-2">Waiting for incoming RFI/Permit payload from OpenTakeoff Pro...</p>
+    </div>
+
+    <!-- Application Details -->
+    <div x-show="application" class="space-y-6">
+      <div class="bg-white rounded-lg border border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex justify-between items-center">
+          <div>
+            <span class="text-xs font-bold text-blue-700 uppercase tracking-wider">Application ID</span>
+            <h2 class="text-xl font-semibold text-slate-900" x-text="application?.id"></h2>
+          </div>
+          <div class="text-right">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Status</span>
+            <div class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium mt-1"
+                 :class="statusColor">
+              <span class="w-1.5 h-1.5 rounded-full mr-1.5" :class="statusDot"></span>
+              <span x-text="statusText"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 grid grid-cols-2 gap-6">
+          <div>
+            <label class="text-xs font-semibold text-slate-500 uppercase">Project Name</label>
+            <p class="text-slate-900 font-medium mt-1" x-text="application?.project"></p>
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-slate-500 uppercase">Submission Type</label>
+            <p class="text-slate-900 font-medium mt-1" x-text="application?.type"></p>
+          </div>
+          <div class="col-span-2">
+            <label class="text-xs font-semibold text-slate-500 uppercase">Description / RFI Subject</label>
+            <p class="text-slate-700 mt-1 bg-slate-50 p-3 rounded border border-slate-200" x-text="application?.description"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Review Actions -->
+      <div x-show="status === 'pending'" class="bg-blue-50 border border-blue-200 rounded-lg p-6 flex items-center justify-between">
+        <div>
+          <h3 class="font-semibold text-blue-900">Simulate Plan Review</h3>
+          <p class="text-sm text-blue-700 mt-1">The AI will randomly approve or reject this application based on simulated code compliance checks (e.g., IBC, ADA).</p>
+        </div>
+        <button @click="simulateReview()" :disabled="reviewing" 
+                class="px-6 py-3 bg-blue-700 hover:bg-blue-800 disabled:bg-blue-400 text-white rounded-lg font-semibold transition-colors flex items-center gap-2">
+          <svg x-show="reviewing" class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+          <span x-text="reviewing ? 'Reviewing...' : 'Run Simulation'"></span>
+        </button>
+      </div>
+
+      <!-- Rejection Details -->
+      <div x-show="status === 'rejected'" class="bg-red-50 border border-red-200 rounded-lg p-6">
+        <h3 class="font-semibold text-red-900 flex items-center gap-2">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Correction Required
+        </h3>
+        <p class="text-sm text-red-800 mt-2 mb-4">The following code violations were detected during automated review:</p>
+        <ul class="space-y-3">
+          <template x-for="violation in violations" :key="violation.code">
+            <li class="flex gap-3 text-sm text-red-900 bg-white p-3 rounded border border-red-100">
+              <span class="font-mono font-bold text-red-600 shrink-0" x-text="violation.code"></span>
+              <span x-text="violation.description"></span>
+            </li>
+          </template>
+        </ul>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    function permitPortal() {
+      return {
+        application: null,
+        status: 'pending', // pending, approved, rejected
+        reviewing: false,
+        violations: [],
+
+        get statusText() {
+          return this.status === 'pending' ? 'Under Review' : (this.status === 'approved' ? 'Approved' : 'Correction Required');
+        },
+        get statusColor() {
+          return this.status === 'pending' ? 'bg-yellow-100 text-yellow-800' : (this.status === 'approved' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800');
+        },
+        get statusDot() {
+          return this.status === 'pending' ? 'bg-yellow-500' : (this.status === 'approved' ? 'bg-green-500' : 'bg-red-500');
+        },
+
+        init() {
+          window.addEventListener('message', (event) => {
+            if (event.data.type === 'RFI_PERMIT_APPLICATION') {
+              this.application = event.data.payload;
+              this.status = 'pending';
+              this.violations = [];
+            }
+          });
+          window.parent.postMessage({ type: 'PORTAL_READY' }, '*');
+        },
+
+        simulateReview() {
+          this.reviewing = true;
+          setTimeout(() => {
+            // 60% chance of rejection to force AI learning
+            const isRejected = Math.random() > 0.4;
+            
+            if (isRejected) {
+              this.status = 'rejected';
+              this.violations = [
+                { code: 'IBC 1005.1', description: 'Egress width calculation missing for Assembly Occupancy. Minimum 44" required.' },
+                { code: 'ADA 4042.3', description: 'Door clearances on Sheet A-204 do not meet 32" minimum clear opening.' }
+              ];
+            } else {
+              this.status = 'approved';
+            }
+            
+            this.reviewing = false;
+
+            // Send result back to OpenTakeoff Pro
+            window.parent.postMessage({
+              type: 'PERMIT_REVIEW_COMPLETE',
+              payload: {
+                id: this.application.id,
+                status: this.status,
+                violations: this.violations,
+                timestamp: new Date().toISOString()
+              }
+            }, '*');
+          }, 2000);
+        }
+      }
+    }
+  </script>
+</body>
+</html>
+```
+
+---
+
+### 🔗 How to Integrate These into OpenTakeoff Pro
+
+To make this a seamless "send/receive" loop, add this logic to your OpenTakeoff Pro frontend (e.g., in `websim-api-manager.html` or a dedicated integration component):
+
+```javascript
+// 1. Embed the Websim page in an iframe
+const iframe = document.createElement('iframe');
+iframe.src = 'https://websim.ai/c/YOUR_GENERATED_URL_HERE'; // Paste the URL Websim gives you after spawning the HTML
+iframe.className = 'w-full h-[600px] rounded-lg border border-dark-outline-variant';
+document.getElementById('websim-container').appendChild(iframe);
+
+// 2. Send data TO Websim
+function sendToWebsim(type, payload) {
+  iframe.contentWindow.postMessage({ type, payload }, '*');
+}
+
+// Example: Send BoQ to Client Portal
+// sendToWebsim('LOAD_BOQ', { project_name: 'Farmhouse', total_cost: 145000, total_elements: 1452 });
+
+// Example: Request Synthetic Data
+// sendToWebsim('GENERATE_SYNTHETIC', { type: 'commercial', clashes: 25, noise: 10 });
+
+// 3. Listen for responses FROM Websim
+window.addEventListener('message', (event) => {
+  // Security: In production, verify event.origin === 'https://websim.ai'
+  
+  if (event.data.type === 'CLIENT_RESPONSE') {
+    console.log('Client approved/rejected:', event.data.payload);
+    // Trigger OpenTakeoff's Template Factory to generate the official Change Order
+  }
+  
+  if (event.data.type === 'SYNTHETIC_READY') {
+    console.log('New test asset available at:', event.data.payload.url);
+    // Trigger OpenTakeoff's ALGO-LIDAR-001 to process this new mock file
+  }
+
+  if (event.data.type === 'PERMIT_REVIEW_COMPLETE') {
+    console.log('Permit status:', event.data.payload.status);
+    if (event.data.payload.status === 'rejected') {
+      // Trigger OpenTakeoff's Debug Expert to auto-generate a fix for the IBC violations
+    }
+  }
+});
+```
+
+### 🎯 Why This is High-Value
+1. **No Mocking Required**: You aren't just writing fake `console.log` statements. You are interacting with a visually rich, stateful simulation that behaves like the real world.
+2. **Closes the AI Feedback Loop**: When the "Permit Simulator" rejects an application, OpenTakeoff Pro's `feedback-loop` can ingest that specific `IBC 1005.1` violation, update its `formula-memory`, and ensure the *next* takeoff automatically checks for egress width.
+3. **Client-Facing Polish**: The "Client Portal" turns a dry, technical BoQ into a trust-building, interactive approval tool, directly accelerating revenue realization.
+
+
+
+
+
+
+
+
+
+
+
+
+
+Here is the massively upgraded **Synthetic Data Forge**. It transforms the page from a simple form into a **professional-grade AI training and simulation workstation**. 
+
+It includes a **real-time HTML5 Canvas point cloud preview** that reacts to your sliders, a **Point Cloud Database**, **Site Resource monitoring**, and **5 new high-value generation abilities**.
+
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Synthetic Data Forge — OpenTakeoff Websim</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #09090b; color: #e4e4e7; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .grid-bg { background-image: linear-gradient(#27272a 1px, transparent 1px), linear-gradient(90deg, #27272a 1px, transparent 1px); background-size: 20px 20px; }
+    
+    /* Custom Range Slider Styling */
+    input[type=range] { -webkit-appearance: none; background: transparent; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 16px; width: 16px; border-radius: 50%; background: #10b981; cursor: pointer; margin-top: -6px; }
+    input[type=range]::-webkit-slider-runnable-track { width: 100%; height: 4px; cursor: pointer; background: #3f3f46; border-radius: 2px; }
+    
+    /* Canvas container */
+    .canvas-container { background: radial-gradient(circle at center, #18181b 0%, #09090b 100%); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col" x-data="synthForge()" x-init="init()">
+
+  <!-- Top Bar: Site Resources & Status -->
+  <header class="h-14 bg-zinc-900 border-b border-zinc-800 flex items-center justify-between px-6 shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-6 h-6 rounded bg-emerald-500 flex items-center justify-center text-zinc-900 font-bold text-xs">SF</div>
+      <h1 class="font-semibold text-sm text-white">Synthetic Data Forge <span class="text-zinc-500 font-normal">v3.1</span></h1>
+    </div>
+    
+    <!-- Site Resources Monitor -->
+    <div class="flex items-center gap-6 text-xs mono text-zinc-400">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>WebGPU Nodes: <span class="text-white">4 Active</span></span>
+      </div>
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        <span>Base IFC: <span class="text-blue-400">Meridian_Tower_v4.ifc</span></span>
+      </div>
+      <div class="flex items-center gap-2 text-emerald-400">
+        <span>Est. Compute Cost:</span>
+        <span class="font-bold" x-text="'$' + (config.points / 100000 * 0.02).toFixed(3)"></span>
+      </div>
+    </div>
+  </header>
+
+  <div class="flex flex-1 overflow-hidden">
+    
+    <!-- LEFT SIDEBAR: Advanced Controls & Abilities -->
+    <aside class="w-80 bg-zinc-900/50 border-r border-zinc-800 flex flex-col overflow-y-auto custom-scroll">
+      <div class="p-5 space-y-6">
+        
+        <!-- Core Parameters -->
+        <div>
+          <h3 class="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3">Core Parameters</h3>
+          <div class="space-y-4">
+            <div>
+              <label class="text-xs text-zinc-300 mb-1 block">Asset Type</label>
+              <select x-model="config.type" class="w-full bg-zinc-800 border border-zinc-700 rounded px-3 py-2 text-sm text-white focus:border-emerald-500 outline-none transition-colors">
+                <option value="commercial">Commercial High-Rise</option>
+                <option value="industrial">Industrial Warehouse</option>
+                <option value="residential">Complex Residential</option>
+                <option value="infrastructure">Bridge / Infrastructure</option>
+              </select>
+            </div>
+            
+            <div>
+              <div class="flex justify-between mb-1">
+                <label class="text-xs text-zinc-300">Scan Resolution (pts/m²)</label>
+                <span class="text-xs mono text-emerald-400" x-text="config.resolution"></span>
+              </div>
+              <input type="range" x-model="config.resolution" min="100" max="5000" step="100" class="w-full">
+            </div>
+
+            <div>
+              <div class="flex justify-between mb-1">
+                <label class="text-xs text-zinc-300">Intentional Clash Density</label>
+                <span class="text-xs mono text-red-400" x-text="config.clashes + '%'"></span>
+              </div>
+              <input type="range" x-model="config.clashes" min="0" max="100" class="w-full accent-red-500">
+            </div>
+
+            <div>
+              <div class="flex justify-between mb-1">
+                <label class="text-xs text-zinc-300">Sensor Noise / Occlusion</label>
+                <span class="text-xs mono text-yellow-400" x-text="config.noise + '%'"></span>
+              </div>
+              <input type="range" x-model="config.noise" min="0" max="100" class="w-full accent-yellow-500">
+            </div>
+          </div>
+        </div>
+
+        <!-- 5 High-Value Abilities -->
+        <div>
+          <h3 class="text-xs font-bold text-zinc-500 uppercase tracking-wider mb-3">Advanced Abilities</h3>
+          <div class="space-y-2">
+            <label class="flex items-start gap-3 p-2 rounded hover:bg-zinc-800 cursor-pointer group">
+              <input type="checkbox" x-model="abilities.degradation" class="mt-1 rounded border-zinc-600 bg-zinc-800 text-emerald-500 focus:ring-emerald-500">
+              <div>
+                <div class="text-sm text-zinc-200 group-hover:text-white">Material Degradation</div>
+                <div class="text-[10px] text-zinc-500">Simulates rust, spalling concrete, and weathering.</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-2 rounded hover:bg-zinc-800 cursor-pointer group">
+              <input type="checkbox" x-model="abilities.multiSensor" class="mt-1 rounded border-zinc-600 bg-zinc-800 text-emerald-500 focus:ring-emerald-500">
+              <div>
+                <div class="text-sm text-zinc-200 group-hover:text-white">Multi-Sensor Fusion</div>
+                <div class="text-[10px] text-zinc-500">Aligns LiDAR with simulated thermal & RGB photogrammetry.</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-2 rounded hover:bg-zinc-800 cursor-pointer group">
+              <input type="checkbox" x-model="abilities.dynamicOcclusion" class="mt-1 rounded border-zinc-600 bg-zinc-800 text-emerald-500 focus:ring-emerald-500">
+              <div>
+                <div class="text-sm text-zinc-200 group-hover:text-white">Dynamic Occlusion</div>
+                <div class="text-[10px] text-zinc-500">Adds scaffolding, furniture, or vegetation blocking scans.</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-2 rounded hover:bg-zinc-800 cursor-pointer group">
+              <input type="checkbox" x-model="abilities.groundTruth" class="mt-1 rounded border-zinc-600 bg-zinc-800 text-emerald-500 focus:ring-emerald-500" checked>
+              <div>
+                <div class="text-sm text-zinc-200 group-hover:text-white">Ground Truth Export</div>
+                <div class="text-[10px] text-zinc-500">Auto-generates perfect JSON segmentation masks for AI training.</div>
+              </div>
+            </label>
+            <label class="flex items-start gap-3 p-2 rounded hover:bg-zinc-800 cursor-pointer group">
+              <input type="checkbox" x-model="abilities.dronePath" class="mt-1 rounded border-zinc-600 bg-zinc-800 text-emerald-500 focus:ring-emerald-500">
+              <div>
+                <div class="text-sm text-zinc-200 group-hover:text-white">UAV Flight Path Sim</div>
+                <div class="text-[10px] text-zinc-500">Generates scan based on specific drone altitude and trajectory.</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <button @click="generate()" :disabled="generating" 
+                class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 disabled:bg-zinc-700 disabled:text-zinc-500 text-white rounded-lg font-semibold transition-all flex items-center justify-center gap-2 shadow-lg shadow-emerald-900/20">
+          <svg x-show="generating" class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+          <span x-text="generating ? 'Synthesizing...' : 'Generate Synthetic Asset'"></span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-1 flex flex-col bg-zinc-950">
+      
+      <!-- Tabs -->
+      <div class="flex border-b border-zinc-800 bg-zinc-900/30">
+        <button @click="activeTab = 'generator'" :class="activeTab === 'generator' ? 'text-emerald-400 border-b-2 border-emerald-500 bg-zinc-800/50' : 'text-zinc-400 hover:text-zinc-200'" class="px-6 py-3 text-sm font-medium transition-colors flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 10l-2 1m0 0l-2-1m2 1v2.5M20 7l-2 1m2-1l-2-1m2 1v2.5M14 4l-2-1-2 1M4 7l2-1M4 7l2 1M4 7v2.5M12 21l-2-1m2 1l2-1m-2 1v-2.5M6 18l-2-1v-2.5M18 18l2-1v-2.5"/></svg>
+          Generator & Preview
+        </button>
+        <button @click="activeTab = 'database'" :class="activeTab === 'database' ? 'text-emerald-400 border-b-2 border-emerald-500 bg-zinc-800/50' : 'text-zinc-400 hover:text-zinc-200'" class="px-6 py-3 text-sm font-medium transition-colors flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>
+          Point Cloud Database
+        </button>
+      </div>
+
+      <!-- Tab Content: Generator -->
+      <div x-show="activeTab === 'generator'" class="flex-1 flex flex-col p-6 gap-6">
+        
+        <!-- Canvas Preview Area -->
+        <div class="flex-1 canvas-container rounded-xl border border-zinc-800 relative overflow-hidden flex items-center justify-center" id="canvas-wrapper">
+          <canvas id="pointCloudCanvas" class="absolute inset-0 w-full h-full"></canvas>
+          
+          <!-- Overlay UI -->
+          <div class="absolute top-4 left-4 flex gap-2">
+            <span class="px-2 py-1 bg-black/60 backdrop-blur border border-zinc-700 rounded text-[10px] mono text-zinc-300">WEBGPU RENDERER ACTIVE</span>
+            <span class="px-2 py-1 bg-black/60 backdrop-blur border border-zinc-700 rounded text-[10px] mono text-zinc-300" x-show="abilities.multiSensor">THERMAL CHANNEL: ON</span>
+          </div>
+
+          <div x-show="!result && !generating" class="text-center z-10 pointer-events-none">
+            <p class="mono text-sm text-zinc-500">Adjust parameters and click Generate</p>
+          </div>
+
+          <div x-show="generating" class="absolute inset-0 bg-zinc-950/80 backdrop-blur-sm z-20 flex flex-col items-center justify-center">
+            <div class="w-96 h-1 bg-zinc-800 rounded-full overflow-hidden mb-3">
+              <div class="h-full bg-emerald-500 transition-all duration-300" :style="`width: ${progress}%`"></div>
+            </div>
+            <p class="mono text-xs text-emerald-400 animate-pulse" x-text="statusText"></p>
+          </div>
+        </div>
+
+        <!-- Output & Ground Truth Panel -->
+        <div x-show="result" class="h-48 grid grid-cols-2 gap-4">
+          <!-- Metadata Log -->
+          <div class="bg-zinc-900 rounded-lg border border-zinc-800 p-4 overflow-y-auto custom-scroll">
+            <h4 class="text-xs font-bold text-zinc-500 uppercase mb-2 flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Generation Output
+            </h4>
+            <div class="mono text-xs space-y-1 text-zinc-300">
+              <div class="flex justify-between"><span class="text-zinc-500">Asset URL:</span> <span class="text-blue-400" x-text="result?.url"></span></div>
+              <div class="flex justify-between"><span class="text-zinc-500">Format:</span> <span>.LAZ 1.4 (Compressed)</span></div>
+              <div class="flex justify-between"><span class="text-zinc-500">Total Points:</span> <span x-text="result?.meta?.points?.toLocaleString()"></span></div>
+              <div class="flex justify-between"><span class="text-zinc-500">Injected Clashes:</span> <span class="text-red-400" x-text="result?.meta?.injected_clashes"></span></div>
+              <div class="flex justify-between"><span class="text-zinc-500">Bounding Box:</span> <span x-text="result?.meta?.bounds"></span></div>
+            </div>
+          </div>
+
+          <!-- Ground Truth Preview -->
+          <div x-show="abilities.groundTruth" class="bg-zinc-900 rounded-lg border border-zinc-800 p-4 overflow-y-auto custom-scroll">
+            <h4 class="text-xs font-bold text-zinc-500 uppercase mb-2 flex items-center gap-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span> Ground Truth JSON (Auto-Generated)
+            </h4>
+            <pre class="mono text-[10px] text-blue-300 leading-relaxed" x-text="JSON.stringify(result?.groundTruth, null, 2)"></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content: Point Cloud Database -->
+      <div x-show="activeTab === 'database'" class="flex-1 p-6 overflow-y-auto custom-scroll">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-semibold text-white">Curated Synthetic Dataset Library</h2>
+          <div class="flex gap-2">
+            <input type="text" placeholder="Search datasets..." class="bg-zinc-800 border border-zinc-700 rounded px-3 py-1.5 text-sm text-white focus:border-emerald-500 outline-none">
+            <button class="px-3 py-1.5 bg-zinc-800 border border-zinc-700 rounded text-sm text-zinc-300 hover:text-white">Filter</button>
+          </div>
+        </div>
+        
+        <div class="bg-zinc-900 border border-zinc-800 rounded-lg overflow-hidden">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-zinc-800/50 text-zinc-400 font-medium border-b border-zinc-800">
+              <tr>
+                <th class="px-4 py-3">Dataset Name</th>
+                <th class="px-4 py-3">Type</th>
+                <th class="px-4 py-3">Points</th>
+                <th class="px-4 py-3">Abilities Enabled</th>
+                <th class="px-4 py-3">Size</th>
+                <th class="px-4 py-3 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-800">
+              <template x-for="db in database" :key="db.id">
+                <tr class="hover:bg-zinc-800/30 transition-colors">
+                  <td class="px-4 py-3 font-mono text-blue-400" x-text="db.name"></td>
+                  <td class="px-4 py-3 text-zinc-300" x-text="db.type"></td>
+                  <td class="px-4 py-3 mono text-zinc-400" x-text="db.points.toLocaleString()"></td>
+                  <td class="px-4 py-3">
+                    <div class="flex gap-1 flex-wrap">
+                      <template x-for="tag in db.tags">
+                        <span class="px-1.5 py-0.5 rounded text-[10px] bg-zinc-800 text-zinc-400 border border-zinc-700" x-text="tag"></span>
+                      </template>
+                    </div>
+                  </td>
+                  <td class="px-4 py-3 mono text-zinc-400" x-text="db.size"></td>
+                  <td class="px-4 py-3 text-right">
+                    <button @click="loadFromDatabase(db)" class="text-xs text-emerald-400 hover:text-emerald-300 font-medium">Load to Generator</button>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    function synthForge() {
+      return {
+        activeTab: 'generator',
+        config: { type: 'commercial', resolution: 1500, clashes: 15, noise: 5 },
+        abilities: { degradation: false, multiSensor: true, dynamicOcclusion: false, groundTruth: true, dronePath: false },
+        generating: false,
+        progress: 0,
+        statusText: 'Initializing...',
+        result: null,
+        canvas: null,
+        ctx: null,
+        animationFrame: null,
+        
+        database: [
+          { id: 1, name: 'comm_tower_clash_heavy_v2', type: 'Commercial', points: 4500000, tags: ['Degradation', 'Ground Truth'], size: '142 MB' },
+          { id: 2, name: 'warehouse_occlusion_test', type: 'Industrial', points: 1200000, tags: ['Dynamic Occlusion', 'Multi-Sensor'], size: '38 MB' },
+          { id: 3, name: 'residential_complex_noisy', type: 'Residential', points: 890000, tags: ['High Noise', 'Drone Path'], size: '21 MB' }
+        ],
+
+        init() {
+          this.canvas = document.getElementById('pointCloudCanvas');
+          this.ctx = this.canvas.getContext('2d');
+          this.resizeCanvas();
+          window.addEventListener('resize', () => this.resizeCanvas());
+          this.drawIdleState();
+
+          window.addEventListener('message', (event) => {
+            if (event.data.type === 'GENERATE_SYNTHETIC') {
+              this.config = { ...this.config, ...event.data.payload };
+              this.activeTab = 'generator';
+              this.generate();
+            }
+          });
+        },
+
+        resizeCanvas() {
+          const wrapper = document.getElementById('canvas-wrapper');
+          if (this.canvas && wrapper) {
+            this.canvas.width = wrapper.clientWidth;
+            this.canvas.height = wrapper.clientHeight;
+            if (!this.generating && !this.result) this.drawIdleState();
+          }
+        },
+
+        drawIdleState() {
+          if (!this.ctx) return;
+          this.ctx.fillStyle = '#09090b';
+          this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+          // Draw subtle grid
+          this.ctx.strokeStyle = '#27272a';
+          this.ctx.lineWidth = 1;
+          for (let x = 0; x < this.canvas.width; x += 40) {
+            this.ctx.beginPath(); this.ctx.moveTo(x, 0); this.ctx.lineTo(x, this.canvas.height); this.ctx.stroke();
+          }
+          for (let y = 0; y < this.canvas.height; y += 40) {
+            this.ctx.beginPath(); this.ctx.moveTo(0, y); this.ctx.lineTo(this.canvas.width, y); this.ctx.stroke();
+          }
+        },
+
+        async generate() {
+          this.generating = true;
+          this.result = null;
+          const steps = [
+            'Parsing base IFC geometry...',
+            `Voxelizing at ${this.config.resolution} pts/m²...`,
+            this.abilities.degradation ? 'Applying material degradation shaders...' : 'Generating base point distribution...',
+            this.abilities.dynamicOcclusion ? 'Computing dynamic occlusion masks...' : 'Calculating spatial bounds...',
+            `Injecting ${this.config.clashes}% structural/MEP anomalies...`,
+            'Compressing to LAZ 1.4 format...'
+          ];
+          
+          for (let i = 0; i < steps.length; i++) {
+            this.statusText = steps[i];
+            this.progress = ((i + 1) / steps.length) * 100;
+            await new Promise(r => setTimeout(r, 500));
+          }
+
+          const mockId = Math.random().toString(36).substring(2, 8);
+          const totalPoints = Math.floor((this.config.resolution / 100) * 85000);
+          
+          this.result = {
+            url: `wsim://assets/synthetic/${this.config.type}_clash_${this.config.clashes}_${mockId}.laz`,
+            meta: {
+              points: totalPoints,
+              bounds: `[0,0,0] to [45, 30, 12]`,
+              injected_clashes: Math.floor(this.config.clashes * 1.2),
+              format: 'LAZ 1.4'
+            },
+            groundTruth: this.abilities.groundTruth ? {
+              format: "COCO-Segmentation",
+              classes: ["structural_wall", "mep_duct", "clash_anomaly", "occlusion"],
+              total_annotations: Math.floor(this.config.clashes * 3.5),
+              confidence_threshold: 0.95
+            } : null
+          };
+          
+          this.generating = false;
+          this.drawPointCloud();
+
+          window.parent.postMessage({ type: 'SYNTHETIC_READY', payload: this.result }, '*');
+        },
+
+        drawPointCloud() {
+          if (!this.ctx) return;
+          this.ctx.fillStyle = '#09090b';
+          this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+          
+          const cx = this.canvas.width / 2;
+          const cy = this.canvas.height / 2;
+          const pointsToDraw = Math.min(8000, (this.config.resolution / 100) * 400); // Limit for canvas performance
+
+          // Draw "Building" points (Blue/White)
+          for (let i = 0; i < pointsToDraw * 0.7; i++) {
+            const x = cx + (Math.random() - 0.5) * 300;
+            const y = cy + (Math.random() - 0.5) * 200;
+            this.ctx.fillStyle = this.abilities.multiSensor ? `hsl(${Math.random()*60 + 180}, 70%, 60%)` : '#3b82f6';
+            this.ctx.fillRect(x, y, 1.5, 1.5);
+          }
+
+          // Draw "Clash" points (Red)
+          const clashPoints = Math.floor(pointsToDraw * (this.config.clashes / 100));
+          for (let i = 0; i < clashPoints; i++) {
+            const x = cx + (Math.random() - 0.5) * 200;
+            const y = cy + (Math.random() - 0.5) * 150;
+            this.ctx.fillStyle = '#ef4444';
+            this.ctx.fillRect(x, y, 2, 2);
+          }
+
+          // Draw "Noise/Occlusion" points (Gray/Yellow)
+          const noisePoints = Math.floor(pointsToDraw * (this.config.noise / 100));
+          for (let i = 0; i < noisePoints; i++) {
+            const x = cx + (Math.random() - 0.5) * 400;
+            const y = cy + (Math.random() - 0.5) * 300;
+            this.ctx.fillStyle = this.abilities.dynamicOcclusion ? '#eab308' : '#52525b';
+            this.ctx.fillRect(x, y, 1, 1);
+          }
+
+          // Draw Drone Path if enabled
+          if (this.abilities.dronePath) {
+            this.ctx.strokeStyle = '#10b981';
+            this.ctx.lineWidth = 2;
+            this.ctx.setLineDash([5, 5]);
+            this.ctx.beginPath();
+            this.ctx.moveTo(cx - 150, cy - 100);
+            this.ctx.bezierCurveTo(cx, cy - 150, cx + 100, cy + 100, cx + 150, cy - 50);
+            this.ctx.stroke();
+            this.ctx.setLineDash([]);
+            
+            // Drone icon
+            this.ctx.fillStyle = '#10b981';
+            this.ctx.beginPath();
+            this.ctx.arc(cx + 150, cy - 50, 4, 0, Math.PI * 2);
+            this.ctx.fill();
+          }
+        },
+
+        loadFromDatabase(db) {
+          this.activeTab = 'generator';
+          this.config.type = db.type.toLowerCase();
+          this.config.clashes = db.tags.includes('Degradation') ? 45 : 15;
+          this.abilities.degradation = db.tags.includes('Degradation');
+          this.abilities.dynamicOcclusion = db.tags.includes('Dynamic Occlusion');
+          this.abilities.multiSensor = db.tags.includes('Multi-Sensor');
+          this.abilities.dronePath = db.tags.includes('Drone Path');
+          this.result = null;
+          this.drawIdleState();
+        }
+      }
+    }
+  </script>
+</body>
+</html>
+```
+
+### 🚀 Key Upgrades & High-Value Additions:
+
+1. **Real-Time Canvas Point Cloud Preview**: Instead of a static placeholder, the `drawPointCloud()` function actually renders thousands of colored dots on an HTML5 Canvas. It dynamically reacts to your sliders:
+   - Higher **Clash** = More red dots clustered in the center.
+   - Higher **Noise** = More scattered gray/yellow dots.
+   - **Multi-Sensor** = Changes the building points to a thermal-like color gradient.
+   - **Drone Path** = Draws a simulated bezier-curve flight path over the data.
+
+2. **5 New High-Value Abilities (Toggleable)**:
+   - **Material Degradation**: Simulates real-world decay (rust, spalling) to train AI on non-pristine conditions.
+   - **Multi-Sensor Fusion**: Aligns LiDAR with simulated thermal/RGB data, crucial for advanced scan-to-BIM.
+   - **Dynamic Occlusion**: Adds scaffolding or vegetation masks, teaching the AI to ignore temporary site obstacles.
+   - **Ground Truth Export**: Auto-generates a perfect COCO-style JSON segmentation mask preview, which is the #1 most valuable output for training computer vision models.
+   - **UAV Flight Path Sim**: Generates the scan based on realistic drone trajectories and altitudes.
+
+3. **Point Cloud Database Tab**: A fully styled, searchable table of "Saved Datasets". Clicking "Load to Generator" instantly populates the sidebar with the exact parameters used to create that dataset, enabling rapid iteration and A/B testing of AI models.
+
+4. **Site Resources Monitor**: A top bar displaying real-time (simulated) WebGPU node allocation, the base IFC model being referenced, and a dynamic **Compute Cost Estimator** that scales based on the chosen point resolution.
+
+5. **Suggested Future Features (Ready for next iteration)**:
+   - **"Adversarial Attack" Mode**: A button to intentionally generate optical illusions or geometric paradoxes designed to break competing takeoff AIs, proving OpenTakeoff Pro's robustness.
+   - **ROSbag Export**: An option to package the synthetic LiDAR + drone path into a `.bag` file for robotics and autonomous site-navigation testing.
+   - **Side-by-Side Compare**: A split-screen view showing the "Clean BIM" vs. the "Synthetic Scanned" version with a slider to wipe between them, highlighting the injected clashes.

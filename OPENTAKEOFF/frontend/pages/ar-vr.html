@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AR/VR Viewer — OpenTakeoff Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { colors: { 'dark-primary': '#A5D0B9', 'dark-on-primary': '#0E3727', 'dark-primary-container': '#1B4332', 'dark-surface': '#121412', 'dark-surface-container': '#1E201E', 'dark-surface-container-low': '#1A1C1A', 'dark-surface-container-lowest': '#0C0F0D', 'dark-on-surface': '#E2E3E0', 'dark-on-surface-variant': '#C1C8C2', 'dark-outline-variant': '#414844' }, fontFamily: { 'body': ['Inter','sans-serif'], 'mono': ['JetBrains Mono','monospace'] } } } }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body min-h-screen flex flex-col" x-data="arVrApp()" x-init="init()">
+  <header class="border-b border-dark-outline-variant bg-dark-surface-container-low px-6 py-3 flex items-center justify-between sticky top-0 z-20">
+    <div class="flex items-center gap-3">
+      <span class="w-8 h-8 rounded bg-dark-primary-container text-dark-primary flex items-center justify-center"><span class="material-symbols-outlined">vrpano</span></span>
+      <div>
+        <h1 class="font-semibold text-dark-on-surface">AR/VR Viewer</h1>
+        <p class="text-xs text-dark-on-surface-variant">Websim AR/VR site · product files</p>
+      </div>
+    </div>
+  </header>
+  <main class="flex-1 p-6 max-w-[1400px] mx-auto w-full space-y-6">
+    <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 space-y-3">
+      <h2 class="text-sm font-semibold text-dark-on-surface uppercase tracking-wider">Live site</h2>
+      <a href="https://ar-vr.on.websim.com" target="_blank" rel="noopener" class="text-dark-primary hover:underline text-sm">https://ar-vr.on.websim.com</a>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="space-y-4">
+        <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 space-y-3">
+          <h2 class="text-sm font-semibold text-dark-on-surface uppercase tracking-wider">Product files</h2>
+          <input type="file" multiple accept="application/pdf,image/*" @change="onFiles($event)" class="text-sm text-dark-on-surface-variant file:mr-3 file:px-3 file:py-1.5 file:rounded file:border-0 file:bg-dark-primary-container file:text-dark-primary file:text-xs file:font-semibold">
+          <div class="flex gap-2">
+            <button @click="sendFiles()" :disabled="!productFiles.length" class="px-4 py-2 bg-dark-primary text-dark-on-primary rounded-md text-xs font-semibold disabled:opacity-50">Send files to site</button>
+            <button @click="dispatch()" class="px-4 py-2 border border-dark-outline-variant text-dark-on-surface rounded-md text-xs font-semibold">Dispatch to API</button>
+          </div>
+          <ul class="text-xs space-y-1 max-h-40 overflow-auto">
+            <template x-for="f in productFiles" :key="f.name"><li class="text-dark-on-surface" x-text="f.name"></li></template>
+            <li x-show="!productFiles.length" class="text-dark-on-surface-variant">No files.</li>
+          </ul>
+        </div>
+        <div x-show="result" class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4">
+          <pre class="text-xs font-mono text-dark-on-surface-variant overflow-auto max-h-64" x-text="JSON.stringify(result, null, 2)"></pre>
+        </div>
+      </div>
+      <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-2">
+        <iframe src="https://ar-vr.on.websim.com" class="w-full h-[620px] rounded border border-dark-outline-variant bg-white"></iframe>
+      </div>
+    </div>
+  </main>
+  <script src="../ot-core.js"></script>
+  <script src="../api.js"></script>
+  <script src="../usecases.js"></script>
+  <script>
+    function arVrApp() {
+      return {
+        productFiles: [],
+        result: null,
+        init() {},
+        onFiles(e) { this.productFiles = Array.from(e.target.files || []).map(f => ({ name: f.name, url: '', type: 'product' })); },
+        sendFiles() {
+          const iframe = document.querySelector('iframe');
+          if (iframe && iframe.contentWindow) iframe.contentWindow.postMessage({ type: 'LOAD_PRODUCT_FILES', payload: { files: this.productFiles } }, '*');
+        },
+        async dispatch() {
+          try { this.result = await OTAPI.websimDispatch({ site: 'ar-vr', type: 'PRODUCT_FILES', payload: { files: this.productFiles } }); }
+          catch (e) { this.result = { error: (e && e.message) ? e.message : String(e) }; }
+        }
+      }
+    }
+  </script>
+</body>
+</html>

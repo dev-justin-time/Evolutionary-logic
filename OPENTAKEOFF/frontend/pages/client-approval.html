@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Client Approval — OpenTakeoff Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: { extend: { colors: { 'dark-primary': '#A5D0B9', 'dark-on-primary': '#0E3727', 'dark-primary-container': '#1B4332', 'dark-surface': '#121412', 'dark-surface-container': '#1E201E', 'dark-surface-container-low': '#1A1C1A', 'dark-surface-container-lowest': '#0C0F0D', 'dark-surface-container-high': '#282A29', 'dark-on-surface': '#E2E3E0', 'dark-on-surface-variant': '#C1C8C2', 'dark-outline': '#8B938D', 'dark-outline-variant': '#414844', 'dark-error': '#FFB4AB', 'dark-success': '#15803D', 'dark-success-container': '#DCFCE7' }, fontFamily: { 'body': ['Inter','sans-serif'], 'mono': ['JetBrains Mono','monospace'] } } }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>.custom-scroll::-webkit-scrollbar{width:6px;height:6px}.custom-scroll::-webkit-scrollbar-track{background:#121412}.custom-scroll::-webkit-scrollbar-thumb{background:#414844;border-radius:3px}</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body min-h-screen flex flex-col" x-data="clientApprovalApp()" x-init="init()">
+  <header class="border-b border-dark-outline-variant bg-dark-surface-container-low px-6 py-3 flex items-center justify-between sticky top-0 z-20">
+    <div class="flex items-center gap-3">
+      <span class="w-8 h-8 rounded bg-dark-primary-container text-dark-primary flex items-center justify-center"><span class="material-symbols-outlined">handshake</span></span>
+      <div>
+        <h1 class="font-semibold text-dark-on-surface">Client Approval (Admin)</h1>
+        <p class="text-xs text-dark-on-surface-variant">Platform controls for client portal</p>
+      </div>
+    </div>
+  </header>
+  <main class="flex-1 p-6 max-w-[1600px] mx-auto w-full space-y-6">
+    <div class="flex gap-2 flex-wrap">
+      <template x-for="t in tabs" :key="t">
+        <button @click="tab=t" :class="tab===t?'bg-dark-primary text-dark-on-primary':'bg-dark-surface-container text-dark-on-surface-variant'" class="px-3 py-1.5 rounded text-xs font-semibold" x-text="t"></button>
+      </template>
+    </div>
+
+    <!-- Connection -->
+    <div x-show="tab==='Connection'" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 space-y-3">
+        <h2 class="text-sm font-semibold uppercase tracking-wider">BoQ Payload</h2>
+        <input x-model="form.projectName" placeholder="Project name" class="w-full bg-dark-surface-container-lowest border border-dark-outline-variant rounded px-3 py-2 text-sm">
+        <input x-model.number="form.totalCost" type="number" placeholder="Total cost" class="w-full bg-dark-surface-container-lowest border border-dark-outline-variant rounded px-3 py-2 text-sm">
+        <input x-model.number="form.totalElements" type="number" placeholder="Total elements" class="w-full bg-dark-surface-container-lowest border border-dark-outline-variant rounded px-3 py-2 text-sm">
+        <textarea x-model="form.materialsJson" rows="3" placeholder="Materials JSON" class="w-full bg-dark-surface-container-lowest border border-dark-outline-variant rounded px-3 py-2 text-sm font-mono"></textarea>
+        <div class="flex gap-2">
+          <button @click="sendBoq()" class="px-4 py-2 bg-dark-primary text-dark-on-primary rounded text-xs font-semibold">Send BoQ</button>
+          <button @click="storeBoq()" class="px-4 py-2 border border-dark-outline-variant text-dark-on-surface rounded text-xs font-semibold">Store BoQ</button>
+        </div>
+      </div>
+      <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 space-y-3">
+        <h2 class="text-sm font-semibold uppercase tracking-wider">Portal Embed</h2>
+        <select x-model="portalSrc" class="w-full bg-dark-surface-container-lowest border border-dark-outline-variant rounded px-3 py-2 text-sm">
+          <option value="local">Local portal</option>
+          <option value="websim">websim.com/@ou812/client-portal</option>
+        </select>
+        <iframe :src="iframeSrc()" class="w-full h-[420px] rounded border border-dark-outline-variant bg-slate-900"></iframe>
+      </div>
+    </div>
+
+    <!-- Product Files -->
+    <div x-show="tab==='Files'" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 space-y-3">
+        <h2 class="text-sm font-semibold uppercase tracking-wider">Upload Product Files</h2>
+        <input type="file" multiple accept="application/pdf,image/*" @change="onFiles($event)" class="text-sm text-dark-on-surface-variant file:mr-3 file:px-3 file:py-1.5 file:rounded file:border-0 file:bg-dark-primary-container file:text-dark-primary file:text-xs file:font-semibold">
+        <div class="flex gap-2">
+          <button @click="uploadFiles()" :disabled="uploading || !selectedFiles.length" class="px-4 py-2 bg-dark-primary text-dark-on-primary rounded text-xs font-semibold disabled:opacity-50">Upload</button>
+          <button @click="sendFilesToPortal()" :disabled="!productFiles.length" class="px-4 py-2 border border-dark-outline-variant text-dark-on-surface rounded text-xs font-semibold disabled:opacity-50">Send to portal</button>
+        </div>
+        <ul class="text-xs space-y-1 max-h-40 overflow-auto custom-scroll">
+          <template x-for="f in productFiles" :key="f.name+f.url"><li class="text-dark-on-surface" x-text="f.name"></li></template>
+        </ul>
+      </div>
+      <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 space-y-3">
+        <h2 class="text-sm font-semibold uppercase tracking-wider">Feature Push</h2>
+        <select x-model="featureName" class="w-full bg-dark-surface-container-lowest border border-dark-outline-variant rounded px-3 py-2 text-sm">
+          <template x-for="f in featureList" :key="f"><option :value="f" x-text="f"></option></template>
+        </select>
+        <textarea x-model="featurePayload" rows="4" placeholder="Feature payload JSON" class="w-full bg-dark-surface-container-lowest border border-dark-outline-variant rounded px-3 py-2 text-sm font-mono"></textarea>
+        <button @click="pushFeature()" class="px-4 py-2 bg-dark-primary text-dark-on-primary rounded text-xs font-semibold">Push feature</button>
+      </div>
+    </div>
+
+    <!-- Client Responses -->
+    <div x-show="tab==='Responses'" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 space-y-3">
+        <h2 class="text-sm font-semibold uppercase tracking-wider">Record Client Response</h2>
+        <select x-model="respAction" class="w-full bg-dark-surface-container-lowest border border-dark-outline-variant rounded px-3 py-2 text-sm">
+          <option value="approve">Approve</option>
+          <option value="revision">Revision</option>
+        </select>
+        <textarea x-model="respComment" rows="3" placeholder="Comment" class="w-full bg-dark-surface-container-lowest border border-dark-outline-variant rounded px-3 py-2 text-sm"></textarea>
+        <div class="flex gap-2">
+          <button @click="recordResponse()" class="px-4 py-2 bg-dark-success-container text-dark-success rounded text-xs font-semibold">Record</button>
+          <button @click="createChangeOrder()" class="px-4 py-2 border border-dark-outline-variant text-dark-on-surface rounded text-xs font-semibold">Create change order</button>
+        </div>
+      </div>
+      <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 space-y-3">
+        <h2 class="text-sm font-semibold uppercase tracking-wider">Approvals & Features</h2>
+        <button @click="loadApprovals()" class="px-4 py-2 border border-dark-outline-variant text-dark-on-surface rounded text-xs font-semibold">Load approvals</button>
+        <button @click="loadFeatures()" class="px-4 py-2 border border-dark-outline-variant text-dark-on-surface rounded text-xs font-semibold">Load features</button>
+        <pre class="text-xs font-mono text-dark-on-surface-variant overflow-auto max-h-64 custom-scroll" x-text="JSON.stringify(result, null, 2)"></pre>
+      </div>
+    </div>
+
+    <!-- Status -->
+    <div x-show="tab==='Status'" class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4">
+      <h2 class="text-sm font-semibold uppercase tracking-wider mb-2">Result</h2>
+      <pre class="text-xs font-mono text-dark-on-surface-variant overflow-auto max-h-96 custom-scroll" x-text="JSON.stringify(result, null, 2)"></pre>
+    </div>
+  </main>
+
+  <script src="../ot-core.js"></script>
+  <script src="../api.js"></script>
+  <script src="../usecases.js"></script>
+  <script>
+    function clientApprovalApp() {
+      return {
+        tabs: ['Connection','Files','Responses','Status'],
+        tab: 'Connection',
+        form: { projectName: 'Farmhouse', totalCost: 145000, totalElements: 1452, materialsJson: '[]' },
+        portalSrc: 'local',
+        selectedFiles: [],
+        productFiles: [],
+        uploading: false,
+        featureList: ['profile','budget','milestones','checklist','signature','comments','revisions','files','versions','risks','changeOrders','timeline','prefs','rating','audit','notification'],
+        featureName: 'profile',
+        featurePayload: '{}',
+        respAction: 'approve',
+        respComment: '',
+        lastAction: null,
+        result: null,
+
+        init() {
+          window.addEventListener('message', (event) => {
+            const d = event.data || {};
+            if (d.type === 'CLIENT_RESPONSE') {
+              this.lastAction = d.payload?.action;
+              this.result = d.payload;
+              OTAPI.clientResponse({ project: d.payload?.project || this.form.projectName, action: d.payload?.action, comment: d.payload?.comment, files: d.payload?.files });
+              if (d.payload?.client) OTAPI.clientFeature({ project: this.form.projectName, feature: 'profile', payload: d.payload.client });
+              if (d.payload?.signature) OTAPI.clientFeature({ project: this.form.projectName, feature: 'signature', payload: d.payload.signature });
+              if (d.payload?.rating != null) OTAPI.clientFeature({ project: this.form.projectName, feature: 'rating', payload: { rating: d.payload.rating } });
+              if (d.payload?.checklist) OTAPI.clientFeature({ project: this.form.projectName, feature: 'checklist', payload: { checklist: d.payload.checklist } });
+            }
+            if (d.type === 'CLIENT_FILES_LOADED') this.result = d.payload;
+            if (d.type === 'REQUEST_PRODUCT_FILES') this.sendFilesToPortal();
+          });
+        },
+
+        iframeSrc() {
+          if (this.portalSrc === 'websim') return 'https://websim.com/@ou812/client-portal';
+          return '../websim-post/client-portal.html';
+        },
+
+        onFiles(e) { this.selectedFiles = Array.from(e.target.files || []); },
+
+        sendBoq() {
+          let materials = [];
+          try { materials = JSON.parse(this.form.materialsJson || '[]'); } catch (e) { materials = []; }
+          const iframe = document.querySelector('iframe');
+          if (iframe && iframe.contentWindow) {
+            iframe.contentWindow.postMessage({ type: 'LOAD_BOQ', payload: { project_name: this.form.projectName, total_cost: this.form.totalCost, total_elements: this.form.totalElements, materials, files: this.productFiles } }, '*');
+          }
+        },
+
+        async storeBoq() {
+          try {
+            let materials = [];
+            try { materials = JSON.parse(this.form.materialsJson || '[]'); } catch (e) { materials = []; }
+            this.result = await OTAPI.clientBoq({ boq: { project_name: this.form.projectName, total_cost: this.form.totalCost, total_elements: this.form.totalElements, materials, files: this.productFiles } });
+          } catch (e) { this.result = { error: (e && e.message) ? e.message : String(e) }; }
+        },
+
+        async uploadFiles() {
+          if (!this.selectedFiles.length) return;
+          this.uploading = true;
+          try {
+            for (const f of this.selectedFiles) {
+              const r = await OTAPI.clientFilesUpload(f, this.form.projectName);
+              this.productFiles.push({ name: r?.filename || f.name, url: r?.saved_path || '', type: 'product' });
+              if (r?.saved_path) await OTAPI.clientAttach({ project: this.form.projectName, file: { name: r.filename, url: r.saved_path, type: 'product' } });
+            }
+            this.selectedFiles = [];
+            this.result = { uploaded: this.productFiles.length };
+            this.sendFilesToPortal();
+          } catch (e) { this.result = { error: (e && e.message) ? e.message : String(e) }; }
+          finally { this.uploading = false; }
+        },
+
+        sendFilesToPortal() {
+          const iframe = document.querySelector('iframe');
+          if (iframe && iframe.contentWindow) iframe.contentWindow.postMessage({ type: 'LOAD_PRODUCT_FILES', payload: { files: this.productFiles } }, '*');
+        },
+
+        async recordResponse() {
+          try {
+            this.result = await OTAPI.clientResponse({ project: this.form.projectName, action: this.respAction, comment: this.respComment, files: this.productFiles });
+            this.lastAction = this.respAction;
+          } catch (e) { this.result = { error: (e && e.message) ? e.message : String(e) }; }
+        },
+
+        async createChangeOrder() {
+          try {
+            this.result = await OTAPI.clientChangeOrder({ project: this.form.projectName, reason: this.lastAction || 'revision', amount: 0 });
+          } catch (e) { this.result = { error: (e && e.message) ? e.message : String(e) }; }
+        },
+
+        async pushFeature() {
+          let payload = {};
+          try { payload = JSON.parse(this.featurePayload || '{}'); } catch (e) { payload = {}; }
+          try {
+            this.result = await OTAPI.clientFeature({ project: this.form.projectName, feature: this.featureName, payload });
+          } catch (e) { this.result = { error: (e && e.message) ? e.message : String(e) }; }
+        },
+
+        async loadApprovals() {
+          try { this.result = await OTAPI.clientApprovals(); } catch (e) { this.result = { error: (e && e.message) ? e.message : String(e) }; }
+        },
+
+        async loadFeatures() {
+          try { this.result = await OTAPI.clientFeatures(this.form.projectName); } catch (e) { this.result = { error: (e && e.message) ? e.message : String(e) }; }
+        }
+      }
+    }
+  </script>
+</body>
+</html>

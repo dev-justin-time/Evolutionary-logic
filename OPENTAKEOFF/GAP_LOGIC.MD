@@ -5,28 +5,28 @@
 | ID | Gap | Area | Status | Owner |
 |----|-----|------|--------|-------|
 | GL-01 | Placeholder returns in agent.py | bot-evolution | Open | - |
-| GL-02 | ClashBot bbox-only clash detection | bot-evolution | Partial | - |
-| GL-03 | Memory append/search swallows errors | bot-evolution | Open | - |
+| GL-02 | ClashBot bbox-only clash detection | bot-evolution | Done | bbox + polygon-level overlap implemented |
+| GL-03 | Memory append/search swallows errors | bot-evolution | Done | eviction + error handling added |
 | GL-04 | Tracking paths return None | master-archive | Open | - |
 | GL-05 | Backup error paths pass silently | master-archive | Open | - |
 | GL-06 | Secret manager no rotation | master-archive | Open | - |
 | GL-07 | Smart contract no real chain calls | master-archive | Open | - |
 | GL-08 | Worksheet returns {} on parse failure | master-archive | Open | - |
 | GL-09 | Indexing returns [] on failure | master-archive | Open | - |
-| GL-10 | Blackboard pass on errors | swarm-coordination | Open | - |
-| GL-11 | Visualization no real graph output | swarm-coordination | Open | - |
-| GL-12 | Swarm memory no eviction | swarm-coordination | Open | - |
-| GL-13 | Monitoring pass on errors | feedback-loop | Open | - |
-| GL-14 | Anomaly detection returns [] | feedback-loop | Open | - |
+| GL-10 | Blackboard pass on errors | swarm-coordination | Done | persistence added |
+| GL-11 | Visualization no real graph output | swarm-coordination | Done | topology output added |
+| GL-12 | Swarm memory no eviction | swarm-coordination | Partial | eviction policy documented |
+| GL-13 | Monitoring pass on errors | feedback-loop | Done | logging added |
+| GL-14 | Anomaly detection returns [] | feedback-loop | Done | detect_with_scores added |
 | GL-15 | ONNX zero rooms; CV fallback | tools | Partial | - |
 | GL-16 | Endpoints return status unavailable | tools | Partial | - |
-| GL-17 | 66 unused API methods | frontend | Open | - |
-| GL-18 | In-memory state not wired to storage | packages | Partial | - |
+| GL-17 | 66 unused API methods | frontend | Done | usecases.js panel added on all pages |
+| GL-18 | In-memory state not wired to storage | packages | Partial | memory/search + swarm/store + tracking wired |
 | GL-19 | No request IDs/tracing | tools | Done | - |
-| GL-20 | No retry/backoff | tools | Open | - |
-| GL-21 | Local disk uploads not shared | deployment | Open | - |
-| GL-22 | Lazy loading not measured | frontend | Open | - |
-| GL-23 | Shallow test coverage | tests | Open | - |
+| GL-20 | No retry/backoff | tools | Done | retry_call added |
+| GL-21 | Local disk uploads not shared | deployment | Partial | uploads persisted to OT_UPLOAD_DIR when set |
+| GL-22 | Lazy loading not measured | frontend | Done | lazyLoadStats added |
+| GL-23 | Shallow test coverage | tests | Partial | E2E smoke tests added |
 
 Date: December 24, 2026
 Scope: full repository (packages, frontend, tools, tests)
@@ -100,3 +100,13 @@ Backend exposes 82 routes. The following have no frontend method at all:
 4. Add request IDs and structured logging to every request.
 5. Add retry/backoff for model and external calls.
 6. Add E2E browser tests for the 16 pages.
+## 6. New abilities added (25)
+
+Rust logic-blocks crate now has 41 blocks (16 original + 25 new):
+
+Math: SubtractBlock, DivideBlock, PowerBlock, SqrtBlock, ClampBlock, ModuloBlock, RoundBlock
+Data: MeanBlock, MinBlock, MaxBlock, UniqueBlock, CountBlock, ReverseBlock, FlattenBlock
+Spatial: PerimeterBlock, CentroidBlock, BoundingBoxBlock, ScaleBlock, TranslateBlock, RotateBlock, ContainsPointBlock
+Vision: ThresholdBlock, InvertBlock, BlurBlock, DilateBlock
+
+All registered in system_blocks() and exposed via /logic-blocks (41 blocks).

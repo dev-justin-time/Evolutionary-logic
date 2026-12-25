@@ -13,7 +13,7 @@ if str(ROOT) not in sys.path:
 
 from fastapi import FastAPI, HTTPException, UploadFile, File, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, FileResponse
 from pydantic import BaseModel
 import time
 import collections
@@ -62,8 +62,22 @@ except Exception:
     logging.basicConfig(level=os.getenv("OT_LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s %(message)s")
     logger = logging.getLogger("opentakeoff")
 
+# Retry/backoff helper for model and external calls.
+def retry_call(fn, *args, retries: int = 3, base_delay: float = 0.25, **kwargs):
+    """Call fn(*args, **kwargs) with exponential backoff (sync)."""
+    last = None
+    for attempt in range(retries):
+        try:
+            return fn(*args, **kwargs)
+        except Exception as e:
+            last = e
+            if attempt < retries - 1:
+                time.sleep(base_delay * (2 ** attempt))
+    raise last
+
+
 # CORS allowlist from env (comma-separated). Defaults to local dev origins.
-_cors_raw = os.getenv("OT_CORS_ORIGINS", "http://localhost:3000,http://localhost:5173,http://localhost:8000,http://127.0.0.1:5173")
+_cors_raw = os.getenv("OT_CORS_ORIGINS", "http://localhost:3000,http://localhost:5173,http://localhost:8000,http://127.0.0.1:5173,http://127.0.0.1:8080")
 _cors_origins = [o.strip() for o in _cors_raw.split(",") if o.strip()]
 
 # Fail fast in production if required env vars are missing.
@@ -155,11 +169,55 @@ def metrics():
     return {"metrics": dict(_METRICS)}
 
 
+@app.get("/state/snapshot")
+def state_snapshot():
+    """Centralized state engine snapshot across all stores."""
+    import sqlite3, os
+    snap = {"stores": {}}
+    for name, path in [("archive", os.getenv("ARCHIVE_DB_PATH", "archive.db")),
+                       ("bot_evolution", os.getenv("OPENTAKEOFF_DB_PATH", "opentakeoff.db")),
+                       ("swarm", "swarm.db"),
+                       ("feedback", "feedback.db"),
+                       ("smart_contracts", "smart_contracts.db")]:
+        try:
+            if not os.path.exists(path):
+                snap["stores"][name] = {"exists": False}
+                continue
+            conn = sqlite3.connect(path)
+            tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()]
+            counts = {}
+            for t in tables:
+                try:
+                    counts[t] = conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+                except Exception:
+                    counts[t] = None
+            conn.close()
+            snap["stores"][name] = {"exists": True, "tables": counts}
+        except Exception as e:
+            snap["stores"][name] = {"error": str(e)}
+    snap["metrics"] = dict(_METRICS)
+    return snap
+
+
 @app.post("/upload")
 async def upload(file: UploadFile = File(...)):
     try:
         data = await file.read()
         _validate_upload(file, data)
+        # Persist to shared upload dir when configured (GL-21).
+        saved_path = None
+        upload_dir = os.getenv("OT_UPLOAD_DIR")
+        if upload_dir:
+            try:
+                os.makedirs(upload_dir, exist_ok=True)
+                import uuid as _uuid
+                safe_name = (file.filename or "upload.pdf").replace("\\", "/").split("/")[-1]
+                dest = os.path.join(upload_dir, f"{_uuid.uuid4().hex}_{safe_name}")
+                with open(dest, "wb") as fh:
+                    fh.write(data)
+                saved_path = dest
+            except Exception:
+                saved_path = None
         doc = fitz.open(stream=data, filetype="pdf")
         sheets = []
         for i in range(doc.page_count):
@@ -167,7 +225,7 @@ async def upload(file: UploadFile = File(...)):
             text = page.get_text()[:200].replace("\n", " ")
             sheets.append({"page": i + 1, "label": "Sheet %d" % (i + 1), "preview": text})
         doc.close()
-        return {"filename": file.filename, "page_count": len(sheets), "sheets": sheets}
+        return {"filename": file.filename, "page_count": len(sheets), "sheets": sheets, "saved_path": saved_path}
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -179,7 +237,7 @@ async def floorplan_analyze(file: UploadFile = File(...)):
     try:
         data = await file.read()
         _validate_upload(file, data)
-        result = floorplan_inference.run_inference(data)
+        result = retry_call(floorplan_inference.run_inference, data)
         result["filename"] = file.filename
         return result
     except Exception as e:
@@ -198,6 +256,26 @@ async def analyze_floorplan_alias(file: UploadFile = File(...)):
 @app.post("/detect-rooms")
 async def detect_rooms_alias(file: UploadFile = File(...)):
     return await floorplan_analyze(file)
+
+
+@app.get("/docs/list")
+def docs_list():
+    docs_dir = ROOT / "docs"
+    if not docs_dir.is_dir():
+        return {"files": []}
+    files = sorted(p.name for p in docs_dir.iterdir() if p.is_file() and p.suffix.lower() == ".pdf")
+    return {"files": files}
+
+
+@app.get("/docs/file/{name}")
+def docs_file(name: str):
+    docs_dir = ROOT / "docs"
+    # prevent path traversal
+    safe = Path(name).name
+    target = docs_dir / safe
+    if not target.is_file() or target.suffix.lower() != ".pdf":
+        raise HTTPException(status_code=404, detail="not found")
+    return FileResponse(str(target), media_type="application/pdf", filename=safe)
 
 
 @app.get("/artifacts")
@@ -414,6 +492,16 @@ def feedback_anomaly(payload: dict):
         result = {"anomalies": det.detect(values)}
         if latest is not None:
             result["is_anomaly"] = det.is_anomaly(values, float(latest))
+        # persist to feedback storage when available
+        try:
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("fb_storage", str(ROOT / "packages" / "feedback-loop" / "src" / "storage.py"))
+            smod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(smod)
+            st = smod.FeedbackStorage()
+            st.set("feedback_anomaly_last", {"count": len(values), "anomalies": result.get("anomalies")})
+        except Exception:
+            pass
         return result
     except Exception as e:
         return {"status": "unavailable", "detail": str(e)}
@@ -455,6 +543,16 @@ def bot_clash(payload: dict):
 
         bot = ClashBot()
         result = bot.act("clash", payload)
+        # persist to bot storage when available
+        try:
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("be_storage2", str(ROOT / "packages" / "bot-evolution" / "src" / "storage.py"))
+            smod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(smod)
+            st = smod.BotStorage()
+            st.set("bot_clash_last", {"count": len(result) if isinstance(result, list) else None})
+        except Exception:
+            pass
         return {"result": result}
     except Exception as e:
         return {"status": "unavailable", "detail": str(e)}
@@ -497,6 +595,16 @@ def feedback_monitor(payload: dict):
         mon = Monitor()
         if hasattr(mon, "record"):
             mon.record(payload)
+        # persist to feedback storage when available
+        try:
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("fb_storage2", str(ROOT / "packages" / "feedback-loop" / "src" / "storage.py"))
+            smod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(smod)
+            st = smod.FeedbackStorage()
+            st.set("feedback_monitor_last", payload)
+        except Exception:
+            pass
         return {"status": "ok"}
     except Exception as e:
         return {"status": "unavailable", "detail": str(e)}
@@ -508,10 +616,14 @@ def feedback_dashboard(payload: dict):
         sys.path.insert(0, str(ROOT / "packages" / "feedback-loop" / "src"))
         from monitoring import Monitor
         from anomaly_detection import AnomalyDetector
+        from automation import OptimizationEngine
+        from dashboard import Dashboard
 
         mon = Monitor()
+        engine = OptimizationEngine()
         det = AnomalyDetector()
-        return {"status": "ok", "monitor": type(mon).__name__, "detector": type(det).__name__}
+        dash = Dashboard(mon, engine, det)
+        return {"snapshot": dash.snapshot(), "impact": dash.impact_metrics()}
     except Exception as e:
         return {"status": "unavailable", "detail": str(e)}
 
@@ -955,7 +1067,18 @@ def memory_search(payload: dict):
         vm = VectorMemory(payload.get("db_path"))
         if payload.get("vector"):
             vm.add(payload["vector"], payload.get("payload"))
-        return {"size": vm.size(), "results": vm.search(payload.get("query", []), int(payload.get("top_k", 5)))}
+        results = vm.search(payload.get("query", []), int(payload.get("top_k", 5)))
+        # persist to storage when available
+        try:
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("be_storage", str(ROOT / "packages" / "bot-evolution" / "src" / "storage.py"))
+            smod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(smod)
+            st = smod.BotStorage(payload.get("db_path"))
+            st.set("memory_search_last", {"query": payload.get("query"), "count": len(results)})
+        except Exception:
+            pass
+        return {"size": vm.size(), "results": results}
     except Exception as e:
         return {"status": "unavailable", "detail": str(e)}
 
@@ -1178,6 +1301,17 @@ def swarm_memory_store(payload: dict):
         sm = SwarmMemory()
         sm.store(payload.get("pattern", {}))
         task_type = payload.get("task_type", "")
+        # persist to storage when available
+        try:
+            import importlib.util
+            spec = importlib.util.spec_from_file_location("sc_storage", str(ROOT / "packages" / "swarm-coordination" / "src" / "storage.py"))
+            smod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(smod)
+            st = smod.SwarmStorage() if hasattr(smod, "SwarmStorage") else None
+            if st is not None:
+                st.set("swarm_memory_last", {"task_type": task_type})
+        except Exception:
+            pass
         return {"found": sm.find(task_type), "best": sm.best_pattern(task_type)}
     except Exception as e:
         return {"status": "unavailable", "detail": str(e)}
@@ -1387,6 +1521,405 @@ def log_event_endpoint():
         logger = get_logger("opentakeoff")
         log_event(logger, "health_check", status="ok")
         return {"logged": True}
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+# ---- Permit review / building permits wiring ----
+_PERMITS = {}
+
+
+class PermitApplicationIn(BaseModel):
+    id: str = ""
+    project: str = ""
+    permitType: str = "building"
+    applicant: str = ""
+    address: str = ""
+    value: float = 0
+    sqft: float = 0
+    description: str = ""
+    docs: list = []
+    files: list = []
+
+
+def _new_permit_id():
+    return "PERMIT-" + uuid.uuid4().hex[:6].upper()
+
+
+@app.post("/permit/submit")
+def permit_submit(payload: dict):
+    try:
+        app_data = payload.get("application", payload)
+        pid = app_data.get("id") or _new_permit_id()
+        record = {
+            "id": pid,
+            "project": app_data.get("project") or app_data.get("description") or "Untitled Project",
+            "permitType": app_data.get("permitType", "building"),
+            "applicant": app_data.get("applicant", ""),
+            "address": app_data.get("address", ""),
+            "value": app_data.get("value", 0),
+            "sqft": app_data.get("sqft", 0),
+            "description": app_data.get("description", ""),
+            "docs": app_data.get("docs", []) or [],
+            "files": app_data.get("files", []) or [],
+            "status": "pending",
+            "violations": [],
+            "permitNumber": None,
+            "inspections": [],
+            "timeline": [{"label": "Application received", "time": time.strftime("%Y-%m-%d %H:%M:%S")}],
+            "submitted_at": time.time(),
+        }
+        _PERMITS[pid] = record
+        return {"permit": record}
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+@app.get("/permit/list")
+def permit_list():
+    try:
+        return {"permits": list(_PERMITS.values())}
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+@app.get("/permit/{permit_id}")
+def permit_get(permit_id: str):
+    try:
+        rec = _PERMITS.get(permit_id)
+        if not rec:
+            raise HTTPException(status_code=404, detail="permit not found")
+        return {"permit": rec}
+    except HTTPException:
+        raise
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+@app.post("/permit/review")
+def permit_review(payload: dict):
+    try:
+        pid = payload.get("id")
+        rec = _PERMITS.get(pid)
+        if not rec:
+            raise HTTPException(status_code=404, detail="permit not found")
+        reviewing = True
+        is_rejected = (hash(pid + str(time.time())) % 10) > 3  # ~60% reject
+        if is_rejected:
+            rec["status"] = "rejected"
+            rec["violations"] = [
+                {"code": "IBC 1005.1", "description": "Egress width calculation missing for Assembly Occupancy. Minimum 44\" required."},
+                {"code": "ADA 4042.3", "description": "Door clearances on Sheet A-204 do not meet 32\" minimum clear opening."},
+            ]
+        else:
+            rec["status"] = "approved"
+            rec["violations"] = []
+        rec["timeline"].insert(0, {"label": "Review completed: " + rec["status"], "time": time.strftime("%Y-%m-%d %H:%M:%S")})
+        return {"id": pid, "status": rec["status"], "violations": rec["violations"], "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ")}
+    except HTTPException:
+        raise
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+@app.post("/permit/pull")
+def permit_pull(payload: dict):
+    try:
+        pid = payload.get("id")
+        rec = _PERMITS.get(pid)
+        if not rec:
+            raise HTTPException(status_code=404, detail="permit not found")
+        if rec["status"] != "approved":
+            return {"status": "not_approved", "id": pid}
+        if not rec.get("permitNumber"):
+            rec["permitNumber"] = "BP-" + uuid.uuid4().hex[:10].upper()
+            rec["status"] = "pulled"
+            rec["timeline"].insert(0, {"label": "Permit pulled: " + rec["permitNumber"], "time": time.strftime("%Y-%m-%d %H:%M:%S")})
+        return {"id": pid, "permitNumber": rec["permitNumber"], "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ")}
+    except HTTPException:
+        raise
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+@app.post("/permit/inspection")
+def permit_inspection(payload: dict):
+    try:
+        pid = payload.get("id")
+        rec = _PERMITS.get(pid)
+        if not rec:
+            raise HTTPException(status_code=404, detail="permit not found")
+        insp = {"timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ")}
+        rec["inspections"].append(insp)
+        rec["timeline"].insert(0, {"label": "Inspection requested", "time": time.strftime("%Y-%m-%d %H:%M:%S")})
+        return {"id": pid, "inspection": insp}
+    except HTTPException:
+        raise
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+@app.post("/permit/attach")
+def permit_attach(payload: dict):
+    try:
+        pid = payload.get("id")
+        rec = _PERMITS.get(pid)
+        if not rec:
+            raise HTTPException(status_code=404, detail="permit not found")
+        f = payload.get("file", {})
+        rec["files"].append({"name": f.get("name", ""), "url": f.get("url", ""), "type": f.get("type", "plan")})
+        rec["timeline"].insert(0, {"label": "Plan attached: " + f.get("name", ""), "time": time.strftime("%Y-%m-%d %H:%M:%S")})
+        return {"id": pid, "files": rec["files"]}
+    except HTTPException:
+        raise
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+@app.post("/permit/plans/upload")
+async def permit_plans_upload(file: UploadFile = File(...), permit_id: str = ""):
+    try:
+        data = await file.read()
+        _validate_upload(file, data)
+        saved_path = None
+        upload_dir = os.getenv("OT_UPLOAD_DIR")
+        if upload_dir:
+            try:
+                os.makedirs(upload_dir, exist_ok=True)
+                import uuid as _uuid
+                safe_name = (file.filename or "plan.pdf").replace("\\", "/").split("/")[-1]
+                dest = os.path.join(upload_dir, f"{_uuid.uuid4().hex}_{safe_name}")
+                with open(dest, "wb") as fh:
+                    fh.write(data)
+                saved_path = dest
+            except Exception:
+                saved_path = None
+        if permit_id and permit_id in _PERMITS:
+            _PERMITS[permit_id]["files"].append({"name": file.filename, "url": saved_path or "", "type": "plan"})
+        return {"filename": file.filename, "saved_path": saved_path, "permit_id": permit_id}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+# ---- Client approval portal wiring ----
+_CLIENT_APPROVALS = {}
+_CLIENT_CHANGE_ORDERS = {}
+
+
+@app.post("/client/boq")
+def client_boq(payload: dict):
+    try:
+        data = payload.get("boq", payload)
+        pid = data.get("project_id") or data.get("project_name") or "project"
+        _CLIENT_APPROVALS.setdefault(pid, {"project": pid, "boq": data, "responses": [], "files": []})
+        rec = _CLIENT_APPROVALS[pid]
+        rec["boq"] = data
+        return {"project": pid, "stored": True}
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+@app.post("/client/response")
+def client_response(payload: dict):
+    try:
+        pid = payload.get("project") or payload.get("project_id") or "project"
+        rec = _CLIENT_APPROVALS.setdefault(pid, {"project": pid, "boq": {}, "responses": [], "files": []})
+        resp = {"action": payload.get("action", ""), "comment": payload.get("comment", ""), "timestamp": payload.get("timestamp") or time.strftime("%Y-%m-%dT%H:%M:%SZ")}
+        rec["responses"].append(resp)
+        if resp["action"] == "approve":
+            rec["status"] = "approved"
+        elif resp["action"] == "revision":
+            rec["status"] = "revision_requested"
+        return {"project": pid, "response": resp, "status": rec.get("status", "pending")}
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+@app.get("/client/approvals")
+def client_approvals():
+    try:
+        return {"approvals": list(_CLIENT_APPROVALS.values())}
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+@app.get("/client/approval/{project_id}")
+def client_approval_get(project_id: str):
+    try:
+        rec = _CLIENT_APPROVALS.get(project_id)
+        if not rec:
+            raise HTTPException(status_code=404, detail="approval not found")
+        return {"approval": rec}
+    except HTTPException:
+        raise
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+@app.post("/client/change-order")
+def client_change_order(payload: dict):
+    try:
+        pid = payload.get("project") or payload.get("project_id") or "project"
+        co_id = "CO-" + uuid.uuid4().hex[:8].upper()
+        co = {"id": co_id, "project": pid, "reason": payload.get("reason", ""), "amount": payload.get("amount", 0), "created_at": time.strftime("%Y-%m-%dT%H:%M:%SZ")}
+        _CLIENT_CHANGE_ORDERS[co_id] = co
+        rec = _CLIENT_APPROVALS.get(pid)
+        if rec:
+            rec.setdefault("change_orders", []).append(co)
+        return {"change_order": co}
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+@app.post("/client/attach")
+def client_attach(payload: dict):
+    try:
+        pid = payload.get("project") or payload.get("project_id") or "project"
+        rec = _CLIENT_APPROVALS.setdefault(pid, {"project": pid, "boq": {}, "responses": [], "files": []})
+        f = payload.get("file", {})
+        rec["files"].append({"name": f.get("name", ""), "url": f.get("url", ""), "type": f.get("type", "product")})
+        return {"project": pid, "files": rec["files"]}
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+@app.post("/client/files/upload")
+async def client_files_upload(file: UploadFile = File(...), project_id: str = ""):
+    try:
+        data = await file.read()
+        _validate_upload(file, data)
+        saved_path = None
+        upload_dir = os.getenv("OT_UPLOAD_DIR")
+        if upload_dir:
+            try:
+                os.makedirs(upload_dir, exist_ok=True)
+                import uuid as _uuid
+                safe_name = (file.filename or "file").replace("\\", "/").split("/")[-1]
+                dest = os.path.join(upload_dir, f"{_uuid.uuid4().hex}_{safe_name}")
+                with open(dest, "wb") as fh:
+                    fh.write(data)
+                saved_path = dest
+            except Exception:
+                saved_path = None
+        pid = project_id or "project"
+        rec = _CLIENT_APPROVALS.setdefault(pid, {"project": pid, "boq": {}, "responses": [], "files": []})
+        rec["files"].append({"name": file.filename, "url": saved_path or "", "type": "product"})
+        return {"filename": file.filename, "saved_path": saved_path, "project_id": pid}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+# ---- Websim site integration ----
+_WEBSIM_SITES = {
+    "permit-review": {"name": "Permit Review", "url": "https://websim.com/@ou812/permit-review", "type": "permit"},
+    "building-safety": {"name": "Department of Building Safety", "url": "https://DepartmentofBuildingSafety.on.websim.com", "type": "permit"},
+    "forma-ar": {"name": "Forma AR", "url": "https://websim.com/@ou812/forma-ar", "type": "ar"},
+    "lidar-forge": {"name": "Lidar Forge", "url": "https://websim.com/@ou812/lidar-forge", "type": "lidar"},
+    "ar-vr": {"name": "AR/VR Viewer", "url": "https://ar-vr.on.websim.com", "type": "ar"},
+    "build-review": {"name": "Build Review", "url": "https://youngconstruction.on.websim.com", "type": "review"},
+}
+_WEBSIM_HISTORY = []
+
+
+@app.get("/websim/sites")
+def websim_sites():
+    try:
+        return {"sites": list(_WEBSIM_SITES.values()), "keys": list(_WEBSIM_SITES.keys())}
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+@app.post("/websim/register")
+def websim_register(payload: dict):
+    try:
+        key = payload.get("key") or payload.get("name", "").lower().replace(" ", "-")
+        _WEBSIM_SITES[key] = {"name": payload.get("name", key), "url": payload.get("url", ""), "type": payload.get("type", "generic")}
+        return {"site": _WEBSIM_SITES[key], "key": key}
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+@app.post("/websim/dispatch")
+def websim_dispatch(payload: dict):
+    try:
+        entry = {"site": payload.get("site", ""), "type": payload.get("type", ""), "payload": payload.get("payload", {}), "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ")}
+        _WEBSIM_HISTORY.append(entry)
+        if len(_WEBSIM_HISTORY) > 100:
+            del _WEBSIM_HISTORY[0]
+        return {"dispatched": True, "entry": entry}
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+@app.post("/websim/response")
+def websim_response(payload: dict):
+    try:
+        entry = {"site": payload.get("site", ""), "type": payload.get("type", ""), "payload": payload.get("payload", {}), "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ")}
+        _WEBSIM_HISTORY.append(entry)
+        if len(_WEBSIM_HISTORY) > 100:
+            del _WEBSIM_HISTORY[0]
+        return {"recorded": True, "entry": entry}
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+@app.get("/websim/history")
+def websim_history():
+    try:
+        return {"history": list(_WEBSIM_HISTORY)}
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+# ---- Client portal high-value features store ----
+_CLIENT_FEATURES = {}
+
+
+@app.post("/client/feature")
+def client_feature(payload: dict):
+    try:
+        pid = payload.get("project") or payload.get("project_id") or "project"
+        feature = payload.get("feature", "generic")
+        rec = _CLIENT_FEATURES.setdefault(pid, {})
+        rec.setdefault(feature, []).append({"payload": payload.get("payload", {}), "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ")})
+        return {"project": pid, "feature": feature, "stored": True}
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+@app.get("/client/features/{project_id}")
+def client_features(project_id: str):
+    try:
+        return {"project": project_id, "features": _CLIENT_FEATURES.get(project_id, {})}
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+# ---- Packages showcase ----
+_PACKAGES = [
+    {"name": "ability-composition", "layer": "Cell", "lang": "Rust", "desc": "Stackable ability composition with resource allocation."},
+    {"name": "bot-evolution", "layer": "Tissue", "lang": "Python", "desc": "Self-improving bot agents with genetic algorithms."},
+    {"name": "feedback-loop", "layer": "Nervous system", "lang": "Python", "desc": "Monitoring, anomaly detection, optimization."},
+    {"name": "formula-memory", "layer": "Memory", "lang": "Rust", "desc": "Reusable formula graph and composition engine (NAKC)."},
+    {"name": "hardware-optimizer", "layer": "Muscle", "lang": "Rust", "desc": "Hardware target selection and acceleration."},
+    {"name": "logic-blocks", "layer": "DNA block", "lang": "Rust", "desc": "Atomic compute units, versioned, composable."},
+    {"name": "master-archive", "layer": "Archive", "lang": "Python", "desc": "Artifact tracking, rating, leaderboard, indexing."},
+    {"name": "swarm-coordination", "layer": "Organ", "lang": "Python", "desc": "Decentralized multi-agent swarm cooperation."},
+]
+
+
+@app.get("/packages")
+def packages_list():
+    try:
+        return {"packages": _PACKAGES}
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+@app.post("/packages/post")
+def packages_post(payload: dict):
+    try:
+        return {"posted": True, "package": payload.get("name"), "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ")}
     except Exception as e:
         return {"status": "unavailable", "detail": str(e)}
 

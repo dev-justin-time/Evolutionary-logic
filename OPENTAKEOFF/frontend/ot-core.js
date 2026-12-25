@@ -57,16 +57,25 @@
       });
     } catch (e) {}
   }
+  var _lazyStats = { loaded: [], totalMs: 0 };
   function lazyLoad(src) {
     return new Promise(function (resolve, reject) {
       if (document.querySelector('script[src="' + src + '"]')) { resolve(); return; }
+      var start = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
       var s = document.createElement("script");
       s.src = src; s.async = true;
-      s.onload = function () { resolve(); };
+      s.onload = function () {
+        var end = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        _lazyStats.loaded.push({ src: src, ms: Math.round(end - start) });
+        _lazyStats.totalMs += Math.round(end - start);
+        try { set(STORAGE_KEYS.webgpuMetrics, JSON.stringify(_lazyStats)); } catch (e) {}
+        resolve();
+      };
       s.onerror = function () { reject(new Error("Failed to load " + src)); };
       document.head.appendChild(s);
     });
   }
+  function lazyLoadStats() { return _lazyStats; }
   if (typeof window !== "undefined") {
     window.addEventListener("pagehide", cleanup);
     window.addEventListener("beforeunload", cleanup);
@@ -121,6 +130,7 @@
     onCleanup: onCleanup,
     cleanup: cleanup,
     lazyLoad: lazyLoad,
+    lazyLoadStats: lazyLoadStats,
     on: on,
     emit: emit,
     setShared: setShared,

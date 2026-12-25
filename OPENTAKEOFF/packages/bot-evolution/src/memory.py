@@ -19,8 +19,9 @@ def cosine(a: List[float], b: List[float]) -> float:
 
 
 class VectorMemory:
-    def __init__(self, db_path: str | None = None):
+    def __init__(self, db_path: str | None = None, max_entries: int = 1000):
         self.entries: List[Tuple[List[float], Any]] = []
+        self.max_entries = max_entries
         if db_path is None:
             db_path = os.getenv("OPENTAKEOFF_DB_PATH", os.getenv("BOT_MEMORY_DB_PATH", ""))
         self.db_path = db_path or ""
@@ -41,6 +42,9 @@ class VectorMemory:
                 self.db_path = ""
 
     def add(self, vector: List[float], payload: Any) -> None:
+        # Evict oldest entry when at capacity (FIFO).
+        if len(self.entries) >= self.max_entries:
+            self.entries.pop(0)
         self.entries.append((vector, payload))
         if self.db_path:
             try:
@@ -55,8 +59,14 @@ class VectorMemory:
                 pass
 
     def search(self, query: List[float], top_k: int = 5) -> List[Any]:
-        scored = sorted(self.entries, key=lambda e: cosine(query, e[0]), reverse=True)
-        return [e[1] for e in scored[:top_k]]
+        try:
+            scored = sorted(self.entries, key=lambda e: cosine(query, e[0]), reverse=True)
+            return [e[1] for e in scored[:top_k]]
+        except Exception:
+            return []
+
+    def clear(self) -> None:
+        self.entries.clear()
 
     def compress(self, max_entries: int = 100) -> None:
         if len(self.entries) > max_entries:

@@ -415,6 +415,10 @@ html.vellum [data-theme-btn="vellum"] {
           <span class="material-symbols-outlined text-title-md" aria-hidden="true">credit_card</span>
           <span data-design-text-token="label-md">Subscription</span>
         </a>
+        <a href="demos.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-title-md" aria-hidden="true">science</span>
+          <span data-design-text-token="label-md">Demos</span>
+        </a>
       </nav>
     </div>
 
@@ -611,6 +615,11 @@ html.vellum [data-theme-btn="vellum"] {
             <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">.pdf · .ifc · .las · .laz · .e57</span>
           </button>
 
+          <div class="flex items-center gap-gutter-sm">
+            <label class="font-mono text-mono-sm text-dark-on-surface-variant">From docs:</label>
+            <select id="docs-select" class="bg-dark-surface-container-lowest border border-dark-outline-variant rounded-sm px-gutter-sm py-gutter-xs text-mono-sm text-dark-on-surface"></select>
+            <button type="button" onclick="useDocPdf()" class="px-gutter-md py-gutter-xs rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-sm">Use doc</button>
+          </div>
           <div id="upload-queue" class="flex flex-col gap-gutter-xs">
             <div class="px-gutter-md py-gutter-sm rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
               <span class="font-mono text-mono-sm text-dark-on-surface truncate" data-design-text-token="mono-sm">american-farmhouse-201225-full-4c013e.pdf</span>
@@ -717,6 +726,30 @@ html.vellum [data-theme-btn="vellum"] {
       }
       try { localStorage.setItem(OTCore.storageKeys.uploadedSheets, JSON.stringify(stored.slice(0, 12))); } catch (e) {}
     }
+    async function useDocPdf() {
+      var sel = document.getElementById('docs-select');
+      var name = sel && sel.value;
+      if (!name) return;
+      try {
+        var file = await OTAPI.fetchDocFile(name);
+        await handleRealFiles([file]);
+      } catch (e) {
+        appendUploadRow(name, 'Error · ' + (e && e.message ? e.message : e));
+      }
+    }
+    async function loadDocsSelect() {
+      try {
+        var res = await OTAPI.docsList();
+        var sel = document.getElementById('docs-select');
+        if (!sel) return;
+        sel.innerHTML = '';
+        (res.files || []).forEach(function (f) {
+          var opt = document.createElement('option');
+          opt.value = f; opt.textContent = f;
+          sel.appendChild(opt);
+        });
+      } catch (e) {}
+    }
     function runQuickBoqExtract() {
       var sheetsEl = document.getElementById('metric-sheets-verified');
       var confEl = document.getElementById('metric-takeoff-conf');
@@ -744,6 +777,7 @@ html.vellum [data-theme-btn="vellum"] {
 
   <script>
     (function() {
+      try { loadDocsSelect(); } catch (e) {}
       try {
         var savedProj = localStorage.getItem(OTCore.storageKeys.activeProject);
         if (savedProj && typeof switchProject === 'function') switchProject(savedProj);
@@ -795,6 +829,7 @@ html.vellum [data-theme-btn="vellum"] {
 
 <script src="../ot-core.js"></script>
 <script src="../api.js"></script>
+<script src="../usecases.js"></script>
 <script>
 (function(){
   if (window.OTAPI) {

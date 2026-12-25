@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Phone Link — OpenTakeoff Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { colors: { 'dark-primary': '#A5D0B9', 'dark-on-primary': '#0E3727', 'dark-primary-container': '#1B4332', 'dark-surface': '#121412', 'dark-surface-container': '#1E201E', 'dark-surface-container-low': '#1A1C1A', 'dark-surface-container-lowest': '#0C0F0D', 'dark-on-surface': '#E2E3E0', 'dark-on-surface-variant': '#C1C8C2', 'dark-outline-variant': '#414844' }, fontFamily: { 'body': ['Inter','sans-serif'], 'mono': ['JetBrains Mono','monospace'] } } } }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body min-h-screen flex flex-col" x-data="phoneLinkApp()" x-init="init()">
+  <header class="border-b border-dark-outline-variant bg-dark-surface-container-low px-6 py-3 flex items-center justify-between sticky top-0 z-20">
+    <div class="flex items-center gap-3">
+      <span class="w-8 h-8 rounded bg-dark-primary-container text-dark-primary flex items-center justify-center"><span class="material-symbols-outlined">smartphone</span></span>
+      <div>
+        <h1 class="font-semibold text-dark-on-surface">Phone Link</h1>
+        <p class="text-xs text-dark-on-surface-variant">Link Websim sites to your phone</p>
+      </div>
+    </div>
+  </header>
+  <main class="flex-1 p-6 max-w-[1200px] mx-auto w-full space-y-6">
+    <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 space-y-2">
+      <h2 class="text-sm font-semibold text-dark-on-surface uppercase tracking-wider">How it works</h2>
+      <p class="text-sm text-dark-on-surface-variant">Scan a QR code with your phone, or send the link by SMS. The site opens in your phone browser.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <template x-for="s in sites" :key="s.url">
+        <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-dark-on-surface text-sm" x-text="s.name"></span>
+            <span class="text-[10px] uppercase font-mono text-dark-on-surface-variant" x-text="s.type"></span>
+          </div>
+          <img :src="qrUrl(s.url)" alt="QR code" class="mx-auto w-32 h-32 bg-white p-1 rounded">
+          <div class="text-xs text-dark-on-surface-variant break-all" x-text="s.url"></div>
+          <div class="flex flex-wrap gap-2">
+            <button @click="copy(s.url)" class="text-xs px-3 py-1.5 bg-dark-primary text-dark-on-primary rounded">Copy link</button>
+            <a :href="'sms:?body=' + encodeURIComponent(s.url)" class="text-xs px-3 py-1.5 border border-dark-outline-variant text-dark-on-surface rounded">SMS to phone</a>
+            <button @click="share(s)" class="text-xs px-3 py-1.5 border border-dark-outline-variant text-dark-on-surface rounded">Share</button>
+            <button @click="dispatch(s)" class="text-xs px-3 py-1.5 border border-dark-outline-variant text-dark-on-surface rounded">Log</button>
+          </div>
+        </div>
+      </template>
+    </div>
+    <div x-show="status" class="text-xs font-mono text-dark-on-surface-variant" x-text="status"></div>
+  </main>
+  <script src="../ot-core.js"></script>
+  <script src="../api.js"></script>
+  <script src="../usecases.js"></script>
+  <script>
+    function phoneLinkApp() {
+      return {
+        sites: [
+          { name: 'Forma AR', url: 'https://websim.com/@ou812/forma-ar', type: 'ar' },
+          { name: 'AR/VR Viewer', url: 'https://ar-vr.on.websim.com', type: 'ar' },
+          { name: 'Lidar Forge', url: 'https://websim.com/@ou812/lidar-forge', type: 'lidar' },
+          { name: 'Permit Review', url: 'https://websim.com/@ou812/permit-review', type: 'permit' },
+          { name: 'Client Portal', url: 'https://websim.com/@ou812/client-portal', type: 'client' },
+          { name: 'Build Review', url: 'https://youngconstruction.on.websim.com', type: 'review' }
+        ],
+        status: '',
+        init() {
+          OTAPI.websimSites().then(r => { if (r && r.sites && r.sites.length) this.sites = r.sites.map(s => ({ name: s.name, url: s.url, type: s.type })); }).catch(() => {});
+        },
+        qrUrl(url) { return 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(url); },
+        async copy(url) {
+          try { await navigator.clipboard.writeText(url); this.status = 'Copied: ' + url; }
+          catch (e) { this.status = 'Copy failed'; }
+        },
+        async share(s) {
+          if (navigator.share) {
+            try { await navigator.share({ title: s.name, url: s.url }); this.status = 'Shared ' + s.name; }
+            catch (e) { this.status = 'Share cancelled'; }
+          } else {
+            this.status = 'Share not supported on this browser';
+          }
+        },
+        async dispatch(s) {
+          try { await OTAPI.websimDispatch({ site: s.name, type: 'PHONE_LINK', payload: { url: s.url } }); this.status = 'Logged ' + s.name; }
+          catch (e) { this.status = 'Log failed'; }
+        }
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Model — OpenTakeoff Pro</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'dark-primary': '#A5D0B9',
+            'dark-on-primary': '#0E3727',
+            'dark-primary-container': '#1B4332',
+            'dark-surface': '#121412',
+            'dark-surface-container': '#1E201E',
+            'dark-surface-container-low': '#1A1C1A',
+            'dark-surface-container-lowest': '#0C0F0D',
+            'dark-surface-container-high': '#282A29',
+            'dark-on-surface': '#E2E3E0',
+            'dark-on-surface-variant': '#C1C8C2',
+            'dark-outline': '#8B938D',
+            'dark-outline-variant': '#414844',
+            'dark-error': '#FFB4AB',
+            'dark-error-container': '#93000A',
+            'dark-success': '#15803D',
+            'dark-success-container': '#DCFCE7',
+          },
+          fontFamily: {
+            'body': ['Inter', 'sans-serif'],
+            'mono': ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <style>
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #121412; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #414844; border-radius: 3px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #8B938D; }
+  </style>
+</head>
+
+<body class="bg-dark-surface text-dark-on-surface font-body min-h-screen flex flex-col" x-data="modelApp()" x-init="init()">
+
+  <header class="border-b border-dark-outline-variant bg-dark-surface-container-low px-6 py-3 flex items-center justify-between sticky top-0 z-20">
+    <div class="flex items-center gap-3">
+      <span class="w-8 h-8 rounded bg-dark-primary-container text-dark-primary flex items-center justify-center">
+        <span class="material-symbols-outlined">memory</span>
+      </span>
+      <div>
+        <h1 class="font-semibold text-dark-on-surface">AI Model</h1>
+        <p class="text-xs text-dark-on-surface-variant">Floorplan inference · ONNX + CV fallback</p>
+      </div>
+    </div>
+    <nav class="hidden md:flex gap-1 text-xs">
+      <a href="command-center.html" class="px-3 py-1.5 rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface transition-colors">Command Center</a>
+      <a href="pdf-to-bim.html" class="px-3 py-1.5 rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface transition-colors">PDF to BIM</a>
+      <a href="boq.html" class="px-3 py-1.5 rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface transition-colors">BoQ</a>
+    </nav>
+  </header>
+
+  <main class="flex-1 p-6 max-w-[1200px] mx-auto w-full space-y-6">
+
+    <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 space-y-4">
+      <h2 class="text-sm font-semibold text-dark-on-surface uppercase tracking-wider">Controls</h2>
+      <div class="flex flex-col md:flex-row gap-4 items-start md:items-center">
+        <input type="file" accept="image/*,application/pdf" @change="onFile($event)"
+               class="text-sm text-dark-on-surface-variant file:mr-3 file:px-3 file:py-1.5 file:rounded file:border-0 file:bg-dark-primary-container file:text-dark-primary file:text-xs file:font-semibold">
+        <button @click="run()" :disabled="running || !file"
+                class="px-4 py-2 bg-dark-primary text-dark-on-primary rounded-md hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity text-xs font-semibold flex items-center gap-2">
+          <span class="material-symbols-outlined text-sm" x-text="running ? 'progress_activity' : 'play_arrow'"></span>
+          <span x-text="running ? 'Running...' : 'Run inference'"></span>
+        </button>
+        <div class="flex items-center gap-2">
+          <label class="text-xs text-dark-on-surface-variant">Confidence</label>
+          <input type="range" min="0.1" max="0.9" step="0.1" x-model="threshold"
+                 class="w-32 accent-dark-primary">
+          <span class="text-xs font-mono text-dark-on-surface" x-text="threshold"></span>
+        </div>
+      </div>
+      <p class="text-xs text-dark-on-surface-variant" x-text="file ? ('Selected: ' + file.name) : 'No file selected'"></p>
+    </div>
+
+    <div x-show="error" class="bg-dark-error-container border border-dark-error text-dark-error p-4 rounded-md flex items-center gap-3" style="display: none;">
+      <span class="material-symbols-outlined">error</span>
+      <span class="font-mono text-sm" x-text="error"></span>
+    </div>
+
+    <div x-show="result" class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 space-y-4" style="display: none;">
+      <h2 class="text-sm font-semibold text-dark-on-surface uppercase tracking-wider">Result</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-dark-surface-container-lowest border border-dark-outline-variant rounded-md p-3">
+          <div class="text-xs text-dark-on-surface-variant uppercase tracking-wider">Rooms</div>
+          <div class="font-mono text-2xl text-dark-primary font-semibold" x-text="result?.room_count ?? 0"></div>
+        </div>
+        <div class="bg-dark-surface-container-lowest border border-dark-outline-variant rounded-md p-3">
+          <div class="text-xs text-dark-on-surface-variant uppercase tracking-wider">Method</div>
+          <div class="font-mono text-sm text-dark-on-surface" x-text="result?.detection_method ?? 'n/a'"></div>
+        </div>
+        <div class="bg-dark-surface-container-lowest border border-dark-outline-variant rounded-md p-3">
+          <div class="text-xs text-dark-on-surface-variant uppercase tracking-wider">File</div>
+          <div class="font-mono text-sm text-dark-on-surface truncate" x-text="result?.filename ?? ''"></div>
+        </div>
+      </div>
+      <pre class="bg-dark-surface-container-lowest border border-dark-outline-variant rounded-md p-3 text-xs font-mono text-dark-on-surface-variant overflow-auto max-h-64 custom-scroll" x-text="JSON.stringify(result, null, 2)"></pre>
+    </div>
+  </main>
+
+  <script src="../ot-core.js"></script>
+  <script src="../api.js"></script>
+  <script src="../usecases.js"></script>
+
+  <script>
+    function modelApp() {
+      return {
+        file: null,
+        threshold: 0.5,
+        running: false,
+        error: null,
+        result: null,
+        init() {},
+        onFile(e) {
+          const f = e.target.files && e.target.files[0];
+          this.file = f || null;
+          this.result = null;
+          this.error = null;
+        },
+        async run() {
+          if (!this.file) return;
+          this.running = true;
+          this.error = null;
+          try {
+            const r = await OTAPI.floorplanAnalyze(this.file);
+            this.result = r;
+          } catch (e) {
+            this.error = (e && e.message) ? e.message : String(e);
+          } finally {
+            this.running = false;
+          }
+        }
+      };
+    }
+  </script>
+</body>
+</html>

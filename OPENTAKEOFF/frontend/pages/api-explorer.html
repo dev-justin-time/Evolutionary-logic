@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>API Explorer — OpenTakeoff Pro</title>
+
+  <!-- Tailwind CSS with OpenTakeoff Pro Design Tokens -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'dark-primary': '#A5D0B9',
+            'dark-on-primary': '#0E3727',
+            'dark-primary-container': '#1B4332',
+            'dark-surface': '#121412',
+            'dark-surface-container': '#1E201E',
+            'dark-surface-container-low': '#1A1C1A',
+            'dark-surface-container-lowest': '#0C0F0D',
+            'dark-surface-container-high': '#282A29',
+            'dark-on-surface': '#E2E3E0',
+            'dark-on-surface-variant': '#C1C8C2',
+            'dark-outline': '#8B938D',
+            'dark-outline-variant': '#414844',
+            'dark-error': '#FFB4AB',
+            'dark-error-container': '#93000A',
+            'dark-success': '#15803D',
+            'dark-success-container': '#DCFCE7',
+          },
+          fontFamily: {
+            'body': ['Inter', 'sans-serif'],
+            'mono': ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Fonts & Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+
+  <style>
+    .custom-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #121412; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #414844; border-radius: 4px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #8B938D; }
+
+    .json-key { color: #A5D0B9; }
+    .json-string { color: #F5B7B4; }
+    .json-number { color: #FFB77D; }
+    .json-boolean { color: #A5D0B9; font-weight: bold; }
+  </style>
+</head>
+
+<body class="bg-dark-surface text-dark-on-surface font-body min-h-screen flex flex-col">
+
+  <!-- Top Navigation -->
+  <header class="border-b border-dark-outline-variant bg-dark-surface-container-low px-6 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <span class="w-8 h-8 rounded bg-dark-primary-container text-dark-primary flex items-center justify-center">
+        <span class="material-symbols-outlined">api</span>
+      </span>
+      <div>
+        <h1 class="font-semibold text-dark-on-surface">API Explorer</h1>
+        <p class="text-xs text-dark-on-surface-variant">OpenTakeoff Pro Developer Console</p>
+      </div>
+    </div>
+    <nav class="flex gap-4 text-sm">
+      <a href="command-center.html" class="text-dark-on-surface-variant hover:text-dark-primary transition-colors flex items-center gap-1">
+        <span class="material-symbols-outlined text-sm">home</span> Command Center
+      </a>
+      <a href="demos.html" class="text-dark-on-surface-variant hover:text-dark-primary transition-colors flex items-center gap-1">
+        <span class="material-symbols-outlined text-sm">science</span> Demos
+      </a>
+    </nav>
+  </header>
+
+  <!-- Main Content Grid -->
+  <main class="flex-1 p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 max-w-[1600px] mx-auto w-full">
+
+    <!-- Left Column: Method Selection & Docs (4 cols) -->
+    <section class="lg:col-span-4 flex flex-col gap-4">
+      <!-- Search -->
+      <div class="relative">
+        <span class="material-symbols-outlined absolute left-3 top-2.5 text-dark-on-surface-variant text-sm">search</span>
+        <input type="text" id="methodSearch" placeholder="Filter methods..."
+               class="w-full bg-dark-surface-container-low border border-dark-outline-variant rounded-md pl-9 pr-3 py-2 text-sm text-dark-on-surface focus:border-dark-primary focus:outline-none transition-colors">
+      </div>
+
+      <!-- Method List -->
+      <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md flex-1 overflow-hidden flex flex-col">
+        <div class="p-3 border-b border-dark-outline-variant bg-dark-surface-container-lowest">
+          <h2 class="text-xs font-semibold text-dark-on-surface-variant uppercase tracking-wider">Available Endpoints</h2>
+        </div>
+        <div id="methodList" class="flex-1 overflow-y-auto custom-scroll p-2 space-y-1">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Method Documentation Panel -->
+      <div id="methodDocs" class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 hidden">
+        <h3 id="docName" class="font-mono text-sm font-semibold text-dark-primary mb-2"></h3>
+        <p id="docDesc" class="text-sm text-dark-on-surface-variant mb-3"></p>
+
+        <div class="space-y-2">
+          <div>
+            <span class="text-xs font-semibold text-dark-on-surface-variant uppercase">Parameters</span>
+            <ul id="docParams" class="mt-1 space-y-1 text-xs font-mono text-dark-on-surface"></ul>
+          </div>
+          <div>
+            <span class="text-xs font-semibold text-dark-on-surface-variant uppercase">Returns</span>
+            <p id="docReturns" class="mt-1 text-xs font-mono text-dark-success"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Execution & Results (8 cols) -->
+    <section class="lg:col-span-8 flex flex-col gap-4">
+
+      <!-- Execution Panel -->
+      <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold text-dark-on-surface flex items-center gap-2">
+            <span class="material-symbols-outlined text-dark-primary text-sm">play_circle</span>
+            Execute Request
+          </h2>
+          <span id="execStatus" class="text-xs font-mono px-2 py-1 rounded bg-dark-surface-container text-dark-on-surface-variant">Idle</span>
+        </div>
+
+        <div class="mb-3">
+          <label class="block text-xs font-semibold text-dark-on-surface-variant mb-1.5">Arguments (JSON Array or Object)</label>
+          <textarea id="argsInput" rows="4"
+                    class="w-full bg-dark-surface-container-lowest border border-dark-outline-variant rounded-md p-3 font-mono text-sm text-dark-on-surface focus:border-dark-primary focus:outline-none custom-scroll resize-y"
+                    placeholder='["arg1", {"key": "value"}]'></textarea>
+          <p class="text-xs text-dark-on-surface-variant mt-1 flex items-center gap-1">
+            <span class="material-symbols-outlined text-xs">info</span>
+            Use JSON array for positional arguments, or a single object for named arguments.
+          </p>
+        </div>
+
+        <div class="flex gap-2">
+          <button onclick="runMethod()" id="runBtn"
+                  class="flex-1 bg-dark-primary text-dark-on-primary font-semibold text-sm py-2 px-4 rounded-md hover:opacity-90 transition-opacity flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-sm">send</span> Run Method
+          </button>
+          <button onclick="clearExecution()"
+                  class="px-4 py-2 border border-dark-outline-variant text-dark-on-surface-variant rounded-md hover:bg-dark-surface-container-high transition-colors text-sm font-medium">
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Result Panel -->
+      <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md flex-1 flex flex-col min-h-[300px]">
+        <div class="p-3 border-b border-dark-outline-variant bg-dark-surface-container-lowest flex items-center justify-between">
+          <h2 class="text-xs font-semibold text-dark-on-surface-variant uppercase tracking-wider">Response</h2>
+          <button onclick="copyResult()" class="text-xs text-dark-primary hover:underline flex items-center gap-1">
+            <span class="material-symbols-outlined text-xs">content_copy</span> Copy JSON
+          </button>
+        </div>
+        <pre id="resultOutput" class="flex-1 p-4 font-mono text-xs text-dark-on-surface overflow-auto custom-scroll m-0 rounded-none border-0">
+<span class="text-dark-on-surface-variant italic">// Response will appear here...</span>
+        </pre>
+      </div>
+
+      <!-- Execution History -->
+      <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 max-h-48 overflow-y-auto custom-scroll">
+        <h2 class="text-xs font-semibold text-dark-on-surface-variant uppercase tracking-wider mb-2">Execution History</h2>
+        <ul id="historyList" class="space-y-1">
+          <!-- Populated by JS -->
+        </ul>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Application Scripts -->
+  <script src="../ot-core.js"></script>
+  <script src="../api.js"></script>
+  <script src="../usecases.js"></script>
+
+  <script>
+    const apiMetadata = {
+      'health': { desc: 'Health check for the API server.', params: [], returns: 'object' },
+      'metrics': { desc: 'Returns runtime metrics.', params: [], returns: 'object' },
+      'stateSnapshot': { desc: 'Centralized state engine snapshot.', params: [], returns: 'object' }
+    };
+
+    let currentMethod = null;
+    let executionHistory = [];
+
+    document.addEventListener('DOMContentLoaded', () => {
+      buildMethodList();
+
+      document.getElementById('methodSearch').addEventListener('input', (e) => {
+        const term = e.target.value.toLowerCase();
+        document.querySelectorAll('.method-item').forEach(item => {
+          const match = item.dataset.name.toLowerCase().includes(term);
+          item.style.display = match ? 'block' : 'none';
+        });
+      });
+    });
+
+    function buildMethodList() {
+      const container = document.getElementById('methodList');
+      container.innerHTML = '';
+
+      const methods = (typeof OTAPI !== 'undefined' && OTAPI) ? Object.keys(OTAPI).filter(k => typeof OTAPI[k] === 'function') : [];
+
+      if (methods.length === 0) {
+        container.innerHTML = '<div class="p-4 text-center text-xs text-dark-on-surface-variant">No API methods found. Ensure api.js is loaded.</div>';
+        return;
+      }
+
+      methods.forEach(name => {
+        const btn = document.createElement('button');
+        btn.className = 'method-item w-full text-left px-3 py-2 rounded-md text-sm font-mono text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface transition-colors flex items-center justify-between group';
+        btn.dataset.name = name;
+        btn.innerHTML = `
+          <span>${name}</span>
+          <span class="material-symbols-outlined text-sm opacity-0 group-hover:opacity-100 transition-opacity">chevron_right</span>
+        `;
+        btn.onclick = () => selectMethod(name);
+        container.appendChild(btn);
+      });
+    }
+
+    function selectMethod(name) {
+      currentMethod = name;
+
+      document.querySelectorAll('.method-item').forEach(btn => {
+        if (btn.dataset.name === name) {
+          btn.classList.add('bg-dark-primary-container', 'text-dark-primary', 'border', 'border-dark-primary');
+          btn.classList.remove('text-dark-on-surface-variant', 'hover:bg-dark-surface-container-high');
+        } else {
+          btn.classList.remove('bg-dark-primary-container', 'text-dark-primary', 'border', 'border-dark-primary');
+          btn.classList.add('text-dark-on-surface-variant', 'hover:bg-dark-surface-container-high');
+        }
+      });
+
+      const meta = apiMetadata[name] || { desc: 'No documentation available.', params: ['...args'], returns: 'any' };
+      document.getElementById('methodDocs').classList.remove('hidden');
+      document.getElementById('docName').textContent = `OTAPI.${name}()`;
+      document.getElementById('docDesc').textContent = meta.desc;
+      document.getElementById('docReturns').textContent = meta.returns;
+
+      const paramsList = document.getElementById('docParams');
+      paramsList.innerHTML = meta.params.length > 0
+        ? meta.params.map(p => `<li class="flex items-center gap-2"><span class="w-1.5 h-1.5 rounded-full bg-dark-primary"></span>${p}</li>`).join('')
+        : '<li class="text-dark-on-surface-variant italic">No parameters required</li>';
+
+      const defaultArgs = meta.params.length > 0 ? `[${meta.params.map(p => '"..."').join(', ')}]` : '[]';
+      document.getElementById('argsInput').value = defaultArgs;
+      document.getElementById('execStatus').textContent = `Ready: ${name}`;
+      document.getElementById('execStatus').className = 'text-xs font-mono px-2 py-1 rounded bg-dark-surface-container text-dark-primary';
+    }
+
+    async function runMethod() {
+      if (!currentMethod) {
+        showStatus('Select a method first.', 'error');
+        return;
+      }
+
+      const argsStr = document.getElementById('argsInput').value.trim();
+      let args;
+
+      try {
+        args = JSON.parse(argsStr);
+        if (!Array.isArray(args)) args = [args];
+      } catch (e) {
+        showStatus(`Invalid JSON: ${e.message}`, 'error');
+        document.getElementById('resultOutput').innerHTML = `<span class="text-dark-error">${escapeHtml(e.message)}</span>`;
+        return;
+      }
+
+      showStatus(`Executing ${currentMethod}...`, 'running');
+      document.getElementById('runBtn').disabled = true;
+      document.getElementById('runBtn').classList.add('opacity-50', 'cursor-not-allowed');
+
+      const startTime = performance.now();
+
+      try {
+        const fn = OTAPI[currentMethod];
+        if (typeof fn !== 'function') throw new Error(`Method ${currentMethod} is not a function.`);
+
+        const res = await fn.apply(OTAPI, args);
+        const duration = (performance.now() - startTime).toFixed(1);
+
+        showStatus(`Success (${duration}ms)`, 'success');
+        displayResult(res);
+        addToHistory(currentMethod, true, duration);
+      } catch (e) {
+        const duration = (performance.now() - startTime).toFixed(1);
+        showStatus(`Failed (${duration}ms)`, 'error');
+        document.getElementById('resultOutput').innerHTML = `<span class="text-dark-error font-semibold">Error:</span>\n${escapeHtml(e.stack || e.message || String(e))}`;
+        addToHistory(currentMethod, false, duration);
+      } finally {
+        document.getElementById('runBtn').disabled = false;
+        document.getElementById('runBtn').classList.remove('opacity-50', 'cursor-not-allowed');
+      }
+    }
+
+    function displayResult(data) {
+      const jsonStr = JSON.stringify(data, null, 2);
+      const highlighted = jsonStr.replace(/("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g, function (match) {
+        let cls = 'json-number';
+        if (/^"/.test(match)) {
+          if (/:$/.test(match)) {
+            cls = 'json-key';
+          } else {
+            cls = 'json-string';
+          }
+        } else if (/true|false/.test(match)) {
+          cls = 'json-boolean';
+        } else if (/null/.test(match)) {
+          cls = 'json-boolean';
+        }
+        return '<span class="' + cls + '">' + match + '</span>';
+      });
+      document.getElementById('resultOutput').innerHTML = highlighted;
+    }
+
+    function showStatus(msg, type) {
+      const el = document.getElementById('execStatus');
+      el.textContent = msg;
+      el.className = 'text-xs font-mono px-2 py-1 rounded ';
+      if (type === 'error') el.classList.add('bg-dark-error-container', 'text-dark-error');
+      else if (type === 'success') el.classList.add('bg-dark-success-container', 'text-dark-success');
+      else el.classList.add('bg-dark-surface-container', 'text-dark-on-surface-variant');
+    }
+
+    function addToHistory(method, success, duration) {
+      const time = new Date().toLocaleTimeString();
+      executionHistory.unshift({ method, success, duration, time });
+      if (executionHistory.length > 10) executionHistory.pop();
+
+      const list = document.getElementById('historyList');
+      list.innerHTML = executionHistory.map(h => `
+        <li class="flex items-center justify-between text-xs p-2 rounded bg-dark-surface-container-lowest border border-dark-outline-variant">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-sm ${h.success ? 'text-dark-success' : 'text-dark-error'}">
+              ${h.success ? 'check_circle' : 'error'}
+            </span>
+            <span class="font-mono text-dark-on-surface">${h.method}</span>
+          </div>
+          <div class="flex items-center gap-3 text-dark-on-surface-variant">
+            <span>${h.duration}ms</span>
+            <span>${h.time}</span>
+          </div>
+        </li>
+      `).join('');
+    }
+
+    function clearExecution() {
+      document.getElementById('argsInput').value = '[]';
+      document.getElementById('resultOutput').innerHTML = '<span class="text-dark-on-surface-variant italic">// Response will appear here...</span>';
+      showStatus('Idle', 'idle');
+    }
+
+    function copyResult() {
+      const text = document.getElementById('resultOutput').innerText;
+      if (text.includes('// Response will appear here')) return;
+
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = event.currentTarget;
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<span class="material-symbols-outlined text-xs">check</span> Copied!';
+        setTimeout(() => btn.innerHTML = originalHTML, 2000);
+      });
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>

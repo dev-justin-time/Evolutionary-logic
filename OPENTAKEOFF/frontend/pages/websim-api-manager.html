@@ -1,704 +1,466 @@
-<!DOCTYPE html><html lang="en" class="dark"><head>
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Websim API Manager — OpenTakeoff Pro</title>
+  
+  <!-- Tailwind CSS with OpenTakeoff Pro Design Tokens -->
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
-globalThis.tailwind = globalThis.tailwind || {};
-globalThis.tailwind.config = {
-  darkMode: 'class',
-  theme: {
-    extend: {
-      colors: {
-        'success': '#15803D',
-        'on-success': '#FFFFFF',
-        'success-container': '#DCFCE7',
-        'on-success-container': '#14532D',
-        'warning': '#B45309',
-        'on-warning': '#FFFFFF',
-        'warning-container': '#FEF3C7',
-        'on-warning-container': '#78350F',
-        'info': '#0369A1',
-        'on-info': '#FFFFFF',
-        'info-container': '#E0F2FE',
-        'on-info-container': '#0C4A6E',
-        'light-primary': '#012D1D',
-        'light-on-primary': '#FFFFFF',
-        'light-primary-container': '#1B4332',
-        'light-on-primary-container': '#C1ECD4',
-        'light-secondary': '#904D00',
-        'light-on-secondary': '#FFFFFF',
-        'light-secondary-container': '#FFEDE3',
-        'light-on-secondary-container': '#4D2600',
-        'light-tertiary': '#401B1B',
-        'light-on-tertiary': '#FFFFFF',
-        'light-tertiary-container': '#FFDAD8',
-        'light-on-tertiary-container': '#331111',
-        'light-error': '#BA1A1A',
-        'light-on-error': '#FFFFFF',
-        'light-error-container': '#FFDAD6',
-        'light-on-error-container': '#93000A',
-        'light-background': '#F9FAF6',
-        'light-on-background': '#1A1C1A',
-        'light-surface': '#F9FAF6',
-        'light-surface-dim': '#DADAD7',
-        'light-surface-bright': '#FFFFFF',
-        'light-surface-container-lowest': '#FFFFFF',
-        'light-surface-container-low': '#F3F4F1',
-        'light-surface-container': '#EEEEEB',
-        'light-surface-container-high': '#E8E8E5',
-        'light-surface-container-highest': '#E2E3E0',
-        'light-on-surface': '#1A1C1A',
-        'light-surface-variant': '#DDE4DE',
-        'light-on-surface-variant': '#414844',
-        'light-outline': '#717973',
-        'light-outline-variant': '#C1C8C2',
-        'light-inverse-surface': '#2F312F',
-        'light-inverse-on-surface': '#F0F1EE',
-        'light-inverse-primary': '#A5D0B9',
-        'dark-primary': '#A5D0B9',
-        'dark-on-primary': '#0E3727',
-        'dark-primary-container': '#1B4332',
-        'dark-on-primary-container': '#C1ECD4',
-        'dark-secondary': '#FFB77D',
-        'dark-on-secondary': '#4D2600',
-        'dark-secondary-container': '#6E3900',
-        'dark-on-secondary-container': '#FFDCC3',
-        'dark-tertiary': '#F5B7B4',
-        'dark-on-tertiary': '#4C2524',
-        'dark-tertiary-container': '#5A302F',
-        'dark-on-tertiary-container': '#FFDAD8',
-        'dark-error': '#FFB4AB',
-        'dark-on-error': '#690005',
-        'dark-error-container': '#93000A',
-        'dark-on-error-container': '#FFDAD6',
-        'dark-background': '#121412',
-        'dark-on-background': '#E2E3E0',
-        'dark-surface': '#121412',
-        'dark-surface-dim': '#121412',
-        'dark-surface-bright': '#383A38',
-        'dark-surface-container-lowest': '#0C0F0D',
-        'dark-surface-container-low': '#1A1C1A',
-        'dark-surface-container': '#1E201E',
-        'dark-surface-container-high': '#282A29',
-        'dark-surface-container-highest': '#333533',
-        'dark-on-surface': '#E2E3E0',
-        'dark-surface-variant': '#414844',
-        'dark-on-surface-variant': '#C1C8C2',
-        'dark-outline': '#8B938D',
-        'dark-outline-variant': '#414844',
-        'dark-inverse-surface': '#E2E3E0',
-        'dark-inverse-on-surface': '#2F312F',
-        'dark-inverse-primary': '#3F6653',
-      },
-      borderRadius: {
-        'xs': '2px',
-        'sm': '4px',
-        'DEFAULT': '6px',
-        'md': '6px',
-        'lg': '8px',
-        'full': '9999px',
-      },
-      spacing: {
-        'gutter-xs': '4px',
-        'gutter-sm': '8px',
-        'gutter-md': '12px',
-        'gutter-lg': '16px',
-        'gutter-xl': '24px',
-        'section': '32px',
-        'page-margin': '24px',
-      },
-      fontFamily: {
-        'display': ['"Space Grotesk"', 'sans-serif'],
-        'headline': ['"Space Grotesk"', 'sans-serif'],
-        'title': ['"Inter"', 'sans-serif'],
-        'body': ['"Inter"', 'sans-serif'],
-        'label': ['"Inter"', 'sans-serif'],
-        'mono': ['"JetBrains Mono"', 'monospace'],
-      },
-      fontSize: {
-        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
-        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.3px', fontWeight: '700' }],
-        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
-        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
-        'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
-        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
-        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
-        'body-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
-        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
-        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
-        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
-        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
-        'mono-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
-        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
-      },
-      transitionDuration: {
-        'state-change': '100ms',
-        'surface-enter': '200ms',
-        'surface-exit': '150ms',
-      },
-      transitionDelay: {
-        'state-change': '0ms',
-        'surface-enter': '0ms',
-        'surface-exit': '0ms',
-      },
-      transitionTimingFunction: {
-        'state-change': 'ease-out',
-        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
-        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
-      },
-    },
-  },
-};
-if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
-</script>
-  <style>/* OpenTakeoff Pro — High-Contrast Precision CAD Vellum Mode */
-html.vellum body,
-html.vellum .bg-dark-surface,
-html.vellum .bg-dark-background,
-html.vellum .bg-dark-surface-dim {
-  background-color: #F9FAF6 !important;
-  color: #1A1C1A !important;
-}
-
-html.vellum .bg-dark-surface-container-lowest {
-  background-color: #FFFFFF !important;
-}
-
-html.vellum .bg-dark-surface-container-low {
-  background-color: #F3F4F1 !important;
-}
-
-html.vellum .bg-dark-surface-container {
-  background-color: #EEEEEB !important;
-}
-
-html.vellum .bg-dark-surface-container-high {
-  background-color: #E5E7E3 !important;
-}
-
-html.vellum .bg-dark-surface-container-highest {
-  background-color: #DCE0DC !important;
-}
-
-html.vellum .bg-dark-surface-container-lowest\/90 {
-  background-color: rgba(26, 28, 26, 0.55) !important;
-}
-
-/* Typography & Ink */
-html.vellum .text-dark-on-surface,
-html.vellum .text-dark-on-background {
-  color: #1A1C1A !important;
-}
-
-html.vellum .text-dark-on-surface-variant {
-  color: #3E4640 !important;
-}
-
-html.vellum .text-dark-primary {
-  color: #012D1D !important;
-}
-
-html.vellum .text-dark-on-primary {
-  color: #FFFFFF !important;
-}
-
-html.vellum .text-dark-on-primary-container {
-  color: #012D1D !important;
-}
-
-html.vellum .text-dark-secondary {
-  color: #904D00 !important;
-}
-
-html.vellum .text-dark-on-secondary {
-  color: #FFFFFF !important;
-}
-
-html.vellum .text-dark-on-secondary-container {
-  color: #4D2600 !important;
-}
-
-html.vellum .text-dark-error {
-  color: #BA1A1A !important;
-}
-
-html.vellum .text-dark-on-error {
-  color: #FFFFFF !important;
-}
-
-html.vellum .text-dark-on-error-container {
-  color: #93000A !important;
-}
-
-/* Primary / Secondary / Semantic Containers */
-html.vellum .bg-dark-primary {
-  background-color: #012D1D !important;
-  color: #FFFFFF !important;
-}
-
-html.vellum .bg-dark-primary-container {
-  background-color: #D5EDE0 !important;
-  color: #012D1D !important;
-}
-
-html.vellum .bg-dark-secondary {
-  background-color: #904D00 !important;
-  color: #FFFFFF !important;
-}
-
-html.vellum .bg-dark-secondary-container {
-  background-color: #FFEDE3 !important;
-  color: #4D2600 !important;
-}
-
-html.vellum .bg-dark-error {
-  background-color: #BA1A1A !important;
-  color: #FFFFFF !important;
-}
-
-html.vellum .bg-dark-error-container {
-  background-color: #FFDAD6 !important;
-  color: #93000A !important;
-}
-
-/* Borders */
-html.vellum .border-dark-outline-variant {
-  border-color: #C1C8C2 !important;
-}
-
-html.vellum .border-dark-outline {
-  border-color: #717973 !important;
-}
-
-html.vellum .border-dark-primary {
-  border-color: #012D1D !important;
-}
-
-html.vellum .border-dark-secondary {
-  border-color: #904D00 !important;
-}
-
-/* Hover States */
-html.vellum .hover\:bg-dark-surface-container:hover {
-  background-color: #E5E7E3 !important;
-}
-
-html.vellum .hover\:bg-dark-surface-container-high:hover {
-  background-color: #DCE0DC !important;
-}
-
-html.vellum .hover\:text-dark-on-surface:hover {
-  color: #1A1C1A !important;
-}
-
-html.vellum .hover\:border-dark-primary:hover {
-  border-color: #012D1D !important;
-}
-
-/* Form Inputs */
-html.vellum input,
-html.vellum select,
-html.vellum textarea {
-  background-color: #FFFFFF !important;
-  color: #1A1C1A !important;
-  border-color: #C1C8C2 !important;
-}
-
-/* Animated CAD Grid on Vellum */
-html.vellum .cad-bg-grid {
-  background-image:
-    linear-gradient(to right, rgba(1, 45, 29, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(1, 45, 29, 0.08) 1px, transparent 1px) !important;
-}
-
-/* Theme Toggle Active Pill */
-html.vellum [data-theme-btn="dark"] {
-  background-color: transparent !important;
-  color: #3E4640 !important;
-}
-
-html.vellum [data-theme-btn="vellum"] {
-  background-color: #012D1D !important;
-  color: #FFFFFF !important;
-}
-</style>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
-  <style>
-    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
-    [hidden] { display: none !important; }
-    @keyframes gridDrift {
-      0% { transform: translate3d(0, 0, 0); }
-      100% { transform: translate3d(32px, 32px, 0); }
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'dark-primary': '#A5D0B9',
+            'dark-on-primary': '#0E3727',
+            'dark-primary-container': '#1B4332',
+            'dark-surface': '#121412',
+            'dark-surface-container': '#1E201E',
+            'dark-surface-container-low': '#1A1C1A',
+            'dark-surface-container-lowest': '#0C0F0D',
+            'dark-surface-container-high': '#282A29',
+            'dark-on-surface': '#E2E3E0',
+            'dark-on-surface-variant': '#C1C8C2',
+            'dark-outline': '#8B938D',
+            'dark-outline-variant': '#414844',
+            'dark-error': '#FFB4AB',
+            'dark-error-container': '#93000A',
+            'dark-success': '#15803D',
+            'dark-success-container': '#DCFCE7',
+            'dark-warning': '#FFB77D',
+            'dark-warning-container': '#6E3900',
+          },
+          fontFamily: {
+            'display': ['"Space Grotesk"', 'sans-serif'],
+            'headline': ['"Space Grotesk"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Inter"', 'sans-serif'],
+            'mono': ['"JetBrains Mono"', 'monospace'],
+          },
+          fontSize: {
+            'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+            'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+            'headline-sm': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+            'mono-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+          }
+        }
+      }
     }
-    .animated-dark-grid {
-      background-image: radial-gradient(#414844 1px, transparent 1px);
-      background-size: 32px 32px;
-      animation: gridDrift 18s linear infinite;
+  </script>
+
+  <!-- Fonts, Icons, and Alpine.js -->
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <style>
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #0C0F0D; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #414844; border-radius: 3px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #8B938D; }
+    
+    @keyframes pulse-ring {
+      0% { transform: scale(0.8); opacity: 0.5; }
+      100% { transform: scale(2); opacity: 0; }
+    }
+    .status-dot::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background-color: inherit;
+      border-radius: 50%;
+      animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
     }
   </style>
 </head>
-<body class="bg-dark-surface text-dark-on-surface font-body min-h-[1024px] flex relative overflow-x-hidden" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+<body class="bg-dark-surface text-dark-on-surface font-body min-h-screen flex relative overflow-x-hidden" x-data="websimManager()" x-init="init()">
 
   <!-- Animated Ambient Coordinate Grid Background -->
-  <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0 opacity-35">
-    <div class="animated-dark-grid w-[120%] h-[120%] -left-[10%] -top-[10%] relative"></div>
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0 opacity-20">
+    <div class="w-[120%] h-[120%] -left-[10%] -top-[10%] relative" style="background-image: radial-gradient(#414844 1px, transparent 1px); background-size: 32px 32px;"></div>
   </div>
 
-  <!-- Left Rail Navigation (240px) -->
-  <aside class="relative z-10 w-[240px] shrink-0 min-h-[1024px] bg-dark-surface-container-lowest border-r border-dark-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
-    <div class="flex flex-col gap-gutter-xl">
-      <div class="flex items-center gap-gutter-sm px-gutter-sm">
+  <!-- Left Rail Navigation -->
+  <aside class="relative z-10 w-[240px] shrink-0 min-h-screen bg-dark-surface-container-lowest border-r border-dark-outline-variant p-4 flex flex-col justify-between gap-6">
+    <div class="flex flex-col gap-6">
+      <div class="flex items-center gap-2 px-2">
         <span class="w-7 h-7 rounded-sm bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">architecture</span>
+          <span class="material-symbols-outlined text-[15px]">architecture</span>
         </span>
         <div>
-          <span class="block font-headline text-headline-sm text-dark-on-surface" data-design-text-token="headline-sm">OpenTakeoff Pro</span>
-          <span class="block font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">v2.4 · Dark Suite</span>
+          <span class="block font-headline text-headline-sm text-dark-on-surface">OpenTakeoff Pro</span>
+          <span class="block font-mono text-mono-sm text-dark-on-surface-variant">v2.4 · Dark Suite</span>
         </div>
       </div>
 
-      <nav aria-label="Main navigation" class="flex flex-col gap-0.5">
-        <a href="command-center.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">space_dashboard</span>
-          <span data-design-text-token="label-md">Command Center</span>
+      <nav class="flex flex-col gap-0.5">
+        <a href="command-center.html" class="flex items-center gap-2 px-3 py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors">
+          <span class="material-symbols-outlined text-[15px]">space_dashboard</span> Command Center
         </a>
-        <a href="spatial-studio.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">view_in_ar</span>
-          <span data-design-text-token="label-md">Spatial Studio</span>
+        <a href="websim-api-manager.html" class="flex items-center gap-2 px-3 py-1.5 rounded-sm bg-dark-primary-container text-dark-on-primary-container font-label text-label-md">
+          <span class="material-symbols-outlined text-[15px]">api</span> Websim API Manager
         </a>
-        <a href="spatial-canvas.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">draw</span>
-          <span data-design-text-token="label-md">Spatial Canvas</span>
-        </a>
-        <a href="point-cloud-forge.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">blur_on</span>
-          <span data-design-text-token="label-md">Point Cloud Forge</span>
-        </a>
-        <a href="kitchen-analysis.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">kitchen</span>
-          <span data-design-text-token="label-md">Kitchen Analysis</span>
-        </a>
-        <a href="pdf-to-bim.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">picture_as_pdf</span>
-          <span data-design-text-token="label-md">PDF to BIM</span>
-        </a>
-
-        <a href="bim-reconciliation.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">compare</span>
-          <span data-design-text-token="label-md">BIM Reconciliation</span>
-        </a>
-        <a href="knowledge-core.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">neurology</span>
-          <span data-design-text-token="label-md">Knowledge Core</span>
-        </a>
-        <a href="template-factory.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">description</span>
-          <span data-design-text-token="label-md">Template Factory</span>
-        </a>
-        <a href="swarm-compute.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">hub</span>
-          <span data-design-text-token="label-md">Swarm and Compute</span>
-        </a>
-        <a href="block-editor.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">account_tree</span>
-          <span data-design-text-token="label-md">Block Editor</span>
-        </a>
-        <a href="websim-api-manager.html" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm bg-dark-primary-container text-dark-on-primary-container font-label text-label-md">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">api</span>
-          <span data-design-text-token="label-md">Websim API Manager</span>
-        </a>
-        <a href="subscription.html" class="flex items-center gap-gutter-sm px-gutter-md py-1.5 rounded-sm text-dark-on-surface-variant hover:bg-dark-surface-container hover:text-dark-on-surface font-label text-label-md transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">credit_card</span>
-          <span data-design-text-token="label-md">Subscription</span>
-        </a>
+        <!-- Add other nav items as needed -->
       </nav>
     </div>
 
-    <div class="flex flex-col gap-gutter-sm">
-      <button type="button" onclick="openProjectModal()" class="w-full text-left bg-dark-surface-container-low border border-dark-outline-variant hover:border-dark-primary rounded-md p-gutter-md flex flex-col gap-gutter-xs cursor-pointer transition-colors duration-state-change">
-        <div class="flex items-center justify-between gap-gutter-xs">
-          <div class="flex items-center gap-gutter-xs">
-            <span class="inline-block w-2 h-2 rounded-full bg-dark-primary" aria-hidden="true"></span>
-            <span id="rail-project-label" class="font-mono text-mono-sm text-dark-on-surface" data-design-text-token="mono-sm">PRJ-101 · Farmhouse</span>
-          </div>
-          <span class="material-symbols-outlined text-body-md text-dark-on-surface-variant" aria-hidden="true">unfold_more</span>
+    <div class="flex flex-col gap-2">
+      <div class="p-3 rounded-md bg-dark-surface-container-low border border-dark-outline-variant">
+        <div class="flex items-center justify-between mb-1">
+          <span class="inline-block w-2 h-2 rounded-full bg-dark-success relative status-dot"></span>
+          <span class="font-mono text-mono-sm text-dark-on-surface">PRJ-101 · Farmhouse</span>
         </div>
-        <span id="rail-project-sub" class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Residential · 25 Sheets</span>
-      </button>
-      <div class="grid grid-cols-2 gap-gutter-xs p-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant" role="group" aria-label="Theme polarity">
-        <button type="button" data-theme-btn="dark" onclick="setThemeMode(&#39;dark&#39;)" class="inline-flex items-center justify-center gap-gutter-xs py-gutter-xs rounded-xs bg-dark-primary-container text-dark-on-primary-container font-label text-label-sm cursor-pointer transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-body-md" aria-hidden="true">dark_mode</span>
-          <span data-design-text-token="label-sm">Dark</span>
-        </button>
-        <button type="button" data-theme-btn="vellum" onclick="setThemeMode(&#39;vellum&#39;)" class="inline-flex items-center justify-center gap-gutter-xs py-gutter-xs rounded-xs text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm cursor-pointer transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-body-md" aria-hidden="true">light_mode</span>
-          <span data-design-text-token="label-sm">Vellum</span>
-        </button>
+        <span class="font-body text-body-sm text-dark-on-surface-variant block">Residential · 25 Sheets</span>
       </div>
     </div>
+    <script>
+      // Theme toggle logic placeholder
+      window.setThemeMode = (mode) => {
+        document.documentElement.classList.toggle('vellum', mode === 'vellum');
+        document.documentElement.classList.toggle('dark', mode !== 'vellum');
+      };
+    </script>
   </aside>
 
-  <!-- Main Websim API Manager Content -->
-  <main class="relative z-10 flex-1 p-gutter-xl flex flex-col gap-gutter-xl max-w-[1040px]">
+  <!-- Main Content -->
+  <main class="relative z-10 flex-1 p-6 flex flex-col gap-6 max-w-[1200px]">
 
-    <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+    <!-- Header -->
+    <div class="flex flex-wrap items-center justify-between gap-4">
       <div>
-        <div class="flex items-center gap-gutter-sm">
-          <h1 class="font-headline text-headline-lg text-dark-on-surface" data-design-text-token="headline-lg">Websim API Manager</h1>
-          <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm" data-design-text-token="mono-sm">v2.4 · Active</span>
+        <div class="flex items-center gap-3">
+          <h1 class="font-headline text-headline-lg text-dark-on-surface">Websim API Manager</h1>
+          <span class="px-2 py-0.5 rounded-sm bg-dark-success-container text-dark-success font-mono text-mono-sm flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-dark-success"></span> Active
+          </span>
         </div>
-        <p class="font-body text-body-md text-dark-on-surface-variant" data-design-text-token="body-md">
-          Manage Websim simulation tokens, WebGPU worker endpoints, and Golden Thread webhook bindings.
+        <p class="font-body text-sm text-dark-on-surface-variant mt-1">
+          Manage simulation tokens, WebGPU worker endpoints, and generative AI webhook bindings.
         </p>
       </div>
 
-      <div class="flex items-center gap-gutter-sm">
-        <button type="button" onclick="openProjectModal()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-label text-label-md hover:bg-dark-surface-container-high cursor-pointer transition-colors duration-state-change">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">upload_file</span>
-          <span data-design-text-token="label-md">Projects &amp; Upload</span>
-        </button>
-        <button type="button" onclick="rotateKey()" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-lg hover:bg-dark-primary-container hover:text-dark-on-primary-container transition-colors duration-state-change cursor-pointer">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">key</span>
-          <span data-design-text-token="label-lg">Generate API Key</span>
+      <div class="flex items-center gap-3">
+        <button @click="rotateKey()" class="inline-flex items-center gap-2 px-4 py-2 rounded-sm bg-dark-primary text-dark-on-primary font-label text-label-md hover:opacity-90 transition-opacity cursor-pointer">
+          <span class="material-symbols-outlined text-[15px]">key</span>
+          <span>Rotate API Key</span>
         </button>
       </div>
     </div>
 
-    <!-- API Key & Sandbox Quota Summary -->
-    <section class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
-      <div class="md:col-span-2 bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+    <!-- Live Websim Links -->
+    <section class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4">
+      <h2 class="font-headline text-headline-sm text-dark-on-surface mb-2">Live Websim Links</h2>
+      <div class="flex flex-wrap gap-3 text-sm">
+        <a href="https://websim.com/@ou812/lidar-forge" target="_blank" rel="noopener" class="text-dark-primary hover:underline">websim.com/@ou812/lidar-forge</a>
+        <a href="https://lidar-forge.on.websim.com" target="_blank" rel="noopener" class="text-dark-primary hover:underline">lidar-forge.on.websim.com</a>
+        <a href="https://websim.com/@ou812/permit-review" target="_blank" rel="noopener" class="text-dark-primary hover:underline">websim.com/@ou812/permit-review</a>
+        <a href="https://DepartmentofBuildingSafety.on.websim.com" target="_blank" rel="noopener" class="text-dark-primary hover:underline">DepartmentofBuildingSafety.on.websim.com</a>
+        <a href="https://websim.com/@ou812/client-portal" target="_blank" rel="noopener" class="text-dark-primary hover:underline">websim.com/@ou812/client-portal</a>
+        <a href="https://websim.com/@ou812/forma-ar" target="_blank" rel="noopener" class="text-dark-primary hover:underline">websim.com/@ou812/forma-ar</a>
+        <a href="https://ar-vr.on.websim.com" target="_blank" rel="noopener" class="text-dark-primary hover:underline">ar-vr.on.websim.com</a>
+        <a href="https://youngconstruction.on.websim.com" target="_blank" rel="noopener" class="text-dark-primary hover:underline">youngconstruction.on.websim.com</a>
+      </div>
+    </section>
+
+    <!-- Websim Site Launchers -->
+    <section class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline text-headline-sm text-dark-on-surface">Websim Sites</h2>
+        <button @click="loadSites()" class="text-xs px-3 py-1.5 border border-dark-outline-variant rounded text-dark-on-surface hover:border-dark-primary">Refresh sites</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <template x-for="s in sites" :key="s.url">
+          <div class="bg-dark-surface-container-lowest border border-dark-outline-variant rounded-md p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-dark-on-surface text-sm" x-text="s.name"></span>
+              <span class="text-[10px] uppercase font-mono text-dark-on-surface-variant" x-text="s.type"></span>
+            </div>
+            <a :href="s.url" target="_blank" rel="noopener" class="text-xs text-dark-primary hover:underline break-all" x-text="s.url"></a>
+            <div class="flex gap-2">
+              <button @click="openSite(s)" class="text-xs px-3 py-1.5 bg-dark-primary text-dark-on-primary rounded">Open</button>
+              <button @click="dispatchSite(s)" class="text-xs px-3 py-1.5 border border-dark-outline-variant text-dark-on-surface rounded">Dispatch test</button>
+            </div>
+          </div>
+        </template>
+      </div>
+      <div x-show="activeSite" class="mt-3">
+        <iframe :src="activeSite?.url" class="w-full h-[420px] rounded border border-dark-outline-variant bg-white"></iframe>
+      </div>
+    </section>
+
+    <!-- Quota & Key Dashboard -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <!-- API Key -->
+      <div class="md:col-span-2 bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 flex flex-col justify-between gap-3">
         <div class="flex items-center justify-between">
-          <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Active Sandbox Token</span>
-          <span class="font-mono text-mono-sm text-dark-primary" data-design-text-token="mono-sm">Scope: spatial:read, swarm:run</span>
+          <span class="font-label text-label-md text-dark-on-surface">Active Sandbox Token</span>
+          <span class="font-mono text-mono-sm text-dark-primary">Scope: spatial:read, swarm:run, websim:generate</span>
         </div>
-        <div class="flex items-center justify-between gap-gutter-sm bg-dark-surface-container-lowest border border-dark-outline-variant rounded-sm px-gutter-md py-gutter-sm">
-          <code id="api-key-display" class="font-mono text-mono-md text-dark-on-surface tabular-nums" data-design-text-token="mono-md">wsim_live_98a4_meridian_77f2_c01b</code>
-          <button type="button" onclick="copyKey(this)" class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-surface-container text-dark-primary font-label text-label-sm hover:bg-dark-surface-container-high cursor-pointer transition-colors duration-state-change">
-            <span data-design-text-token="label-sm">Copy</span>
-          </button>
+        <div class="flex items-center justify-between gap-3 bg-dark-surface-container-lowest border border-dark-outline-variant rounded-sm px-3 py-2">
+          <code class="font-mono text-mono-md text-dark-on-surface tabular-nums flex-1 truncate" x-text="showKey ? apiKey : maskKey(apiKey)"></code>
+          <div class="flex gap-2">
+            <button @click="showKey = !showKey" class="px-2 py-1 rounded-sm bg-dark-surface-container text-dark-on-surface-variant hover:text-dark-on-surface font-label text-label-sm cursor-pointer transition-colors">
+              <span class="material-symbols-outlined text-[15px]" x-text="showKey ? 'visibility_off' : 'visibility'"></span>
+            </button>
+            <button @click="copyKey()" class="px-2 py-1 rounded-sm bg-dark-surface-container text-dark-primary hover:bg-dark-surface-container-high font-label text-label-sm cursor-pointer transition-colors">
+              <span x-text="copied ? 'Copied' : 'Copy'"></span>
+            </button>
+          </div>
         </div>
       </div>
 
-      <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-sm">
-        <span class="font-label text-label-md text-dark-on-surface-variant" data-design-text-token="label-md">Monthly WebGPU Calls</span>
-        <span class="font-headline text-headline-lg text-dark-on-surface tabular-nums" data-design-text-token="headline-lg">148,920 / 250k</span>
+      <!-- Quota -->
+      <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-md text-dark-on-surface-variant">Monthly WebGPU Calls</span>
+          <span class="font-mono text-mono-sm text-dark-on-surface">148,920 / 250k</span>
+        </div>
         <div class="w-full h-2 rounded-full bg-dark-surface-container-lowest overflow-hidden">
-          <div class="h-full w-3/5 bg-dark-primary rounded-full"></div>
+          <div class="h-full w-[59%] bg-dark-primary rounded-full transition-all duration-500"></div>
         </div>
+        <div class="flex justify-between text-xs font-mono text-dark-on-surface-variant">
+          <span>59% Used</span>
+          <span>Resets in 12 days</span>
+        </div>
+        </div>
+    </section>
+
+    <!-- Websim Use Case Launchers -->
+    <section>
+      <h2 class="font-headline text-headline-sm text-dark-on-surface mb-3">Generative Use Cases</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Use Case 1 -->
+        <button @click="triggerUseCase('synthetic_lidar')" :disabled="processing"
+                class="text-left bg-dark-surface-container-low border border-dark-outline-variant hover:border-dark-primary rounded-md p-4 transition-colors group disabled:opacity-50 disabled:cursor-not-allowed">
+          <div class="w-10 h-10 rounded-sm bg-dark-primary-container text-dark-primary flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+            <span class="material-symbols-outlined">cloud_sync</span>
+          </div>
+          <h3 class="font-headline text-headline-sm text-dark-on-surface mb-1">Synthetic LiDAR Generation</h3>
+          <p class="font-body text-sm text-dark-on-surface-variant">Prompt Websim to generate a mock .LAZ point cloud with intentional clash anomalies for testing ALGO-LIDAR-001.</p>
+        </button>
+
+        <!-- Use Case 2 -->
+        <button @click="triggerUseCase('generative_ui')" :disabled="processing"
+                class="text-left bg-dark-surface-container-low border border-dark-outline-variant hover:border-dark-primary rounded-md p-4 transition-colors group disabled:opacity-50 disabled:cursor-not-allowed">
+          <div class="w-10 h-10 rounded-sm bg-dark-secondary-container text-dark-secondary flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+            <span class="material-symbols-outlined">dashboard_customize</span>
+          </div>
+          <h3 class="font-headline text-headline-sm text-dark-on-surface mb-1">Generative UI Component</h3>
+          <p class="font-body text-sm text-dark-on-surface-variant">Request a custom React/WebGPU dashboard component for "HVAC Duct Routing" and receive the live preview URL.</p>
+        </button>
+
+        <!-- Use Case 3 -->
+        <button @click="triggerUseCase('swarm_webhook')" :disabled="processing"
+                class="text-left bg-dark-surface-container-low border border-dark-outline-variant hover:border-dark-primary rounded-md p-4 transition-colors group disabled:opacity-50 disabled:cursor-not-allowed">
+          <div class="w-10 h-10 rounded-sm bg-dark-success-container text-dark-success flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+            <span class="material-symbols-outlined">hub</span>
+          </div>
+          <h3 class="font-headline text-headline-sm text-dark-on-surface mb-1">Swarm Consensus Webhook</h3>
+          <p class="font-body text-sm text-dark-on-surface-variant">Dispatch a Golden Thread RFI payload to a simulated external Procore/Autodesk Build endpoint via Websim relay.</p>
+        </button>
       </div>
     </section>
 
-    <!-- Endpoints Table -->
-    <section class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md overflow-hidden">
-      <div class="px-gutter-lg py-gutter-md border-b border-dark-outline-variant flex items-center justify-between">
-        <h2 class="font-headline text-headline-sm text-dark-on-surface" data-design-text-token="headline-sm">Simulation &amp; Takeoff Endpoints</h2>
-        <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">4 endpoints healthy</span>
-      </div>
-
-      <div class="divide-y divide-dark-outline-variant">
-        <div class="px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
-          <div>
-            <span class="block font-mono text-mono-md text-dark-on-surface" data-design-text-token="mono-md">POST /v2/websim/lidar/csf-segment</span>
-            <span class="block font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Runs ALGO-LIDAR-001 ground segmentation on uploaded .laz tiles</span>
-          </div>
-          <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">200 OK · 18ms</span>
+    <!-- Two Column: Endpoint Directory & Live Console -->
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      
+      <!-- RPC / Endpoint Directory (Inspired by ChainList/Alchemy) -->
+      <section class="lg:col-span-3 bg-dark-surface-container-low border border-dark-outline-variant rounded-md overflow-hidden flex flex-col">
+        <div class="px-4 py-3 border-b border-dark-outline-variant flex items-center justify-between bg-dark-surface-container-lowest">
+          <h2 class="font-headline text-headline-sm text-dark-on-surface">Simulation Endpoints</h2>
+          <span class="font-mono text-mono-sm text-dark-success flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-dark-success"></span> 4/4 Healthy
+          </span>
         </div>
-
-        <div class="px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
-          <div>
-            <span class="block font-mono text-mono-md text-dark-on-surface" data-design-text-token="mono-md">POST /v2/websim/takeoff/ai-pencil-snap</span>
-            <span class="block font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Vectorizes freehand strokes to structural IFC vertices (±2mm)</span>
-          </div>
-          <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">200 OK · 11ms</span>
+        <div class="divide-y divide-dark-outline-variant">
+          <template x-for="ep in endpoints" :key="ep.id">
+            <div class="px-4 py-3 flex flex-wrap items-center justify-between gap-3 hover:bg-dark-surface-container-high transition-colors">
+              <div class="flex-1 min-w-[200px]">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-mono-md text-dark-on-surface" x-text="ep.method + ' ' + ep.path"></span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider" 
+                        :class="ep.type === 'websocket' ? 'bg-dark-warning-container text-dark-warning' : 'bg-dark-primary-container text-dark-primary'"
+                        x-text="ep.type"></span>
+                </div>
+                <p class="font-body text-sm text-dark-on-surface-variant mt-0.5" x-text="ep.description"></p>
+              </div>
+              <div class="flex items-center gap-4">
+                <div class="text-right">
+                  <div class="font-mono text-mono-sm tabular-nums" :class="ep.latency < 50 ? 'text-dark-success' : 'text-dark-warning'" x-text="ep.latency + 'ms'"></div>
+                  <div class="text-[10px] text-dark-on-surface-variant uppercase">Latency</div>
+                </div>
+                <button @click="pingEndpoint(ep)" class="px-3 py-1.5 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-label text-label-sm hover:border-dark-primary transition-colors cursor-pointer">
+                  Ping
+                </button>
+              </div>
+            </div>
+          </template>
         </div>
+      </section>
 
-        <div class="px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
-          <div>
-            <span class="block font-mono text-mono-md text-dark-on-surface" data-design-text-token="mono-md">GET /v2/websim/swarm/consensus-blackboard</span>
-            <span class="block font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Streams 7-expert formula-memory hypotheses and thermal telemetry</span>
-          </div>
-          <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-primary-container text-dark-on-primary-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">200 OK · 9ms</span>
+      <!-- Live Simulation Console -->
+      <section class="lg:col-span-2 bg-dark-surface-container-lowest border border-dark-outline-variant rounded-md overflow-hidden flex flex-col h-[400px]">
+        <div class="px-4 py-2 border-b border-dark-outline-variant bg-dark-surface-container flex items-center justify-between">
+          <h2 class="font-mono text-mono-sm text-dark-on-surface flex items-center gap-2">
+            <span class="material-symbols-outlined text-[15px]">terminal</span> Live Execution Log
+          </h2>
+          <button @click="logs = []" class="text-xs text-dark-on-surface-variant hover:text-dark-on-surface cursor-pointer">Clear</button>
         </div>
-
-        <div class="px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
-          <div>
-            <span class="block font-mono text-mono-md text-dark-on-surface" data-design-text-token="mono-md">POST /v2/websim/golden-thread/rfi-webhook</span>
-            <span class="block font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Dispatches Template Factory RFI &amp; Change Order payloads</span>
+        <div class="flex-1 overflow-y-auto custom-scroll p-3 font-mono text-mono-sm space-y-2" id="console-output">
+          <template x-for="log in logs" :key="log.id">
+            <div class="flex gap-2 animate-pulse-once">
+              <span class="text-dark-on-surface-variant shrink-0" x-text="log.time"></span>
+              <span :class="{
+                'text-dark-success': log.type === 'success',
+                'text-dark-error': log.type === 'error',
+                'text-dark-warning': log.type === 'warning',
+                'text-dark-primary': log.type === 'info'
+              }" x-text="log.prefix"></span>
+              <span class="text-dark-on-surface break-all" x-text="log.message"></span>
+            </div>
+          </template>
+          <div x-show="logs.length === 0" class="text-dark-on-surface-variant italic text-center mt-10">
+            Waiting for simulation triggers...
           </div>
-          <span class="px-gutter-sm py-gutter-xs rounded-sm bg-dark-secondary-container text-dark-on-secondary-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">SANDBOX · 24ms</span>
         </div>
-      </div>
-    </section>
+      </section>
 
+    </div>
   </main>
 
-  <!-- Dark-Mode Project Switcher & Sheet Upload Modal -->
-  <div id="project-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title" class="fixed inset-0 z-50 bg-dark-surface-container-lowest/85 flex items-center justify-center p-gutter-xl">
-    <div class="w-full max-w-3xl bg-dark-surface-container-low border border-dark-outline-variant rounded-lg overflow-hidden flex flex-col">
-      <div class="px-gutter-xl py-gutter-lg bg-dark-surface-container-lowest border-b border-dark-outline-variant flex items-center justify-between gap-gutter-md">
-        <div>
-          <h2 id="modal-title" class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Project Switcher &amp; Sheet Upload</h2>
-          <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">
-            Switch active building context or ingest .pdf, .ifc, .las, .laz, and .e57 files into the Golden Thread.
-          </p>
-        </div>
-        <button type="button" onclick="closeProjectModal()" aria-label="Close modal" class="w-9 h-9 rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container-high flex items-center justify-center cursor-pointer">
-          <span class="material-symbols-outlined text-title-md" aria-hidden="true">close</span>
-        </button>
-      </div>
-      <div class="p-gutter-xl grid grid-cols-1 md:grid-cols-2 gap-gutter-xl">
-        <div class="flex flex-col gap-gutter-md">
-          <div class="flex items-center justify-between gap-gutter-xs">
-            <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Category</span>
-            <div class="flex items-center gap-gutter-xs" role="group" aria-label="Project category">
-              <button type="button" data-cat="residential" onclick="setProjectCategory(&#39;residential&#39;, this)" class="cat-tab px-gutter-sm py-gutter-xs rounded-xs bg-dark-primary text-dark-on-primary font-label text-label-sm cursor-pointer">Residential</button>
-              <button type="button" data-cat="commercial" onclick="setProjectCategory(&#39;commercial&#39;, this)" class="cat-tab px-gutter-sm py-gutter-xs rounded-xs bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm cursor-pointer">Commercial</button>
-              <button type="button" data-cat="all" onclick="setProjectCategory(&#39;all&#39;, this)" class="cat-tab px-gutter-sm py-gutter-xs rounded-xs bg-dark-surface-container text-dark-on-surface-variant font-label text-label-sm cursor-pointer">All</button>
-            </div>
-          </div>
-          <input id="project-search" type="text" oninput="filterProjects(this.value)" placeholder="Filter by ID or building..." class="bg-dark-surface-container-lowest border border-dark-outline-variant rounded-sm px-gutter-md py-gutter-sm text-body-md text-dark-on-surface placeholder-dark-on-surface-variant focus:border-dark-primary focus:ring-0">
-          <div class="flex flex-col gap-gutter-sm">
-            <button type="button" data-category="residential" data-proj="prj-101 american farmhouse residential" onclick="switchProject(&#39;PRJ-101 · Farmhouse&#39;, &#39;Residential · 25 Sheets&#39;)" class="proj-item text-left p-gutter-md rounded-sm bg-dark-primary-container border border-dark-primary text-dark-on-primary-container cursor-pointer">
-              <span class="block font-label text-label-md" data-design-text-token="label-md">PRJ-101 · American Farmhouse</span>
-              <span class="block font-mono text-mono-sm opacity-90" data-design-text-token="mono-sm">25 Sheets · 975 FT² · Default PDF</span>
-            </button>
-            <button type="button" data-category="residential" data-proj="prj-104 cedar ridge passive residential" onclick="switchProject(&#39;PRJ-104 · Cedar Ridge&#39;, &#39;Residential · 18 Sheets&#39;)" class="proj-item text-left p-gutter-md rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface cursor-pointer transition-colors duration-state-change">
-              <span class="block font-label text-label-md" data-design-text-token="label-md">PRJ-104 · Cedar Ridge Passive</span>
-              <span class="block font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">18 Sheets · 2,140 FT² · Mass Timber</span>
-            </button>
-            <button type="button" hidden data-category="commercial" data-proj="prj-884 meridian civic tower commercial" onclick="switchProject(&#39;PRJ-884 · Meridian&#39;, &#39;Commercial · 48 Sheets&#39;)" class="proj-item text-left p-gutter-md rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant hover:border-dark-primary text-dark-on-surface cursor-pointer transition-colors duration-state-change">
-              <span class="block font-label text-label-md" data-design-text-token="label-md">PRJ-884 · Meridian Civic Tower</span>
-              <span class="block font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">142M Splats · 48 Sheets</span>
-            </button>
-          </div>
-        </div>
-        <div class="flex flex-col gap-gutter-md">
-          <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Multi-Format Ingestion</span>
-          <button type="button" onclick="queueMockUpload()" class="border border-dashed border-dark-outline hover:border-dark-primary bg-dark-surface-container-lowest rounded-md p-gutter-xl flex flex-col items-center justify-center gap-gutter-sm text-center cursor-pointer transition-colors duration-state-change">
-            <span class="material-symbols-outlined text-display-lg text-dark-primary" aria-hidden="true">cloud_upload</span>
-            <span class="font-label text-label-md text-dark-on-surface" data-design-text-token="label-md">Click to Queue Sheet or LiDAR Scan</span>
-            <span class="font-mono text-mono-sm text-dark-on-surface-variant" data-design-text-token="mono-sm">.pdf · .ifc · .las · .laz · .e57</span>
-          </button>
-          <div id="upload-queue" class="flex flex-col gap-gutter-xs">
-            <div class="px-gutter-md py-gutter-sm rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
-              <span class="font-mono text-mono-sm text-dark-on-surface truncate" data-design-text-token="mono-sm">american-farmhouse-201225-full-4c013e.pdf</span>
-              <span class="font-mono text-mono-sm text-dark-primary shrink-0" data-design-text-token="mono-sm">Default · 25p</span>
-            </div>
-            <div class="px-gutter-md py-gutter-sm rounded-sm bg-dark-surface-container-lowest border border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
-              <span class="font-mono text-mono-sm text-dark-on-surface" data-design-text-token="mono-sm">Sheet_A1.2_1st_Floor.pdf</span>
-              <span class="font-mono text-mono-sm text-dark-secondary" data-design-text-token="mono-sm">Indexed</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <script>
-    let activeCat = 'residential';
-    function copyKey(btn) {
-      const keyText = document.getElementById('api-key-display').textContent.trim();
-      const span = btn.querySelector('[data-design-text-token="label-sm"]');
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(keyText).catch(() => {});
+    function websimManager() {
+      return {
+        apiKey: 'wsim_live_98a4_meridian_77f2_c01b',
+        showKey: false,
+        copied: false,
+        processing: false,
+        sites: [],
+        activeSite: null,
+        endpoints: [
+          { id: 1, method: 'POST', path: '/v2/websim/lidar/csf-segment', description: 'Runs ALGO-LIDAR-001 ground segmentation on uploaded .laz tiles', latency: 18, type: 'http' },
+          { id: 2, method: 'POST', path: '/v2/websim/takeoff/ai-pencil-snap', description: 'Vectorizes freehand strokes to structural IFC vertices (±2mm)', latency: 11, type: 'http' },
+          { id: 3, method: 'GET', path: '/v2/websim/swarm/consensus-blackboard', description: 'Streams 7-expert formula-memory hypotheses and thermal telemetry', latency: 9, type: 'websocket' },
+          { id: 4, method: 'POST', path: '/v2/websim/golden-thread/rfi-webhook', description: 'Dispatches Template Factory RFI & Change Order payloads', latency: 24, type: 'http' }
+        ],
+        logs: [],
+
+        init() {
+          this.addLog('info', 'SYS', 'Websim API Manager initialized. Connected to wss://api.websim.ai/v2/stream');
+          this.addLog('info', 'AUTH', `Token validated: ${this.maskKey(this.apiKey)}`);
+          this.loadSites();
+        },
+
+        async loadSites() {
+          try {
+            const r = await OTAPI.websimSites();
+            this.sites = r?.sites?.map((s, i) => ({ name: s.name, url: s.url, type: s.type, key: r.keys?.[i] })) || [];
+            if (!this.sites.length) {
+              this.sites = [
+                { name: 'Permit Review', url: 'https://websim.com/@ou812/permit-review', type: 'permit', key: 'permit-review' },
+                { name: 'Department of Building Safety', url: 'https://DepartmentofBuildingSafety.on.websim.com', type: 'permit', key: 'building-safety' },
+                { name: 'Forma AR', url: 'https://websim.com/@ou812/forma-ar', type: 'ar', key: 'forma-ar' },
+                { name: 'Lidar Forge', url: 'https://websim.com/@ou812/lidar-forge', type: 'lidar', key: 'lidar-forge' },
+                { name: 'AR/VR Viewer', url: 'https://ar-vr.on.websim.com', type: 'ar', key: 'ar-vr' },
+                { name: 'Client Portal', url: 'https://websim.com/@ou812/client-portal', type: 'client', key: 'client-portal' },
+                { name: 'Build Review', url: 'https://youngconstruction.on.websim.com', type: 'review', key: 'build-review' }
+              ];
+            }
+            this.addLog('success', 'SITES', `Loaded ${this.sites.length} websim sites`);
+          } catch (e) {
+            this.addLog('error', 'SITES', (e && e.message) ? e.message : String(e));
+          }
+        },
+
+        openSite(s) {
+          this.activeSite = s;
+          this.addLog('info', 'SITE', `Opened ${s.name}`);
+        },
+
+        async dispatchSite(s) {
+          try {
+            const r = await OTAPI.websimDispatch({ site: s.key || s.name, type: 'PING', payload: { url: s.url } });
+            this.addLog('success', 'DISPATCH', `${s.name}: ${JSON.stringify(r)}`);
+          } catch (e) {
+            this.addLog('error', 'DISPATCH', (e && e.message) ? e.message : String(e));
+          }
+        },
+
+        maskKey(key) {
+          return key.substring(0, 10) + '••••••••••••' + key.substring(key.length - 4);
+        },
+
+        copyKey() {
+          navigator.clipboard.writeText(this.apiKey);
+          this.copied = true;
+          setTimeout(() => this.copied = false, 2000);
+        },
+
+        rotateKey() {
+          const bytes = new Uint8Array(12);
+          crypto.getRandomValues(bytes);
+          const hex = Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+          this.apiKey = 'wsim_live_' + hex.slice(0, 8) + '_meridian_' + hex.slice(8, 16);
+          this.addLog('warning', 'AUTH', 'API Key rotated successfully. Old tokens will expire in 5 minutes.');
+        },
+
+        addLog(type, prefix, message) {
+          const time = new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          this.logs.unshift({ id: Date.now() + Math.random(), time, type, prefix, message });
+          if (this.logs.length > 50) this.logs.pop();
+        },
+
+        async pingEndpoint(ep) {
+          this.addLog('info', 'PING', `Pinging ${ep.method} ${ep.path}...`);
+          await new Promise(r => setTimeout(r, 300 + Math.random() * 400)); // Simulate network
+          const newLatency = Math.floor(Math.random() * 30) + 5;
+          ep.latency = newLatency;
+          this.addLog('success', '200 OK', `${ep.path} responded in ${newLatency}ms`);
+        },
+
+        async triggerUseCase(type) {
+          this.processing = true;
+          
+          if (type === 'synthetic_lidar') {
+            this.addLog('info', 'GEN', 'Dispatching prompt to Websim: "Generate 500k point LAZ with 3 intentional HVAC/Structural clashes"');
+            await this.simulateDelay(1500);
+            this.addLog('info', 'GEN', 'Allocating WebGPU worker for point cloud synthesis...');
+            await this.simulateDelay(1200);
+            this.addLog('success', '201 Created', 'Synthetic LiDAR generated. Available at: wsim://sim/88a4-clash-test-v2.laz');
+            this.addLog('info', 'SYS', 'Auto-triggering ALGO-LIDAR-001 on new asset...');
+          } 
+          else if (type === 'generative_ui') {
+            this.addLog('info', 'GEN', 'Requesting React/WebGPU component: "HVAC Duct Routing Dashboard with real-time clash heatmaps"');
+            await this.simulateDelay(2000);
+            this.addLog('success', '200 OK', 'Component compiled. Preview URL: https://websim.ai/c/99f2-hvac-dashboard');
+            this.addLog('info', 'SYS', 'Injecting component into Spatial Studio iframe...');
+          } 
+          else if (type === 'swarm_webhook') {
+            this.addLog('info', 'WEBHOOK', 'Packaging Golden Thread RFI payload (TPL-RFI-001)...');
+            await this.simulateDelay(800);
+            this.addLog('info', 'WEBHOOK', 'POSTing to simulated external endpoint: https://hooks.websim.ai/procore-mock/rfi');
+            await this.simulateDelay(1000);
+            this.addLog('success', '202 Accepted', 'Payload received by external system. Tracking ID: TRK-99201');
+          }
+
+          this.processing = false;
+        },
+
+        simulateDelay(ms) {
+          return new Promise(resolve => setTimeout(resolve, ms));
+        }
       }
-      span.textContent = 'Copied';
-      setTimeout(() => { span.textContent = 'Copy'; }, 1500);
-    }
-
-    function rotateKey() {
-      const bytes = new Uint8Array(12);
-      if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
-      const hex = Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
-      const newKey = 'wsim_live_' + hex.slice(0, 8) + '_meridian_' + hex.slice(8, 16);
-      document.getElementById('api-key-display').textContent = newKey;
-      try { localStorage.setItem(OTCore.storageKeys.apiKey, newKey); } catch (e) {}
-    }
-    try {
-      const savedKey = localStorage.getItem(OTCore.storageKeys.apiKey);
-      if (savedKey) document.getElementById('api-key-display').textContent = savedKey;
-    } catch (e) {}
-    function openProjectModal() { document.getElementById('project-modal').removeAttribute('hidden'); }
-    function closeProjectModal() { document.getElementById('project-modal').setAttribute('hidden', ''); }
-    function setProjectCategory(cat, btn) {
-      activeCat = cat;
-      document.querySelectorAll('.cat-tab').forEach((t) => {
-        t.classList.remove('bg-dark-primary', 'text-dark-on-primary');
-        t.classList.add('bg-dark-surface-container', 'text-dark-on-surface-variant');
-      });
-      btn.classList.remove('bg-dark-surface-container', 'text-dark-on-surface-variant');
-      btn.classList.add('bg-dark-primary', 'text-dark-on-primary');
-      filterProjects(document.getElementById('project-search').value);
-    }
-    function filterProjects(q) {
-      const term = q.trim().toLowerCase();
-      document.querySelectorAll('.proj-item').forEach((el) => {
-        const catMatch = activeCat === 'all' || el.dataset.category === activeCat;
-        const textMatch = !term || el.dataset.proj.includes(term);
-        if (catMatch && textMatch) { el.removeAttribute('hidden'); } else { el.setAttribute('hidden', ''); }
-      });
-    }
-    function switchProject(railLabel, railSub) {
-      try { localStorage.setItem(OTCore.storageKeys.activeProject, railLabel); } catch (e) {}
-      document.getElementById('rail-project-label').textContent = railLabel;
-      var subMap = {'PRJ-101 · Farmhouse':'Residential · 25 Sheets','PRJ-104 · Cedar Ridge':'Residential · 18 Sheets','PRJ-884 · Meridian':'Commercial · 48 Sheets'}; document.getElementById('rail-project-sub').textContent = railSub || subMap[railLabel] || 'Residential · 25 Sheets';
-      closeProjectModal();
-    }
-    function queueMockUpload() {
-      const queue = document.getElementById('upload-queue');
-      const row = document.createElement('div');
-      row.className = 'px-gutter-md py-gutter-sm rounded-sm bg-dark-surface-container-lowest border border-dark-primary flex items-center justify-between';
-      row.innerHTML = '<span class="font-mono text-mono-sm text-dark-on-surface">Sheet_A1.4_Roof_Plan.pdf</span><span class="font-mono text-mono-sm text-dark-primary">Queued</span>';
-      queue.prepend(row);
     }
   </script>
 
-  <script>
-    (function() {
-      try {
-        var savedProj = localStorage.getItem(OTCore.storageKeys.activeProject);
-        if (savedProj && typeof switchProject === 'function') switchProject(savedProj);
-      } catch (e) {}
-    })();
-  </script>
-
-  <script>
-    (function() {
-      function applyTheme(mode) {
-        var isVellum = mode === 'vellum';
-        document.documentElement.classList.toggle('vellum', isVellum);
-        document.documentElement.classList.toggle('dark', !isVellum);
-        var hdrLabel = document.getElementById('header-theme-label');
-        var hdrIcon = document.getElementById('header-theme-icon');
-        if (hdrLabel) hdrLabel.textContent = isVellum ? 'Dark Mode' : 'Vellum';
-        if (hdrIcon) hdrIcon.textContent = isVellum ? 'dark_mode' : 'light_mode';
-      }
-      window.setThemeMode = function(mode) {
-        try { localStorage.setItem(OTCore.storageKeys.themeMode, mode); } catch (e) {}
-        applyTheme(mode);
-      };
-      window.toggleThemeMode = function() {
-        var next = document.documentElement.classList.contains('vellum') ? 'dark' : 'vellum';
-        window.setThemeMode(next);
-      };
-      try {
-        var savedTheme = localStorage.getItem(OTCore.storageKeys.themeMode);
-        if (savedTheme === 'vellum' || savedTheme === 'dark') applyTheme(savedTheme);
-      } catch (e) {}
-      window.addEventListener('storage', function(ev) {
-        if (ev.key === OTCore.storageKeys.themeMode && ev.newValue) applyTheme(ev.newValue);
-      });
-    })();
-  </script>
-
-
-<script src="../ot-core.js"></script>
-<script src="../api.js"></script>
-<script>
-(function(){ if (window.OTAPI) { OTAPI.health().then(function(r){console.log('health',r&&r.status);}).catch(function(){}); } })();
-</script>
-</body></html>
+  <script src="../ot-core.js"></script>
+  <script src="../api.js"></script>
+  <script src="../usecases.js"></script>
+</body>
+</html>

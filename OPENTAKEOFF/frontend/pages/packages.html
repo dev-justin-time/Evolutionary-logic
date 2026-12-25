@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Packages — OpenTakeoff Pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { colors: { 'dark-primary': '#A5D0B9', 'dark-on-primary': '#0E3727', 'dark-primary-container': '#1B4332', 'dark-surface': '#121412', 'dark-surface-container': '#1E201E', 'dark-surface-container-low': '#1A1C1A', 'dark-surface-container-lowest': '#0C0F0D', 'dark-on-surface': '#E2E3E0', 'dark-on-surface-variant': '#C1C8C2', 'dark-outline-variant': '#414844' }, fontFamily: { 'body': ['Inter','sans-serif'], 'mono': ['JetBrains Mono','monospace'] } } } }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body min-h-screen flex flex-col" x-data="packagesApp()" x-init="init()">
+  <header class="border-b border-dark-outline-variant bg-dark-surface-container-low px-6 py-3 flex items-center justify-between sticky top-0 z-20">
+    <div class="flex items-center gap-3">
+      <span class="w-8 h-8 rounded bg-dark-primary-container text-dark-primary flex items-center justify-center"><span class="material-symbols-outlined">inventory_2</span></span>
+      <div>
+        <h1 class="font-semibold text-dark-on-surface">Packages</h1>
+        <p class="text-xs text-dark-on-surface-variant">Platform packages leveraging Websim</p>
+      </div>
+    </div>
+  </header>
+  <main class="flex-1 p-6 max-w-[1200px] mx-auto w-full space-y-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <template x-for="p in packages" :key="p.name">
+        <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-dark-on-surface text-sm" x-text="p.name"></span>
+            <span class="text-[10px] uppercase font-mono text-dark-on-surface-variant" x-text="p.lang"></span>
+          </div>
+          <div class="text-xs text-dark-on-surface-variant" x-text="p.layer"></div>
+          <div class="text-sm text-dark-on-surface-variant" x-text="p.desc"></div>
+          <div class="flex gap-2">
+            <button @click="post(p)" class="text-xs px-3 py-1.5 bg-dark-primary text-dark-on-primary rounded">Post to Websim</button>
+            <button @click="dispatch(p)" class="text-xs px-3 py-1.5 border border-dark-outline-variant text-dark-on-surface rounded">Log</button>
+          </div>
+        </div>
+      </template>
+    </div>
+    <div x-show="status" class="text-xs font-mono text-dark-on-surface-variant" x-text="status"></div>
+  </main>
+  <script src="../ot-core.js"></script>
+  <script src="../api.js"></script>
+  <script src="../usecases.js"></script>
+  <script>
+    function packagesApp() {
+      return {
+        packages: [],
+        status: '',
+        init() {
+          OTAPI.packages().then(r => { this.packages = r?.packages || []; }).catch(() => {});
+        },
+        async post(p) {
+          try {
+            await OTAPI.packagesPost({ name: p.name, layer: p.layer, lang: p.lang });
+            await OTAPI.websimDispatch({ site: 'packages', type: 'PACKAGE_POST', payload: p });
+            this.status = 'Posted ' + p.name;
+          } catch (e) { this.status = 'Post failed'; }
+        },
+        async dispatch(p) {
+          try { await OTAPI.websimDispatch({ site: 'packages', type: 'PACKAGE_LOG', payload: p }); this.status = 'Logged ' + p.name; }
+          catch (e) { this.status = 'Log failed'; }
+        }
+      }
+    }
+  </script>
+</body>
+</html>

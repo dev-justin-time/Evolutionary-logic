@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Permit Review — OpenTakeoff Pro</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'dark-primary': '#A5D0B9',
+            'dark-on-primary': '#0E3727',
+            'dark-primary-container': '#1B4332',
+            'dark-surface': '#121412',
+            'dark-surface-container': '#1E201E',
+            'dark-surface-container-low': '#1A1C1A',
+            'dark-surface-container-lowest': '#0C0F0D',
+            'dark-surface-container-high': '#282A29',
+            'dark-on-surface': '#E2E3E0',
+            'dark-on-surface-variant': '#C1C8C2',
+            'dark-outline': '#8B938D',
+            'dark-outline-variant': '#414844',
+            'dark-error': '#FFB4AB',
+            'dark-success': '#15803D',
+            'dark-success-container': '#DCFCE7',
+          },
+          fontFamily: {
+            'body': ['Inter', 'sans-serif'],
+            'mono': ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+
+  <style>
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #121412; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #414844; border-radius: 3px; }
+  </style>
+</head>
+
+<body class="bg-dark-surface text-dark-on-surface font-body min-h-screen flex flex-col" x-data="permitReviewApp()" x-init="init()">
+
+  <header class="border-b border-dark-outline-variant bg-dark-surface-container-low px-6 py-3 flex items-center justify-between sticky top-0 z-20">
+    <div class="flex items-center gap-3">
+      <span class="w-8 h-8 rounded bg-dark-primary-container text-dark-primary flex items-center justify-center">
+        <span class="material-symbols-outlined">gavel</span>
+      </span>
+      <div>
+        <h1 class="font-semibold text-dark-on-surface">Permit Review</h1>
+        <p class="text-xs text-dark-on-surface-variant">Websim permit portal · plans & product files</p>
+      </div>
+    </div>
+    <nav class="hidden md:flex gap-1 text-xs">
+      <a href="command-center.html" class="px-3 py-1.5 rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface transition-colors">Command Center</a>
+      <a href="websim-api-manager.html" class="px-3 py-1.5 rounded-md text-dark-on-surface-variant hover:bg-dark-surface-container-high hover:text-dark-on-surface transition-colors">Websim API Manager</a>
+    </nav>
+  </header>
+
+  <main class="flex-1 p-6 max-w-[1400px] mx-auto w-full space-y-6">
+
+    <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 space-y-4">
+      <h2 class="text-sm font-semibold text-dark-on-surface uppercase tracking-wider">Live Websim permit sites</h2>
+      <div class="flex flex-wrap gap-3 text-sm">
+        <a href="https://websim.com/@ou812/permit-review" target="_blank" rel="noopener" class="text-dark-primary hover:underline">websim.com/@ou812/permit-review</a>
+        <a href="https://DepartmentofBuildingSafety.on.websim.com" target="_blank" rel="noopener" class="text-dark-primary hover:underline">DepartmentofBuildingSafety.on.websim.com</a>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Left: application + plans -->
+      <div class="space-y-4">
+        <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 space-y-3">
+          <h2 class="text-sm font-semibold text-dark-on-surface uppercase tracking-wider">Application</h2>
+          <div class="grid grid-cols-2 gap-3 text-sm">
+            <input x-model="form.applicant" placeholder="Applicant" class="bg-dark-surface-container-lowest border border-dark-outline-variant rounded px-3 py-2 text-dark-on-surface">
+            <input x-model="form.address" placeholder="Address" class="bg-dark-surface-container-lowest border border-dark-outline-variant rounded px-3 py-2 text-dark-on-surface">
+            <select x-model="form.permitType" class="bg-dark-surface-container-lowest border border-dark-outline-variant rounded px-3 py-2 text-dark-on-surface">
+              <option value="building">Building</option>
+              <option value="electrical">Electrical</option>
+              <option value="plumbing">Plumbing</option>
+              <option value="mechanical">Mechanical</option>
+            </select>
+            <input x-model.number="form.value" type="number" placeholder="Value (USD)" class="bg-dark-surface-container-lowest border border-dark-outline-variant rounded px-3 py-2 text-dark-on-surface">
+          </div>
+          <input x-model="form.description" placeholder="Description / RFI subject" class="w-full bg-dark-surface-container-lowest border border-dark-outline-variant rounded px-3 py-2 text-dark-on-surface text-sm">
+          <div class="flex gap-2">
+            <button @click="submitApplication()" :disabled="submitting" class="px-4 py-2 bg-dark-primary text-dark-on-primary rounded-md text-xs font-semibold disabled:opacity-50">Submit application</button>
+            <button @click="runReview()" :disabled="!currentId" class="px-4 py-2 border border-dark-outline-variant text-dark-on-surface rounded-md text-xs font-semibold disabled:opacity-50">Run review</button>
+            <button @click="pullPermit()" :disabled="!canPull" class="px-4 py-2 bg-dark-success-container text-dark-success rounded-md text-xs font-semibold disabled:opacity-50">Pull permit</button>
+            <button @click="requestInspection()" :disabled="!currentId" class="px-4 py-2 border border-dark-outline-variant text-dark-on-surface rounded-md text-xs font-semibold disabled:opacity-50">Request inspection</button>
+          </div>
+          <div x-show="currentId" class="text-xs font-mono text-dark-on-surface-variant">Permit ID: <span x-text="currentId"></span> · Status: <span x-text="status"></span></div>
+        </div>
+
+        <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4 space-y-3">
+          <h2 class="text-sm font-semibold text-dark-on-surface uppercase tracking-wider">Plans / product files</h2>
+          <input type="file" multiple accept="application/pdf,image/*" @change="onFiles($event)"
+                 class="text-sm text-dark-on-surface-variant file:mr-3 file:px-3 file:py-1.5 file:rounded file:border-0 file:bg-dark-primary-container file:text-dark-primary file:text-xs file:font-semibold">
+          <div class="flex gap-2">
+            <button @click="uploadPlans()" :disabled="uploading || !selectedFiles.length || !currentId" class="px-4 py-2 bg-dark-primary text-dark-on-primary rounded-md text-xs font-semibold disabled:opacity-50">Upload plans to API</button>
+            <button @click="sendPlansToPortal()" :disabled="!planFiles.length" class="px-4 py-2 border border-dark-outline-variant text-dark-on-surface rounded-md text-xs font-semibold disabled:opacity-50">Send plans to portal</button>
+          </div>
+          <ul class="text-xs space-y-1 max-h-40 overflow-auto custom-scroll">
+            <template x-for="f in planFiles" :key="f.name + f.url">
+              <li class="flex items-center gap-2">
+                <span class="font-mono text-dark-primary" x-text="f.type || 'plan'"></span>
+                <span class="truncate text-dark-on-surface" x-text="f.name"></span>
+              </li>
+            </template>
+            <li x-show="!planFiles.length" class="text-dark-on-surface-variant">No plans attached.</li>
+          </ul>
+        </div>
+
+        <div x-show="result" class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-4">
+          <h2 class="text-sm font-semibold text-dark-on-surface uppercase tracking-wider mb-2">Result</h2>
+          <pre class="text-xs font-mono text-dark-on-surface-variant overflow-auto max-h-64 custom-scroll" x-text="JSON.stringify(result, null, 2)"></pre>
+        </div>
+      </div>
+
+      <!-- Right: embedded portal -->
+      <div class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-2">
+        <div class="flex items-center justify-between px-2 py-1">
+          <span class="text-xs font-semibold text-dark-on-surface-variant uppercase tracking-wider">Embedded permit portal</span>
+          <select x-model="portalSrc" class="text-xs bg-dark-surface-container-lowest border border-dark-outline-variant rounded px-2 py-1 text-dark-on-surface">
+            <option value="local">Local portal</option>
+            <option value="websim">websim.com/@ou812/permit-review</option>
+            <option value="building-safety">DepartmentofBuildingSafety.on.websim.com</option>
+          </select>
+        </div>
+        <iframe :src="iframeSrc()" class="w-full h-[620px] rounded border border-dark-outline-variant bg-white"></iframe>
+      </div>
+    </div>
+  </main>
+
+  <script src="../ot-core.js"></script>
+  <script src="../api.js"></script>
+  <script src="../usecases.js"></script>
+
+  <script>
+    function permitReviewApp() {
+      return {
+        form: { applicant: '', address: '', permitType: 'building', value: 0, description: '' },
+        submitting: false,
+        currentId: null,
+        status: 'not submitted',
+        canPull: false,
+        selectedFiles: [],
+        planFiles: [],
+        uploading: false,
+        portalSrc: 'local',
+        result: null,
+        portalOrigin: '*',
+
+        init() {
+          window.addEventListener('message', (event) => {
+            const d = event.data || {};
+            if (d.type === 'PORTAL_READY') {
+              // portal ready
+            }
+            if (d.type === 'PERMIT_REVIEW_COMPLETE') {
+              this.status = d.payload?.status || this.status;
+              this.canPull = this.status === 'approved';
+              this.result = d.payload;
+            }
+            if (d.type === 'PERMIT_PULLED') {
+              this.status = 'pulled';
+              this.canPull = false;
+              this.result = d.payload;
+            }
+            if (d.type === 'PERMIT_APPLICATION_SUBMITTED') {
+              this.result = d.payload;
+            }
+            if (d.type === 'REQUEST_PRODUCT_FILES') {
+              this.sendPlansToPortal();
+            }
+            if (d.type === 'PERMIT_PLANS_LOADED') {
+              this.result = d.payload;
+            }
+          });
+        },
+
+        iframeSrc() {
+          if (this.portalSrc === 'websim') return 'https://websim.com/@ou812/permit-review';
+          if (this.portalSrc === 'building-safety') return 'https://DepartmentofBuildingSafety.on.websim.com';
+          return '../websim-post/permit-portal.html';
+        },
+
+        onFiles(e) {
+          this.selectedFiles = Array.from(e.target.files || []);
+        },
+
+        async submitApplication() {
+          this.submitting = true;
+          this.result = null;
+          try {
+            const payload = {
+              application: {
+                project: this.form.description || 'Untitled Project',
+                permitType: this.form.permitType,
+                applicant: this.form.applicant,
+                address: this.form.address,
+                value: this.form.value,
+                sqft: 0,
+                description: this.form.description,
+                docs: [],
+                files: this.planFiles
+              }
+            };
+            const r = await OTAPI.permitSubmit(payload);
+            this.currentId = r?.permit?.id;
+            this.status = r?.permit?.status || 'pending';
+            this.canPull = this.status === 'approved';
+            this.result = r;
+            // push to embedded portal
+            const iframe = document.querySelector('iframe');
+            if (iframe && iframe.contentWindow) {
+              iframe.contentWindow.postMessage({ type: 'RFI_PERMIT_APPLICATION', payload: r.permit }, '*');
+            }
+            if (this.planFiles.length) {
+              this.sendPlansToPortal();
+            }
+          } catch (e) {
+            this.result = { error: (e && e.message) ? e.message : String(e) };
+          } finally {
+            this.submitting = false;
+          }
+        },
+
+        async runReview() {
+          if (!this.currentId) return;
+          try {
+            const r = await OTAPI.permitReview({ id: this.currentId });
+            this.status = r?.status || this.status;
+            this.canPull = this.status === 'approved';
+            this.result = r;
+            const iframe = document.querySelector('iframe');
+            if (iframe && iframe.contentWindow) {
+              iframe.contentWindow.postMessage({ type: 'PERMIT_REVIEW_COMPLETE', payload: r }, '*');
+            }
+          } catch (e) {
+            this.result = { error: (e && e.message) ? e.message : String(e) };
+          }
+        },
+
+        async pullPermit() {
+          if (!this.currentId) return;
+          try {
+            const r = await OTAPI.permitPull({ id: this.currentId });
+            this.result = r;
+            if (r?.permitNumber) {
+              this.status = 'pulled';
+              this.canPull = false;
+            }
+            const iframe = document.querySelector('iframe');
+            if (iframe && iframe.contentWindow) {
+              iframe.contentWindow.postMessage({ type: 'PERMIT_PULLED', payload: r }, '*');
+            }
+          } catch (e) {
+            this.result = { error: (e && e.message) ? e.message : String(e) };
+          }
+        },
+
+        async requestInspection() {
+          if (!this.currentId) return;
+          try {
+            const r = await OTAPI.permitInspection({ id: this.currentId });
+            this.result = r;
+            const iframe = document.querySelector('iframe');
+            if (iframe && iframe.contentWindow) {
+              iframe.contentWindow.postMessage({ type: 'INSPECTION_REQUESTED', payload: r }, '*');
+            }
+          } catch (e) {
+            this.result = { error: (e && e.message) ? e.message : String(e) };
+          }
+        },
+
+        async uploadPlans() {
+          if (!this.selectedFiles.length || !this.currentId) return;
+          this.uploading = true;
+          try {
+            for (const f of this.selectedFiles) {
+              const r = await OTAPI.permitPlansUpload(f, this.currentId);
+              this.planFiles.push({ name: r?.filename || f.name, url: r?.saved_path || '', type: 'plan' });
+              if (r?.saved_path) {
+                await OTAPI.permitAttach({ id: this.currentId, file: { name: r.filename, url: r.saved_path, type: 'plan' } });
+              }
+            }
+            this.selectedFiles = [];
+            this.result = { uploaded: this.planFiles.length };
+            this.sendPlansToPortal();
+          } catch (e) {
+            this.result = { error: (e && e.message) ? e.message : String(e) };
+          } finally {
+            this.uploading = false;
+          }
+        },
+
+        sendPlansToPortal() {
+          const iframe = document.querySelector('iframe');
+          if (iframe && iframe.contentWindow) {
+            iframe.contentWindow.postMessage({ type: 'LOAD_PLANS', payload: { files: this.planFiles } }, '*');
+          }
+        }
+      }
+    }
+  </script>
+</body>
+</html>

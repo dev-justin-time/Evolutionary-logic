@@ -12,6 +12,7 @@
   window.OTAPI = {
     base: BASE,
     health: () => request("/health"),
+    stateSnapshot: () => request("/state/snapshot"),
     billingStatus: (wallet) => request("/billing/status/" + encodeURIComponent(wallet)),
     billingPurchase: (wallet, asset, period, txHash) =>
       request("/billing/purchase", {
@@ -35,6 +36,13 @@
       const fd = new FormData();
       fd.append("file", file);
       return request("/upload", { method: "POST", body: fd });
+    },
+    docsList: () => request("/docs/list"),
+    fetchDocFile: async (name) => {
+      const res = await fetch(BASE + "/docs/file/" + encodeURIComponent(name));
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const blob = await res.blob();
+      return new File([blob], name, { type: "application/pdf" });
     },
     floorplanAnalyze: (file) => {
       const fd = new FormData();
@@ -109,6 +117,38 @@
     graphqlMutate: (payload) => request("/graphql/mutate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }),
     gitSync: (payload) => request("/git/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }),
     kbExport: (payload) => request("/kb/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }),
-    logEvent: () => request("/log/event")
+    logEvent: () => request("/log/event"),
+    permitSubmit: (payload) => request("/permit/submit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload || {}) }),
+    permitList: () => request("/permit/list"),
+    permitGet: (id) => request("/permit/" + encodeURIComponent(id)),
+    permitReview: (payload) => request("/permit/review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload || {}) }),
+    permitPull: (payload) => request("/permit/pull", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload || {}) }),
+    permitInspection: (payload) => request("/permit/inspection", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload || {}) }),
+    permitAttach: (payload) => request("/permit/attach", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload || {}) }),
+    permitPlansUpload: (file, permitId) => {
+      const fd = new FormData();
+      fd.append("file", file);
+      return request("/permit/plans/upload?permit_id=" + encodeURIComponent(permitId || ""), { method: "POST", body: fd });
+    },
+    clientBoq: (payload) => request("/client/boq", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload || {}) }),
+    clientResponse: (payload) => request("/client/response", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload || {}) }),
+    clientApprovals: () => request("/client/approvals"),
+    clientApprovalGet: (id) => request("/client/approval/" + encodeURIComponent(id)),
+    clientChangeOrder: (payload) => request("/client/change-order", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload || {}) }),
+    clientAttach: (payload) => request("/client/attach", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload || {}) }),
+    clientFilesUpload: (file, projectId) => {
+      const fd = new FormData();
+      fd.append("file", file);
+      return request("/client/files/upload?project_id=" + encodeURIComponent(projectId || ""), { method: "POST", body: fd });
+    },
+    clientFeature: (payload) => request("/client/feature", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload || {}) }),
+    clientFeatures: (id) => request("/client/features/" + encodeURIComponent(id || "project")),
+    packages: () => request("/packages"),
+    packagesPost: (payload) => request("/packages/post", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload || {}) }),
+    websimSites: () => request("/websim/sites"),
+    websimRegister: (payload) => request("/websim/register", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload || {}) }),
+    websimDispatch: (payload) => request("/websim/dispatch", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload || {}) }),
+    websimResponse: (payload) => request("/websim/response", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload || {}) }),
+    websimHistory: () => request("/websim/history")
   };
 })();
