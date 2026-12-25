@@ -5,3 +5,8 @@
 **/dist/
 **/build/
 *.py[cod]
+
+# Large LiDAR binaries (kept locally, not pushed)
+OPENTAKEOFF/assets/lidar-projects/**/*.dbf
+OPENTAKEOFF/assets/lidar-projects/**/*.shp
+OPENTAKEOFF/assets/lidar-projects/**/*.rwcx

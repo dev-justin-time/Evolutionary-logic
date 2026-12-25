@@ -41,18 +41,8 @@
       "folder": "Index_LiDARtiles_tuileslidar"
     },
     {
-      "name": "Index_LiDARtiles_tuileslidar.dbf",
-      "path": "Index_LiDARtiles_tuileslidar/Index_LiDARtiles_tuileslidar.dbf",
-      "folder": "Index_LiDARtiles_tuileslidar"
-    },
-    {
       "name": "Index_LiDARtiles_tuileslidar.prj",
       "path": "Index_LiDARtiles_tuileslidar/Index_LiDARtiles_tuileslidar.prj",
-      "folder": "Index_LiDARtiles_tuileslidar"
-    },
-    {
-      "name": "Index_LiDARtiles_tuileslidar.shp",
-      "path": "Index_LiDARtiles_tuileslidar/Index_LiDARtiles_tuileslidar.shp",
       "folder": "Index_LiDARtiles_tuileslidar"
     },
     {
@@ -68,11 +58,6 @@
     {
       "name": "Database.dmt",
       "path": "Italian_House-RWP/Italian House.rwi/Database.dmt",
-      "folder": "Italian_House-RWP/Italian House.rwi"
-    },
-    {
-      "name": "huhu_STATION1_SCAN1.rwcx",
-      "path": "Italian_House-RWP/Italian House.rwi/huhu_STATION1_SCAN1.rwcx",
       "folder": "Italian_House-RWP/Italian House.rwi"
     },
     {
@@ -121,11 +106,6 @@
       "folder": "office_meeting_room-RWP/office_meeting_room.rwi"
     },
     {
-      "name": "test_Station1_Scan1.rwcx",
-      "path": "office_meeting_room-RWP/office_meeting_room.rwi/test_Station1_Scan1.rwcx",
-      "folder": "office_meeting_room-RWP/office_meeting_room.rwi"
-    },
-    {
       "name": "trwdb.db1",
       "path": "office_meeting_room-RWP/office_meeting_room.rwi/trwdb.db1",
       "folder": "office_meeting_room-RWP/office_meeting_room.rwi"
@@ -136,5 +116,5 @@
       "folder": "office_meeting_room-RWP/office_meeting_room.rwi"
     }
   ],
-  "count": 27
+  "count": 23
 }
