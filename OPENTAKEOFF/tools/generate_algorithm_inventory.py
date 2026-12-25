@@ -10,7 +10,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ACG_ROOT = os.path.join(ROOT, "packages", "formula-memory", "formulas")
 WORKSHEET_DIR = os.path.join(ROOT, "packages", "formula-memory", "worksheets")
-AUDIT_PATH = os.path.join(ROOT, "audit.md")
+AUDIT_PATH = os.path.join(ROOT, "docs", "root", "audit.md")
 
 # make master-archive importable
 sys.path.insert(0, os.path.join(ROOT, "packages", "master-archive", "src"))

@@ -1,6 +1,6 @@
 # OpenTakeoff
 
-Rebuilt project, organized by domain. See `OpenTakeoff.MD` for the merged documentation.
+Rebuilt project, organized by domain. See `docs/root/OpenTakeoff.MD` for the merged documentation.
 
 ## Domains
 

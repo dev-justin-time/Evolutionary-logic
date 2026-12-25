@@ -1,0 +1,140 @@
+{
+  "assets": [
+    {
+      "name": "buildingworld-papers.csv",
+      "path": "buildingworld-papers.csv",
+      "folder": "root"
+    },
+    {
+      "name": "curated-datasets.csv",
+      "path": "curated-datasets.csv",
+      "folder": "root"
+    },
+    {
+      "name": "Index_LiDARprojects_projetslidar.cpg",
+      "path": "Index_LiDARprojects_projetslidar/Index_LiDARprojects_projetslidar.cpg",
+      "folder": "Index_LiDARprojects_projetslidar"
+    },
+    {
+      "name": "Index_LiDARprojects_projetslidar.dbf",
+      "path": "Index_LiDARprojects_projetslidar/Index_LiDARprojects_projetslidar.dbf",
+      "folder": "Index_LiDARprojects_projetslidar"
+    },
+    {
+      "name": "Index_LiDARprojects_projetslidar.prj",
+      "path": "Index_LiDARprojects_projetslidar/Index_LiDARprojects_projetslidar.prj",
+      "folder": "Index_LiDARprojects_projetslidar"
+    },
+    {
+      "name": "Index_LiDARprojects_projetslidar.shp",
+      "path": "Index_LiDARprojects_projetslidar/Index_LiDARprojects_projetslidar.shp",
+      "folder": "Index_LiDARprojects_projetslidar"
+    },
+    {
+      "name": "Index_LiDARprojects_projetslidar.shx",
+      "path": "Index_LiDARprojects_projetslidar/Index_LiDARprojects_projetslidar.shx",
+      "folder": "Index_LiDARprojects_projetslidar"
+    },
+    {
+      "name": "Index_LiDARtiles_tuileslidar.cpg",
+      "path": "Index_LiDARtiles_tuileslidar/Index_LiDARtiles_tuileslidar.cpg",
+      "folder": "Index_LiDARtiles_tuileslidar"
+    },
+    {
+      "name": "Index_LiDARtiles_tuileslidar.dbf",
+      "path": "Index_LiDARtiles_tuileslidar/Index_LiDARtiles_tuileslidar.dbf",
+      "folder": "Index_LiDARtiles_tuileslidar"
+    },
+    {
+      "name": "Index_LiDARtiles_tuileslidar.prj",
+      "path": "Index_LiDARtiles_tuileslidar/Index_LiDARtiles_tuileslidar.prj",
+      "folder": "Index_LiDARtiles_tuileslidar"
+    },
+    {
+      "name": "Index_LiDARtiles_tuileslidar.shp",
+      "path": "Index_LiDARtiles_tuileslidar/Index_LiDARtiles_tuileslidar.shp",
+      "folder": "Index_LiDARtiles_tuileslidar"
+    },
+    {
+      "name": "Index_LiDARtiles_tuileslidar.shx",
+      "path": "Index_LiDARtiles_tuileslidar/Index_LiDARtiles_tuileslidar.shx",
+      "folder": "Index_LiDARtiles_tuileslidar"
+    },
+    {
+      "name": "Italian House.rwp",
+      "path": "Italian_House-RWP/Italian House.rwp",
+      "folder": "Italian_House-RWP"
+    },
+    {
+      "name": "Database.dmt",
+      "path": "Italian_House-RWP/Italian House.rwi/Database.dmt",
+      "folder": "Italian_House-RWP/Italian House.rwi"
+    },
+    {
+      "name": "huhu_STATION1_SCAN1.rwcx",
+      "path": "Italian_House-RWP/Italian House.rwi/huhu_STATION1_SCAN1.rwcx",
+      "folder": "Italian_House-RWP/Italian House.rwi"
+    },
+    {
+      "name": "trwdb.db1",
+      "path": "Italian_House-RWP/Italian House.rwi/trwdb.db1",
+      "folder": "Italian_House-RWP/Italian House.rwi"
+    },
+    {
+      "name": "trwlayer.lay",
+      "path": "Italian_House-RWP/Italian House.rwi/trwlayer.lay",
+      "folder": "Italian_House-RWP/Italian House.rwi"
+    },
+    {
+      "name": "livingroom.rwp",
+      "path": "livingroom_ply-RWP/livingroom.rwp",
+      "folder": "livingroom_ply-RWP"
+    },
+    {
+      "name": "Database.dmt",
+      "path": "livingroom_ply-RWP/livingroom.rwi/Database.dmt",
+      "folder": "livingroom_ply-RWP/livingroom.rwi"
+    },
+    {
+      "name": "livingroom_Station1_Scan1.rwcx",
+      "path": "livingroom_ply-RWP/livingroom.rwi/livingroom_Station1_Scan1.rwcx",
+      "folder": "livingroom_ply-RWP/livingroom.rwi"
+    },
+    {
+      "name": "trwdb.db1",
+      "path": "livingroom_ply-RWP/livingroom.rwi/trwdb.db1",
+      "folder": "livingroom_ply-RWP/livingroom.rwi"
+    },
+    {
+      "name": "trwlayer.lay",
+      "path": "livingroom_ply-RWP/livingroom.rwi/trwlayer.lay",
+      "folder": "livingroom_ply-RWP/livingroom.rwi"
+    },
+    {
+      "name": "office_meeting_room.rwp",
+      "path": "office_meeting_room-RWP/office_meeting_room.rwp",
+      "folder": "office_meeting_room-RWP"
+    },
+    {
+      "name": "Database.dmt",
+      "path": "office_meeting_room-RWP/office_meeting_room.rwi/Database.dmt",
+      "folder": "office_meeting_room-RWP/office_meeting_room.rwi"
+    },
+    {
+      "name": "test_Station1_Scan1.rwcx",
+      "path": "office_meeting_room-RWP/office_meeting_room.rwi/test_Station1_Scan1.rwcx",
+      "folder": "office_meeting_room-RWP/office_meeting_room.rwi"
+    },
+    {
+      "name": "trwdb.db1",
+      "path": "office_meeting_room-RWP/office_meeting_room.rwi/trwdb.db1",
+      "folder": "office_meeting_room-RWP/office_meeting_room.rwi"
+    },
+    {
+      "name": "trwlayer.lay",
+      "path": "office_meeting_room-RWP/office_meeting_room.rwi/trwlayer.lay",
+      "folder": "office_meeting_room-RWP/office_meeting_room.rwi"
+    }
+  ],
+  "count": 27
+}

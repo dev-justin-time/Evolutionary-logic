@@ -533,6 +533,14 @@ html.vellum [data-theme-btn="vellum"] {
             <span class="material-symbols-outlined text-title-md" aria-hidden="true">science</span>
             <span data-design-text-token="label-md">Load Sample</span>
           </button>
+          <button type="button" onclick="loadDefaultPointCloud()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-label text-label-md hover:bg-dark-surface-container-high cursor-pointer transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">folder_open</span>
+            <span data-design-text-token="label-md">Load Default Asset</span>
+          </button>
+          <button type="button" onclick="sendToTraining()" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-sm bg-dark-surface-container border border-dark-outline-variant text-dark-on-surface font-label text-label-md hover:bg-dark-surface-container-high cursor-pointer transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">model_training</span>
+            <span data-design-text-token="label-md">Send to Training</span>
+          </button>
         </div>
       </div>
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
@@ -548,6 +556,14 @@ html.vellum [data-theme-btn="vellum"] {
       </div>
     </section>
 
+    <!-- LiDAR Platform Assets -->
+    <section class="bg-dark-surface-container-low border border-dark-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline text-headline-sm text-dark-on-surface" data-design-text-token="headline-sm">LiDAR Platform Assets</h2>
+        <button type="button" onclick="loadLidarAssets()" class="text-xs px-3 py-1.5 border border-dark-outline-variant rounded text-dark-on-surface hover:border-dark-primary">Refresh</button>
+      </div>
+      <div id="lidar-asset-list" class="text-xs font-mono text-dark-on-surface-variant max-h-40 overflow-auto">Loading...</div>
+    </section>
   </main>
 
   <!-- Dark-Mode Project Switcher & Sheet Upload Modal -->
@@ -825,6 +841,38 @@ html.vellum [data-theme-btn="vellum"] {
       analyzePointCloud(pc, 'sample-room.json');
     }
 
+    function loadDefaultPointCloud() {
+      fetch('../../assets/lidar/default-room.json').then(function (r) { return r.json(); }).then(function (data) {
+        var pc = normalizePointCloud(data);
+        if (!pc) { setBoundaryStatus('Could not parse default asset.'); return; }
+        analyzePointCloud(pc, 'default-room.json');
+      }).catch(function (e) { setBoundaryStatus('Default asset load failed: ' + (e && e.message ? e.message : e)); });
+    }
+
+    async function sendToTraining() {
+      if (!currentPointCloud) { setBoundaryStatus('Load a point cloud first.'); return; }
+      try {
+        var r = await OTAPI.trainingRun({ dataset: 'point-cloud-forge', points: currentPointCloud.pointCount });
+        setBoundaryStatus('Training run queued: ' + (r && r.run ? r.run.id : 'ok'));
+      } catch (e) { setBoundaryStatus('Training failed: ' + (e && e.message ? e.message : e)); }
+    }
+
+    async function loadLidarAssets() {
+      var el = document.getElementById('lidar-asset-list');
+      if (!el) return;
+      try {
+        var r = await OTAPI.lidarAssets();
+        var assets = (r && r.assets) || [];
+        if (!assets.length) { el.textContent = 'No assets found.'; return; }
+        el.innerHTML = assets.map(function (a) {
+          var url = '../../assets/lidar-projects/' + a.path;
+          return '<div class="flex items-center justify-between gap-2 py-1 border-b border-dark-outline-variant"><span class="truncate">' + a.name + '</span><a href="' + url + '" target="_blank" class="text-dark-primary hover:underline">open</a></div>';
+        }).join('');
+      } catch (e) {
+        el.textContent = 'Load failed: ' + (e && e.message ? e.message : e);
+      }
+    }
+
     function analyzePointCloud(pc, name) {
       currentPointCloud = pc;
       setBoundaryStatus('Loaded ' + pc.pointCount + ' points' + (name ? ' (' + name + ')' : '') + '. Running voxel filter...');
@@ -958,8 +1006,9 @@ html.vellum [data-theme-btn="vellum"] {
 
 
 <script src="../lidar-processing.js"></script>
-<script src="../ot-core.js"></script>
-<script src="../api.js"></script>
+  <script src="../ot-core.js"></script>
+  <script src="../api.js"></script>
+  <script>setTimeout(function(){ if (typeof loadLidarAssets === 'function') loadLidarAssets(); }, 0);</script>
 <script src="../usecases.js"></script>
 <script>
 (function(){ if (window.OTAPI) { OTAPI.bimQuantities().then(function(r){console.log("bim",r&&r.total_elements);}).catch(function(){}); } })();

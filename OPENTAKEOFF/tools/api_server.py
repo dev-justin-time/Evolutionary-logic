@@ -174,11 +174,11 @@ def state_snapshot():
     """Centralized state engine snapshot across all stores."""
     import sqlite3, os
     snap = {"stores": {}}
-    for name, path in [("archive", os.getenv("ARCHIVE_DB_PATH", "archive.db")),
-                       ("bot_evolution", os.getenv("OPENTAKEOFF_DB_PATH", "opentakeoff.db")),
-                       ("swarm", "swarm.db"),
-                       ("feedback", "feedback.db"),
-                       ("smart_contracts", "smart_contracts.db")]:
+    for name, path in [        ("archive", os.getenv("ARCHIVE_DB_PATH", "data/archive.db")),
+                        ("bot_evolution", os.getenv("OPENTAKEOFF_DB_PATH", "data/opentakeoff.db")),
+                        ("swarm", "data/swarm.db"),
+                        ("feedback", "data/feedback.db"),
+                        ("smart_contracts", "data/smart_contracts.db")]:
         try:
             if not os.path.exists(path):
                 snap["stores"][name] = {"exists": False}
@@ -294,7 +294,7 @@ def billing_status(wallet: str):
     if billing is None:
         return {"wallet": wallet, "active": False}
     try:
-        db = os.getenv("BILLING_DB_PATH", "billing.db")
+        db = os.getenv("BILLING_DB_PATH", "data/billing.db")
         bs = billing.BillingStore(db_path=db)
         return {"wallet": wallet, "active": bs.is_active(wallet)}
     except Exception as e:
@@ -313,7 +313,7 @@ def billing_purchase(p: PurchaseIn):
     if billing is None:
         return {"status": "mock", "wallet": p.wallet}
     try:
-        db = os.getenv("BILLING_DB_PATH", "billing.db")
+        db = os.getenv("BILLING_DB_PATH", "data/billing.db")
         bs = billing.BillingStore(db_path=db)
         pid = bs.create_purchase(p.wallet, p.asset, p.period, tx_hash=p.tx_hash)
         return {"purchase_id": pid, "status": "pending"}
@@ -326,7 +326,7 @@ def billing_confirm(purchase_id: int, tx_hash: str = ""):
     if billing is None:
         return {"status": "mock"}
     try:
-        db = os.getenv("BILLING_DB_PATH", "billing.db")
+        db = os.getenv("BILLING_DB_PATH", "data/billing.db")
         bs = billing.BillingStore(db_path=db)
         ok = bs.confirm_purchase(purchase_id, tx_hash=tx_hash)
         return {"confirmed": ok}
@@ -339,7 +339,7 @@ def sc_purchase(p: PurchaseIn):
     if smart_contract is None:
         return {"status": "mock", "wallet": p.wallet}
     try:
-        db = os.getenv("SMART_CONTRACT_DB_PATH", "smart_contract.db")
+        db = os.getenv("SMART_CONTRACT_DB_PATH", "data/smart_contract.db")
         sc = smart_contract.SmartContractStore(db_path=db)
         pid = sc.create_purchase(p.wallet, p.asset, p.period, tx_hash=p.tx_hash)
         return {"purchase_id": pid, "status": "pending"}
@@ -352,7 +352,7 @@ def sc_confirm(purchase_id: int, tx_hash: str = ""):
     if smart_contract is None:
         return {"status": "mock"}
     try:
-        db = os.getenv("SMART_CONTRACT_DB_PATH", "smart_contract.db")
+        db = os.getenv("SMART_CONTRACT_DB_PATH", "data/smart_contract.db")
         sc = smart_contract.SmartContractStore(db_path=db)
         nft = sc.confirm_payment(purchase_id, tx_hash=tx_hash)
         return {"nft": nft}
@@ -727,7 +727,7 @@ def tracking_create(payload: dict):
         # persist to shared archive storage when available
         try:
             from models import PersistentArchive
-            pa = PersistentArchive(db_path=os.getenv("ARCHIVE_DB_PATH", "archive.db"))
+            pa = PersistentArchive(db_path=os.getenv("ARCHIVE_DB_PATH", "data/archive.db"))
             if hasattr(pa, "store_artifact"):
                 pa.store_artifact(payload)
         except Exception:
@@ -1920,6 +1920,42 @@ def packages_list():
 def packages_post(payload: dict):
     try:
         return {"posted": True, "package": payload.get("name"), "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ")}
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+# ---- Training workflows ----
+_TRAINING_RUNS = []
+
+
+@app.post("/training/run")
+def training_run(payload: dict):
+    try:
+        run = {"id": f"TR-{len(_TRAINING_RUNS)+1:04d}", "dataset": payload.get("dataset", "default"), "status": "queued", "timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ")}
+        _TRAINING_RUNS.append(run)
+        return {"run": run, "total": len(_TRAINING_RUNS)}
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+@app.get("/training/runs")
+def training_runs():
+    try:
+        return {"runs": _TRAINING_RUNS}
+    except Exception as e:
+        return {"status": "unavailable", "detail": str(e)}
+
+
+# ---- LiDAR asset catalog ----
+@app.get("/lidar/assets")
+def lidar_assets():
+    try:
+        import json, os
+        path = os.path.join("assets", "lidar-projects", "manifest.json")
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as fh:
+                return json.load(fh)
+        return {"assets": [], "count": 0}
     except Exception as e:
         return {"status": "unavailable", "detail": str(e)}
 

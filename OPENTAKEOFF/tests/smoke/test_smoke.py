@@ -34,4 +34,4 @@ def test_worksheet_store():
 
 
 def test_audit_exists():
-    assert os.path.exists(os.path.join(ROOT, "audit.md"))
+    assert os.path.exists(os.path.join(ROOT, "docs", "root", "audit.md"))
